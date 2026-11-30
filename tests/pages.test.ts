@@ -142,3 +142,14 @@ test("H4: every page loads year.js once, deferred, as its last script and after 
     assert.ok(html.indexOf(YEAR_SCRIPT) > html.indexOf("</footer>"), `${page}: year.js comes before the footer ends`);
   }
 });
+
+test("H5: the first footer group links Privacy then Terms, and both resolve", async () => {
+  for (const page of HTML_PAGES) {
+    const footer = footerOf(await read(page), page);
+    const group = footer.match(/<div class="footer-group">([\s\S]*?)<\/div>/);
+    assert.ok(group, `${page} has no footer group`);
+    const links = [...group[1].matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, text]) => [href, textOf(text)]);
+    assert.deepEqual(links, [["/privacy.html", "Privacy"], ["/terms.html", "Terms"]], page);
+    for (const [href] of links) assert.ok(resolveSiteUrl(href), `${page}: ${href} does not resolve`);
+  }
+});

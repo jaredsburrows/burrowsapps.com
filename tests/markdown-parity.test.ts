@@ -21,7 +21,7 @@ const PAIRS: readonly Pair[] = [
   {
     html: "index.html",
     markdown: "index.md",
-    mustContain: ["contact@burrowsapps.com", "https://burrowsapps.com/privacy.html"],
+    mustContain: ["contact@burrowsapps.com", "https://burrowsapps.com/privacy.html", "https://burrowsapps.com/terms.html"],
     added: [
       // The page title, which the HTML carries in <title> and the logo rather than in <main>.
       "# Burrows Applications",
@@ -32,9 +32,10 @@ const PAIRS: readonly Pair[] = [
       "- Email: [contact@burrowsapps.com](mailto:contact@burrowsapps.com)",
       "- LinkedIn: https://linkedin.com/company/burrows-applications",
       "- X / Twitter: https://x.com/burrowsapps",
-      // The footer link to the privacy policy.
+      // The footer links to the privacy policy and the terms of use.
       "## More",
       "- [Privacy Policy](https://burrowsapps.com/privacy.html)",
+      "- [Terms of Use](https://burrowsapps.com/terms.html)",
     ],
     caseOnly: [],
   },

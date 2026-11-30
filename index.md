@@ -71,3 +71,4 @@ Tell me about your project — app, tooling, or something in between. Messages g
 ## More
 
 - [Privacy Policy](https://burrowsapps.com/privacy.html)
+- [Terms of Use](https://burrowsapps.com/terms.html)
