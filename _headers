@@ -55,6 +55,9 @@
 /privacy
   Content-Type: text/html; charset=utf-8
 
+/terms
+  Content-Type: text/html; charset=utf-8
+
 /404
   Content-Type: text/html; charset=utf-8
 
@@ -81,6 +84,9 @@
   Content-Type: text/markdown; charset=utf-8
 
 /privacy.md
+  Content-Type: text/markdown; charset=utf-8
+
+/terms.md
   Content-Type: text/markdown; charset=utf-8
 
 /auth.md

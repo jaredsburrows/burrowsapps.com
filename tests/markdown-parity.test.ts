@@ -47,6 +47,15 @@ const PAIRS: readonly Pair[] = [
     // The HTML writes the revision line in capitals as a visual style.
     caseOnly: ["Last revised · July 8, 2026"],
   },
+  {
+    html: "terms.html",
+    markdown: "terms.md",
+    mustContain: [],
+    // terms.md is a legal text: nothing may be added to it.
+    added: [],
+    // The HTML writes the revision line in capitals as a visual style.
+    caseOnly: ["Last revised · November 30, 2026"],
+  },
 ];
 
 const normalize = (text: string): string => collapse(text).toLowerCase();
