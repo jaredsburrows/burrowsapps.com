@@ -146,7 +146,7 @@ test("plugins, <base>, and framing by other sites are blocked", () => {
 
 test("the pages and the 404 page are served with the policy", async () => {
   const expected = headerRules().find((rule) => rule.pattern === "/*")?.headers.find(([name]) => name === "Content-Security-Policy")?.[1];
-  for (const path of ["/", "/privacy.html", "/privacy", "/nope"]) {
+  for (const path of ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/nope"]) {
     const response = await site(new Request(`${SITE}${path}`, { headers: { "Sec-Fetch-Mode": "navigate" } }));
     assert.equal(response.headers.get("Content-Security-Policy"), expected, path);
   }
