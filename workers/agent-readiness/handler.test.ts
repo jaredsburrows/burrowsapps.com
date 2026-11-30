@@ -49,7 +49,8 @@ test("formatLinks renders the homepage links exactly", async () => {
       + '</developers.md>; rel="service-doc"; type="text/markdown", '
       + '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json", '
       + '</.well-known/ai-catalog.json>; rel="describedby"; type="application/json", '
-      + '</privacy.html>; rel="privacy-policy"',
+      + '</privacy.html>; rel="privacy-policy", '
+      + '</terms.html>; rel="terms-of-service"',
   );
 });
 

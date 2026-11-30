@@ -22,6 +22,7 @@ export const PAGES: Readonly<Record<string, Page>> = {
       { href: "/.well-known/agent-skills/index.json", rel: "describedby", type: "application/json" },
       { href: "/.well-known/ai-catalog.json", rel: "describedby", type: "application/json" },
       { href: "/privacy.html", rel: "privacy-policy" },
+      { href: "/terms.html", rel: "terms-of-service" },
     ],
   },
   "/privacy.html": {
