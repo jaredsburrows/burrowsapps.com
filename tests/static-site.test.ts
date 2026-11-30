@@ -274,4 +274,12 @@ test("every HTML page declares <meta charset> first in <head>, for the 404 page 
 test("styles and scripts are served with a UTF-8 charset", async () => {
   assert.equal((await get("/static/css/home.css")).headers.get("Content-Type"), "text/css; charset=utf-8");
   assert.equal((await get("/static/js/home.js")).headers.get("Content-Type"), "text/javascript; charset=utf-8");
+  assert.equal((await get("/static/js/year.js")).headers.get("Content-Type"), "text/javascript; charset=utf-8");
+});
+
+test("/static/js/year.js is served as JavaScript with a one-hour cache lifetime", async () => {
+  const response = await get("/static/js/year.js");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Type"), "text/javascript; charset=utf-8");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
 });

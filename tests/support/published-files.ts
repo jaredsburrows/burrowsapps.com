@@ -33,6 +33,7 @@ export const PUBLISHED_FILES: readonly string[] = [
   "static/img/apple-touch-icon.png",
   "static/img/og.jpg",
   "static/js/home.js",
+  "static/js/year.js",
 ];
 
 // Every folder on the way to a published file, parents first.
