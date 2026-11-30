@@ -232,9 +232,9 @@ test("F1: the pages share one versioned stylesheet link to a published file", as
   assert.ok(isPublished(href.slice(1).split("?")[0]), `${href} is not a published file`);
 });
 
-test("F2: the section links on the privacy and 404 pages name ids on the homepage", async () => {
+test("F2: the section links on the privacy, terms, and 404 pages name ids on the homepage", async () => {
   const ids = new Set(idsOf(await read("index.html")));
-  for (const page of ["privacy.html", "404.html"]) {
+  for (const page of ["privacy.html", "terms.html", "404.html"]) {
     const targets = [...(await read(page)).matchAll(/href="\/#([^"]*)"/g)].map(([, target]) => target);
     for (const target of targets) assert.ok(ids.has(target), `${page} links /#${target}, which names no id`);
     for (const section of ["services", "technologies"]) {
@@ -336,8 +336,9 @@ test("E6: the structured-data description is the hero lede, which is unchanged",
   assert.equal(structuredData(html).description, LEDE);
 });
 
-test("E7: the privacy and 404 pages keep their titles", async () => {
+test("E7: the privacy, terms, and 404 pages keep their titles", async () => {
   assert.equal(titleOf(await read("privacy.html")), "Privacy Policy | Burrows Applications");
+  assert.equal(titleOf(await read("terms.html")), "Terms of Use | Burrows Applications");
   assert.equal(titleOf(await read("404.html")), "404 | Burrows Applications");
 });
 
