@@ -5,7 +5,7 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   // Standalone contact-form Worker for burrowsapps.com — owns the /api/contact
   // route on the zone (ahead of the site Worker's Custom Domain) and sends via
-  // Cloudflare Email Service. the-cigar-guys/workers/contact is a port of this.
+  // Cloudflare Email Service.
   //
   // Deploy: npx wrangler deploy --config workers/contact/wrangler.jsonc
   // Optional bot check: npx wrangler secret put TURNSTILE_SECRET --config workers/contact/wrangler.jsonc
