@@ -1,6 +1,4 @@
-// Contact Worker for burrowsapps.com — the original of the pair that
-// the-cigar-guys/workers/contact/index.js was ported from; the two are kept
-// identical apart from the site constants below:
+// Contact Worker for burrowsapps.com:
 // Cloudflare Email Service send_email binding (no third party, no API keys),
 // honeypot, optional Turnstile, per-IP + global rate limits, origin
 // allow-list, JSON (fetch) and form-encoded (no-JS) submissions.
