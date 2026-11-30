@@ -29,6 +29,11 @@ export const PAGES: Readonly<Record<string, Page>> = {
     markdown: "/privacy.md",
     links: [{ href: "/privacy.md", rel: "alternate", type: "text/markdown" }],
   },
+  "/terms.html": {
+    asset: "/terms",
+    markdown: "/terms.md",
+    links: [{ href: "/terms.md", rel: "alternate", type: "text/markdown" }],
+  },
 };
 
 export function formatLinks(links: readonly PageLink[]): string {
@@ -103,8 +108,8 @@ function varyCoversAccept(vary: string | null): boolean {
 }
 
 // The request to send the asset router for a page's HTML. It serves
-// privacy.html at "/privacy" and answers a request for "/privacy.html" with a
-// redirect there, so a GET or HEAD for a page asks for the path it serves,
+// privacy.html at "/privacy" (and terms.html at "/terms") and answers a
+// request for "/privacy.html" with a redirect there, so a GET or HEAD for a page asks for the path it serves,
 // with the visitor's own method and headers. Any other request is unchanged.
 export function assetRequest(request: Request): Request {
   if (request.method !== "GET" && request.method !== "HEAD") return request;

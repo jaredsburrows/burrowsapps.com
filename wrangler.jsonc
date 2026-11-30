@@ -35,24 +35,26 @@
     // The repository root is the site. .assetsignore is an allowlist of the
     // files that are published; nothing else is uploaded.
     "directory": ".",
-    // env.ASSETS.fetch(): how the Worker reads the two pages, their markdown
+    // env.ASSETS.fetch(): how the Worker reads the three pages, their markdown
     // versions, and the 404 page.
     "binding": "ASSETS",
     // The default, written out because handler.ts depends on it: asked for
     // "/privacy.html" as a plain file, the asset router answers with a 307 to
-    // "/privacy". The Worker runs first on that path and reads "/privacy".
+    // "/privacy". The Worker runs first on that path and reads "/privacy";
+    // likewise "/terms.html" and "/terms".
     "html_handling": "auto-trailing-slash",
     // A path with no file gets 404.html with status 404.
     "not_found_handling": "404-page",
     // The paths that need code. The query string is not part of the match, so
     // "/?sent=1" and "/?utm_source=x" run the Worker like "/".
-    //   /, /privacy.html   Link headers, and markdown for Accept: text/markdown
+    //   /, /privacy.html, /terms.html
+    //                      Link headers, and markdown for Accept: text/markdown
     //   /mcp               the MCP server; "/mcp/server-card" is a file
     //   /a2a               the A2A agent; its card is a file
     //   /api/v1 ...        the JSON API: rate limited, and /status needs a clock
     // Every request that matches a pattern here is a Worker request. Do not
     // add a pattern that matches a static file.
-    "run_worker_first": ["/", "/privacy.html", "/mcp", "/a2a", "/api/v1", "/api/v1/*"]
+    "run_worker_first": ["/", "/privacy.html", "/terms.html", "/mcp", "/a2a", "/api/v1", "/api/v1/*"]
   },
   // Per Cloudflare location and approximate, like the contact Worker's limits.
   //   PUBLIC_LIMITER   60/min per IP: /api/v1, POST /mcp, and POST /a2a

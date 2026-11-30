@@ -57,7 +57,6 @@ const BROWSER_ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9,*/
 const HTML = "<!DOCTYPE html><title>Burrows Applications</title>";
 const MARKDOWN = "# Burrows Applications\n\nSoftware, built with care.\n";
 const HOME_LINKS = formatLinks(PAGES["/"].links);
-const PRIVACY_LINKS = formatLinks(PAGES["/privacy.html"].links);
 
 type Route = () => Response;
 type StubOrigin = { fetch: OriginFetch; calls: Request[] };
@@ -148,40 +147,51 @@ test("handle: markdown on www is fetched from www", async () => {
   assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
 });
 
-test("handle: /privacy.html serves /privacy.md and links only its alternate", async () => {
-  const origin = stubOrigin({
-    "https://burrowsapps.com/privacy": htmlPage(),
-    "https://burrowsapps.com/privacy.md": markdownFile(),
-  });
-  const markdown = await handle(get("https://burrowsapps.com/privacy.html", "text/markdown"), origin.fetch);
-  assert.equal(origin.calls[0].url, "https://burrowsapps.com/privacy.md");
-  assert.equal(markdown.headers.get("Content-Type"), "text/markdown; charset=utf-8");
-  assert.equal(markdown.headers.get("Link"), PRIVACY_LINKS);
-  assert.equal(PRIVACY_LINKS, '</privacy.md>; rel="alternate"; type="text/markdown"');
+// The two legal pages: each is read from the path the asset router serves it
+// at, and links only its own markdown alternate.
+const LEGAL = [
+  { path: "/privacy.html", asset: "/privacy", markdown: "/privacy.md" },
+  { path: "/terms.html", asset: "/terms", markdown: "/terms.md" },
+] as const;
 
-  const html = await handle(get("https://burrowsapps.com/privacy.html"), origin.fetch);
-  assert.equal(origin.calls[1].url, "https://burrowsapps.com/privacy");
-  assert.equal(origin.calls[1].method, "GET");
-  assert.equal(origin.calls[1].headers.get("Accept"), BROWSER_ACCEPT);
-  await assertDecoratedHtml(html, PRIVACY_LINKS);
-  assert.equal(origin.calls.length, 2);
-});
+for (const { path, asset, markdown: markdownPath } of LEGAL) {
+  const links = formatLinks(PAGES[path].links);
 
-test("handle: a conditional HEAD for /privacy.html asks for /privacy with the same method and headers", async () => {
-  const origin = stubOrigin({ "https://burrowsapps.com/privacy": htmlPage(304, { ETag: '"abc"' }) });
-  const request = new Request("https://burrowsapps.com/privacy.html", {
-    method: "HEAD",
-    headers: { Accept: BROWSER_ACCEPT, "If-None-Match": '"abc"' },
+  test(`handle: ${path} serves ${markdownPath} and links only its alternate`, async () => {
+    const origin = stubOrigin({
+      [`https://burrowsapps.com${asset}`]: htmlPage(),
+      [`https://burrowsapps.com${markdownPath}`]: markdownFile(),
+    });
+    const markdown = await handle(get(`https://burrowsapps.com${path}`, "text/markdown"), origin.fetch);
+    assert.equal(origin.calls[0].url, `https://burrowsapps.com${markdownPath}`);
+    assert.equal(markdown.headers.get("Content-Type"), "text/markdown; charset=utf-8");
+    assert.equal(markdown.headers.get("Link"), links);
+    assert.equal(links, `<${markdownPath}>; rel="alternate"; type="text/markdown"`);
+
+    const html = await handle(get(`https://burrowsapps.com${path}`), origin.fetch);
+    assert.equal(origin.calls[1].url, `https://burrowsapps.com${asset}`);
+    assert.equal(origin.calls[1].method, "GET");
+    assert.equal(origin.calls[1].headers.get("Accept"), BROWSER_ACCEPT);
+    await assertDecoratedHtml(html, links);
+    assert.equal(origin.calls.length, 2);
   });
-  const response = await handle(request, origin.fetch);
-  assert.equal(origin.calls.length, 1);
-  assert.equal(origin.calls[0].url, "https://burrowsapps.com/privacy");
-  assert.equal(origin.calls[0].method, "HEAD");
-  assert.equal(origin.calls[0].headers.get("If-None-Match"), '"abc"');
-  assert.equal(origin.calls[0].headers.get("Accept"), BROWSER_ACCEPT);
-  assert.equal(response.status, 304);
-  assert.equal(response.headers.get("Link"), PRIVACY_LINKS);
-});
+
+  test(`handle: a conditional HEAD for ${path} asks for ${asset} with the same method and headers`, async () => {
+    const origin = stubOrigin({ [`https://burrowsapps.com${asset}`]: htmlPage(304, { ETag: '"abc"' }) });
+    const request = new Request(`https://burrowsapps.com${path}`, {
+      method: "HEAD",
+      headers: { Accept: BROWSER_ACCEPT, "If-None-Match": '"abc"' },
+    });
+    const response = await handle(request, origin.fetch);
+    assert.equal(origin.calls.length, 1);
+    assert.equal(origin.calls[0].url, `https://burrowsapps.com${asset}`);
+    assert.equal(origin.calls[0].method, "HEAD");
+    assert.equal(origin.calls[0].headers.get("If-None-Match"), '"abc"');
+    assert.equal(origin.calls[0].headers.get("Accept"), BROWSER_ACCEPT);
+    assert.equal(response.status, 304);
+    assert.equal(response.headers.get("Link"), links);
+  });
+}
 
 test("handle: HEAD with Accept text/markdown returns markdown headers and no body", async () => {
   const origin = stubOrigin({ "https://burrowsapps.com/index.md": markdownFile() });
@@ -306,6 +316,11 @@ const NOT_PAGES = [
   "https://burrowsapps.com/PRIVACY.html",
   "https://burrowsapps.com/privacy.html/",
   "https://burrowsapps.com/privacy%2Ehtml",
+  "https://burrowsapps.com/TERMS.html",
+  "https://burrowsapps.com/terms.html/",
+  "https://burrowsapps.com/terms%2Ehtml",
+  "https://burrowsapps.com/terms",
+  "https://burrowsapps.com/terms.md",
   "https://burrowsapps.com/index.md",
 ];
 
@@ -398,8 +413,8 @@ test("handle: an origin Vary of * is left as *", async () => {
 });
 
 test("handle: the markdown response is never storable, whatever the origin says", async () => {
-  for (const path of ["/", "/privacy.html"]) {
-    const file = path === "/" ? "/index.md" : "/privacy.md";
+  for (const path of ["/", "/privacy.html", "/terms.html"]) {
+    const file = PAGES[path].markdown;
     const origin = stubOrigin({ [`https://burrowsapps.com${file}`]: markdownFile() });
     const response = await handle(get(`https://burrowsapps.com${path}`, "text/markdown"), origin.fetch);
     assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");

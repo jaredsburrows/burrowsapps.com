@@ -1,6 +1,7 @@
 # Read by Cloudflare at deploy time and not served. It applies to static
-# files, including the two pages the Worker reads through its ASSETS binding
-# (/ and /privacy.html get the /* rule and their Content-Type rule). Responses the Worker builds itself
+# files, including the three pages the Worker reads through its ASSETS binding
+# (/, /privacy.html, and /terms.html get the /* rule and their Content-Type
+# rule). Responses the Worker builds itself
 # (/mcp, /a2a, /api/v1, the markdown variants) set their own headers in code.
 #
 # When several rules match one URL, their values for the same header are joined
@@ -20,9 +21,9 @@
 #
 # Content-Security-Policy, one line because _headers has no continuation:
 #   script-src   this site; the two inline Google scripts in <head>, by hash
-#                (identical in index.html, privacy.html and 404.html;
-#                tests/csp.test.ts fails if one changes and its hash here does
-#                not); gtag.js and gtm.js; Turnstile's api.js; and Cloudflare
+#                (identical in index.html, privacy.html, terms.html and
+#                404.html; tests/csp.test.ts fails if one changes and its hash
+#                here does not); gtag.js and gtm.js; Turnstile's api.js; and Cloudflare
 #                Web Analytics, whose beacon Cloudflare adds to the HTML at the
 #                edge for browsers only (curl does not see it). The GTM
 #                container has no tags, so it injects nothing else.
@@ -45,8 +46,9 @@
 # The pages. In production the asset router sends a bare "text/html" (and
 # "text/css", "text/javascript"): no charset, so the browser falls back to the
 # <meta charset> in each file. Stated here so the header carries it too.
-# "/" and "/privacy" are what the Worker reads through its binding for "/" and
-# "/privacy.html", so these rules reach both pages. A path with no file gets
+# "/", "/privacy", and "/terms" are what the Worker reads through its binding
+# for "/", "/privacy.html", and "/terms.html", so these rules reach all three
+# pages. A path with no file gets
 # 404.html under its own path, which no exact rule can name; that page has its
 # <meta charset> in its first line of <head>.
 /
