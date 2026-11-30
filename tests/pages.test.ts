@@ -1,6 +1,7 @@
 // Guards that hold for every HTML page of the site at once: the shared list of
-// pages agrees with what is published, indexed, and validated in CI, and the
-// legal pages state a revision date that the sitemap repeats.
+// pages agrees with what is published, indexed, and validated in CI, the
+// legal pages state a revision date that the sitemap repeats, and every page
+// carries the same footer.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,6 +10,7 @@ import { textOf } from "./support/html-text.ts";
 import { HTML_PAGES, LEGAL_PAGES } from "./support/pages.ts";
 import { PUBLISHED_FILES } from "./support/published-files.ts";
 import { resolveSiteUrl } from "./support/site-map.ts";
+import { isPublished } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
 const read = async (path: string): Promise<string> => readFile(new URL(path, REPO), "utf8");
@@ -89,5 +91,54 @@ test("P4: every legal page shows its revision date, and the sitemap repeats it",
     const entry = entries.find(({ loc }) => loc === `https://burrowsapps.com/${page}`);
     assert.ok(entry, `${page} is not in the sitemap`);
     assert.equal(entry.date, date, `${page}: the sitemap <lastmod> differs from the revision date`);
+  }
+});
+
+// H: the footer.
+
+// The year written in the HTML: what shows without JavaScript. It is a
+// constant on purpose and is never compared with today's date, because
+// static/js/year.js moves it forward and a test that failed every January
+// would be the yearly edit the script exists to avoid.
+const FALLBACK_YEAR = "2026";
+const COPYRIGHT = `<span>Burrows Applications © <span id="year">${FALLBACK_YEAR}</span></span>`;
+const YEAR_SCRIPT = '<script src="/static/js/year.js" defer></script>';
+
+const footerOf = (html: string, page: string): string => {
+  const match = html.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert.ok(match, `${page} has no <footer>`);
+  return match[0];
+};
+
+const count = (text: string, part: string): number => text.split(part).length - 1;
+
+test("H1: every footer shows the copyright line with the fallback year, and #year is unique", async () => {
+  for (const page of HTML_PAGES) {
+    const html = await read(page);
+    assert.equal(count(html, COPYRIGHT), 1, `${page} needs the copyright line exactly once`);
+    assert.ok(footerOf(html, page).includes(COPYRIGHT), `${page}: the copyright line is not in <footer>`);
+    assert.equal(count(html, 'id="year"'), 1, `${page} needs exactly one id="year"`);
+  }
+});
+
+test("H2: no page keeps the old copyright line", async () => {
+  for (const page of HTML_PAGES) {
+    assert.ok(!(await read(page)).includes("© Burrows Applications"), page);
+  }
+});
+
+test("H3: the footer is identical on every page", async () => {
+  const [first, ...rest] = HTML_PAGES;
+  const expected = footerOf(await read(first), first);
+  for (const page of rest) assert.equal(footerOf(await read(page), page), expected, `${page} differs from ${first}`);
+});
+
+test("H4: every page loads year.js once, deferred, as its last script and after the footer", async () => {
+  assert.ok(isPublished("static/js/year.js"), "static/js/year.js is not published");
+  for (const page of HTML_PAGES) {
+    const html = await read(page);
+    assert.equal(count(html, YEAR_SCRIPT), 1, `${page} needs ${YEAR_SCRIPT} exactly once`);
+    assert.equal(html.lastIndexOf("<script"), html.indexOf(YEAR_SCRIPT), `${page}: year.js is not the last script`);
+    assert.ok(html.indexOf(YEAR_SCRIPT) > html.indexOf("</footer>"), `${page}: year.js comes before the footer ends`);
   }
 });

@@ -351,9 +351,10 @@ const scriptSources = (html: string): string[] =>
   [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map(([, src]) => src);
 
 test("G1: the pages load only the expected scripts, in order", async () => {
-  assert.deepEqual(scriptSources(await read("index.html")), [GTAG, TURNSTILE, "/static/js/home.js"]);
-  assert.deepEqual(scriptSources(await read("privacy.html")), [GTAG]);
-  assert.deepEqual(scriptSources(await read("404.html")), [GTAG]);
+  assert.deepEqual(scriptSources(await read("index.html")), [GTAG, TURNSTILE, "/static/js/home.js", "/static/js/year.js"]);
+  for (const page of HTML_PAGES.filter((name) => name !== "index.html")) {
+    assert.deepEqual(scriptSources(await read(page)), [GTAG, "/static/js/year.js"], page);
+  }
 });
 
 const isAllowedResource = (url: string): boolean =>
