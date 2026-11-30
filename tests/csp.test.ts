@@ -7,11 +7,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { HTML_PAGES } from "./support/pages.ts";
 import { headerRules, site } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
 const SITE = "https://burrowsapps.com";
-const PAGES = ["index.html", "privacy.html", "404.html"];
+const PAGES = HTML_PAGES;
 
 const sha256 = (text: string): string => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 

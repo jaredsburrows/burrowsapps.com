@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SERVICES } from "../workers/agent-readiness/facts.ts";
 import { decodeEntities, mainOf, textOf } from "./support/html-text.ts";
+import { HTML_PAGES } from "./support/pages.ts";
 import { isPublished, site } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
@@ -185,7 +186,7 @@ test("C6: the three <h2> texts are the approved ones, and there are nine <h3>", 
 
 // D: styles.
 
-const PAGES = ["index.html", "privacy.html", "404.html"] as const;
+const PAGES = HTML_PAGES;
 
 test("D1: home.css loads nothing and animates nothing", async () => {
   const css = await read("static/css/home.css");
@@ -199,7 +200,7 @@ const UNSTYLED_CLASSES: Readonly<Record<string, string>> = {
   "cf-turnstile": "Turnstile's script finds its widget by this class and styles it itself",
 };
 
-test("D2: every class used on the three pages has a selector in home.css", async () => {
+test("D2: every class used on the pages has a selector in home.css", async () => {
   const css = await read("static/css/home.css");
   const used = new Set<string>();
   for (const page of PAGES) {
@@ -222,7 +223,7 @@ const stylesheets = (html: string): string[] =>
     return href[1];
   });
 
-test("F1: the three pages share one versioned stylesheet link to a published file", async () => {
+test("F1: the pages share one versioned stylesheet link to a published file", async () => {
   const links = await Promise.all(PAGES.map(async (page) => stylesheets(await read(page))));
   for (const [index, page] of PAGES.entries()) assert.equal(links[index].length, 1, `${page} needs exactly one stylesheet`);
   const [href] = links[0];

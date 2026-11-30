@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { HTML_PAGES } from "./support/pages.ts";
 import { assetsIgnore, PUBLISHED_FILES, publishedFolders } from "./support/published-files.ts";
 import {
   assetFetch,
@@ -264,7 +265,7 @@ test("the pages are served as HTML with a UTF-8 charset", async () => {
 });
 
 test("every HTML page declares <meta charset> first in <head>, for the 404 page no rule can reach", async () => {
-  for (const file of ["index.html", "privacy.html", "404.html"]) {
+  for (const file of HTML_PAGES) {
     const html = readFileSync(new URL(file, REPO), "utf8");
     assert.match(html, /<head>\s*<meta charset="utf-8">/, file);
   }
