@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SERVICES } from "../workers/agent-readiness/facts.ts";
 import { decodeEntities, mainOf, textOf } from "./support/html-text.ts";
+import { HTML_PAGES } from "./support/pages.ts";
 import { isPublished, site } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
@@ -185,7 +186,7 @@ test("C6: the three <h2> texts are the approved ones, and there are nine <h3>", 
 
 // D: styles.
 
-const PAGES = ["index.html", "privacy.html", "404.html"] as const;
+const PAGES = HTML_PAGES;
 
 test("D1: home.css loads nothing and animates nothing", async () => {
   const css = await read("static/css/home.css");
@@ -199,7 +200,7 @@ const UNSTYLED_CLASSES: Readonly<Record<string, string>> = {
   "cf-turnstile": "Turnstile's script finds its widget by this class and styles it itself",
 };
 
-test("D2: every class used on the three pages has a selector in home.css", async () => {
+test("D2: every class used on the pages has a selector in home.css", async () => {
   const css = await read("static/css/home.css");
   const used = new Set<string>();
   for (const page of PAGES) {
@@ -222,7 +223,7 @@ const stylesheets = (html: string): string[] =>
     return href[1];
   });
 
-test("F1: the three pages share one versioned stylesheet link to a published file", async () => {
+test("F1: the pages share one versioned stylesheet link to a published file", async () => {
   const links = await Promise.all(PAGES.map(async (page) => stylesheets(await read(page))));
   for (const [index, page] of PAGES.entries()) assert.equal(links[index].length, 1, `${page} needs exactly one stylesheet`);
   const [href] = links[0];
@@ -231,9 +232,9 @@ test("F1: the three pages share one versioned stylesheet link to a published fil
   assert.ok(isPublished(href.slice(1).split("?")[0]), `${href} is not a published file`);
 });
 
-test("F2: the section links on the privacy and 404 pages name ids on the homepage", async () => {
+test("F2: the section links on the privacy, terms, and 404 pages name ids on the homepage", async () => {
   const ids = new Set(idsOf(await read("index.html")));
-  for (const page of ["privacy.html", "404.html"]) {
+  for (const page of ["privacy.html", "terms.html", "404.html"]) {
     const targets = [...(await read(page)).matchAll(/href="\/#([^"]*)"/g)].map(([, target]) => target);
     for (const target of targets) assert.ok(ids.has(target), `${page} links /#${target}, which names no id`);
     for (const section of ["services", "technologies"]) {
@@ -335,8 +336,9 @@ test("E6: the structured-data description is the hero lede, which is unchanged",
   assert.equal(structuredData(html).description, LEDE);
 });
 
-test("E7: the privacy and 404 pages keep their titles", async () => {
+test("E7: the privacy, terms, and 404 pages keep their titles", async () => {
   assert.equal(titleOf(await read("privacy.html")), "Privacy Policy | Burrows Applications");
+  assert.equal(titleOf(await read("terms.html")), "Terms of Use | Burrows Applications");
   assert.equal(titleOf(await read("404.html")), "404 | Burrows Applications");
 });
 
@@ -350,9 +352,10 @@ const scriptSources = (html: string): string[] =>
   [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map(([, src]) => src);
 
 test("G1: the pages load only the expected scripts, in order", async () => {
-  assert.deepEqual(scriptSources(await read("index.html")), [GTAG, TURNSTILE, "/static/js/home.js"]);
-  assert.deepEqual(scriptSources(await read("privacy.html")), [GTAG]);
-  assert.deepEqual(scriptSources(await read("404.html")), [GTAG]);
+  assert.deepEqual(scriptSources(await read("index.html")), [GTAG, TURNSTILE, "/static/js/home.js", "/static/js/year.js"]);
+  for (const page of HTML_PAGES.filter((name) => name !== "index.html")) {
+    assert.deepEqual(scriptSources(await read(page)), [GTAG, "/static/js/year.js"], page);
+  }
 });
 
 const isAllowedResource = (url: string): boolean =>

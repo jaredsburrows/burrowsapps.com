@@ -7,11 +7,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { HTML_PAGES } from "./support/pages.ts";
 import { headerRules, site } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
 const SITE = "https://burrowsapps.com";
-const PAGES = ["index.html", "privacy.html", "404.html"];
+const PAGES = HTML_PAGES;
 
 const sha256 = (text: string): string => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
@@ -145,7 +146,7 @@ test("plugins, <base>, and framing by other sites are blocked", () => {
 
 test("the pages and the 404 page are served with the policy", async () => {
   const expected = headerRules().find((rule) => rule.pattern === "/*")?.headers.find(([name]) => name === "Content-Security-Policy")?.[1];
-  for (const path of ["/", "/privacy.html", "/privacy", "/nope"]) {
+  for (const path of ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/nope"]) {
     const response = await site(new Request(`${SITE}${path}`, { headers: { "Sec-Fetch-Mode": "navigate" } }));
     assert.equal(response.headers.get("Content-Security-Policy"), expected, path);
   }

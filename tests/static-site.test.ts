@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { HTML_PAGES } from "./support/pages.ts";
 import { assetsIgnore, PUBLISHED_FILES, publishedFolders } from "./support/published-files.ts";
 import {
   assetFetch,
@@ -103,8 +104,8 @@ test("every _headers rule with an exact path names a published file", async () =
   }
 });
 
-test("the two pages get no cache lifetime, Link, or Vary from _headers", async () => {
-  for (const path of ["/", "/index.html", "/privacy", "/privacy.html"]) {
+test("the pages get no cache lifetime, Link, or Vary from _headers", async () => {
+  for (const path of ["/", "/index.html", "/privacy", "/privacy.html", "/terms", "/terms.html"]) {
     const extra = headerRules().filter((rule) => rule.pattern !== "/*" && ruleMatches(rule.pattern, path));
     for (const rule of extra) {
       assert.deepEqual(rule.headers.map(([name]) => name), ["Content-Type"], `${rule.pattern} sets more than Content-Type`);
@@ -117,7 +118,7 @@ test("the two pages get no cache lifetime, Link, or Vary from _headers", async (
 });
 
 test("the markdown files are served as text/markdown with UTF-8 and CORS", async () => {
-  for (const path of ["/index.md", "/privacy.md", "/auth.md", "/developers.md", "/.well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
+  for (const path of ["/index.md", "/privacy.md", "/terms.md", "/auth.md", "/developers.md", "/.well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8", path);
@@ -158,6 +159,17 @@ test("/privacy.html is the decorated page, not the asset router's redirect", asy
   assert.equal(plain.headers.get("Location"), "/privacy");
 });
 
+test("/terms.html is the decorated page, not the asset router's redirect", async () => {
+  const response = await get("/terms.html");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
+  assert.equal(response.headers.get("Link"), '</terms.md>; rel="alternate"; type="text/markdown"');
+  assert.equal(await response.text(), readFileSync(new URL("terms.html", REPO), "utf8"));
+  const plain = await assetFetch(new Request(`${SITE}/terms.html`));
+  assert.equal(plain.status, 307);
+  assert.equal(plain.headers.get("Location"), "/terms");
+});
+
 test("a method other than GET or HEAD on a file is a 405 from the asset router", async () => {
   for (const [path, method] of [["/robots.txt", "POST"], ["/.well-known/ard.json", "OPTIONS"], ["/index.md", "PUT"]]) {
     const response = await get(path, { method });
@@ -175,8 +187,8 @@ test("files are typed by extension as Cloudflare infers it", async () => {
 
 // Answers measured under wrangler dev, replayed against the emulated site.
 
-test("other methods on the two pages reach the binding and get its 405", async () => {
-  for (const [method, path] of [["OPTIONS", "/"], ["POST", "/"], ["PUT", "/"], ["OPTIONS", "/privacy.html"], ["DELETE", "/privacy.html"]]) {
+test("other methods on the decorated pages reach the binding and get its 405", async () => {
+  for (const [method, path] of [["OPTIONS", "/"], ["POST", "/"], ["PUT", "/"], ["OPTIONS", "/privacy.html"], ["DELETE", "/privacy.html"], ["OPTIONS", "/terms.html"], ["DELETE", "/terms.html"]]) {
     const response = await get(path, { method });
     assert.equal(response.status, 405, `${method} ${path}`);
     assert.equal(await response.text(), "", `${method} ${path}`);
@@ -198,7 +210,7 @@ test("paths are case-sensitive", async () => {
 });
 
 test("the asset router's redirects keep the query string", async () => {
-  for (const [path, location] of [["/privacy/", "/privacy"], ["/index.html?q=1", "/?q=1"], ["//", "/"], ["/404.html", "/404"]]) {
+  for (const [path, location] of [["/privacy/", "/privacy"], ["/terms/", "/terms"], ["/index.html?q=1", "/?q=1"], ["//", "/"], ["/404.html", "/404"]]) {
     const response = await get(path);
     assert.equal(response.status, 307, path);
     assert.equal(response.headers.get("Location"), location, path);
@@ -216,8 +228,8 @@ test("the 404 page carries the headers of the /* rule", async () => {
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
 });
 
-test("the two pages carry nosniff from the /* rule through the binding", async () => {
-  for (const path of ["/", "/privacy.html"]) {
+test("the decorated pages carry nosniff from the /* rule through the binding", async () => {
+  for (const path of ["/", "/privacy.html", "/terms.html"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff", path);
@@ -241,7 +253,7 @@ const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 };
 
 test("the pages, the 404 page, and static files carry the browser security headers", async () => {
-  for (const path of ["/", "/privacy.html", "/privacy", "/404", "/nope", "/static/js/home.js", "/robots.txt", "/.well-known/ai-catalog.json"]) {
+  for (const path of ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/404", "/nope", "/static/js/home.js", "/robots.txt", "/.well-known/ai-catalog.json"]) {
     const response = await get(path, { headers: { "Sec-Fetch-Mode": "navigate" } });
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       assert.equal(response.headers.get(name), value, `${path} ${name}`);
@@ -256,7 +268,7 @@ test("Cross-Origin-Embedder-Policy is not set: it would block Analytics and Turn
 });
 
 test("the pages are served as HTML with a UTF-8 charset", async () => {
-  for (const path of ["/", "/privacy.html", "/privacy", "/404"]) {
+  for (const path of ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/404"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8", path);
@@ -264,7 +276,7 @@ test("the pages are served as HTML with a UTF-8 charset", async () => {
 });
 
 test("every HTML page declares <meta charset> first in <head>, for the 404 page no rule can reach", async () => {
-  for (const file of ["index.html", "privacy.html", "404.html"]) {
+  for (const file of HTML_PAGES) {
     const html = readFileSync(new URL(file, REPO), "utf8");
     assert.match(html, /<head>\s*<meta charset="utf-8">/, file);
   }
@@ -273,4 +285,12 @@ test("every HTML page declares <meta charset> first in <head>, for the 404 page 
 test("styles and scripts are served with a UTF-8 charset", async () => {
   assert.equal((await get("/static/css/home.css")).headers.get("Content-Type"), "text/css; charset=utf-8");
   assert.equal((await get("/static/js/home.js")).headers.get("Content-Type"), "text/javascript; charset=utf-8");
+  assert.equal((await get("/static/js/year.js")).headers.get("Content-Type"), "text/javascript; charset=utf-8");
+});
+
+test("/static/js/year.js is served as JavaScript with a one-hour cache lifetime", async () => {
+  const response = await get("/static/js/year.js");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Type"), "text/javascript; charset=utf-8");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
 });

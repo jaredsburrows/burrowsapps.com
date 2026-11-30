@@ -1,5 +1,5 @@
 // What the visitor gets when the ASSETS binding misbehaves, through the entry
-// point, for both pages and both representations. Today's site answers a
+// point, for every page and both representations. Today's site answers a
 // failed markdown read with the HTML page, and passes an origin's own
 // non-200 answer through unchanged.
 
@@ -11,6 +11,7 @@ import type { Env } from "./http.ts";
 const PAGES = [
   { path: "/", html: "/", markdown: "/index.md" },
   { path: "/privacy.html", html: "/privacy", markdown: "/privacy.md" },
+  { path: "/terms.html", html: "/terms", markdown: "/terms.md" },
 ] as const;
 const ACCEPTS = { html: "text/html,*/*;q=0.8", markdown: "text/markdown" } as const;
 
@@ -127,16 +128,19 @@ for (const { path, html, markdown: markdownPath } of PAGES) {
 }
 
 // The real asset router answers a request for "/privacy.html" with a 307 to
-// "/privacy". The fail-open retry asks for the path the page is served at, so
-// a transient failure on the first read still serves the page.
-test("B13: /privacy.html after one failed read is served, not redirected", async (t) => {
-  t.mock.method(console, "error", () => {});
-  const router: Answer = (request, call) => {
-    const pathname = new URL(request.url).pathname;
-    if (call === 1) throw new Error("assets unavailable");
-    if (pathname === "/privacy.html") return new Response(null, { status: 307, headers: { Location: "/privacy" } });
-    return normal(request, call);
-  };
-  const response = await visit("/privacy.html", ACCEPTS.html, binding(router).env);
-  assert.equal(response.status, 200);
-});
+// "/privacy" (and "/terms.html" with one to "/terms"). The fail-open retry
+// asks for the path the page is served at, so a transient failure on the
+// first read still serves the page.
+for (const { path, html } of PAGES.filter(({ path }) => path.endsWith(".html"))) {
+  test(`B13: ${path} after one failed read is served, not redirected`, async (t) => {
+    t.mock.method(console, "error", () => {});
+    const router: Answer = (request, call) => {
+      const pathname = new URL(request.url).pathname;
+      if (call === 1) throw new Error("assets unavailable");
+      if (pathname === path) return new Response(null, { status: 307, headers: { Location: html } });
+      return normal(request, call);
+    };
+    const response = await visit(path, ACCEPTS.html, binding(router).env);
+    assert.equal(response.status, 200);
+  });
+}

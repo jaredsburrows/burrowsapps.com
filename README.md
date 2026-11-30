@@ -31,7 +31,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | Path | Purpose | Served by | Spec |
 |---|---|---|---|
 | `/robots.txt` | Crawl policy, with explicit groups for AI crawlers and a `Content-Signal` line in every group | File | [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309), [Content Signals](https://contentsignals.org/) |
-| `/index.md`, `/privacy.md` | Markdown versions of `/` and `/privacy.html`; also served from those URLs to `Accept: text/markdown` | File, negotiated by the Worker | [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) |
+| `/index.md`, `/privacy.md`, `/terms.md` | Markdown versions of `/`, `/privacy.html`, and `/terms.html`; also served from those URLs to `Accept: text/markdown` | File, negotiated by the Worker | [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) |
 | `/.well-known/agent-skills/index.json` and the skill it lists | What Burrows Applications builds and how to get in touch | File | [Agent Skills Discovery v0.2.0](https://github.com/cloudflare/agent-skills-discovery-rfc) |
 | `/.well-known/ai-catalog.json`, `/.well-known/ard.json` | ARD manifest: the skill, the MCP server, the A2A agent, and the public API. Identical bytes at both paths | File | [ARD](https://github.com/ards-project/ard-spec) |
 | `/developers.md` | Documentation for the API, the MCP server, and the A2A agent | File | |
@@ -45,6 +45,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource` | OAuth metadata that says `"status": "not_offered"`: no authorization server runs here | File, generated | [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414), [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) |
 | `/auth.md` | Says that no authentication is required, offered, or possible, and that `/api/contact` is meant only for the contact form | File | [auth.md](https://workos.com/auth-md/docs/auth-md) |
 | `static/js/home.js` | Registers the contact form as the WebMCP tool `send_contact_message` in browsers that support it | File | [WebMCP](https://webmachinelearning.github.io/webmcp/) |
+| `static/js/year.js` | Keeps the footer's copyright year current | File | |
 | `_index._agents.burrowsapps.com` | DNS-AID record (see below) | DNS | DNS-AID draft |
 
 "Generated" files are written from constants in the Worker source by `workers/agent-readiness/tools/write-documents.ts` and committed.
@@ -53,7 +54,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 
 The tests fail when any of these drift:
 
-- Edit `index.html` or `privacy.html`: make the same edit in `index.md` or `privacy.md`.
+- Edit `index.html`, `privacy.html`, or `terms.html`: make the same edit in `index.md`, `privacy.md`, or `terms.md`.
 - Edit the company facts in `workers/agent-readiness/facts.ts`: they must still appear in `index.md` or `SKILL.md`, and the form limits must equal the ones in `workers/contact/index.js`.
 - Change `PUBLIC_LIMITER` in the root `wrangler.jsonc`: change the figure in `developers.md` too.
 - Edit `CATALOG`, `CARD`, `AGENT_CARD`, or the OAuth documents: run `node workers/agent-readiness/tools/write-documents.ts` and commit the result.
@@ -69,7 +70,11 @@ The tests fail when any of these drift:
 - Edit a service: change it in `workers/agent-readiness/facts.ts`, in its card in `index.html`, in `index.md`, and in the `hasOfferCatalog` block in `index.html`; a changed name also in the list in `SKILL.md` (then recompute the digest). The tests fail until all of them agree.
 - Add or remove a technology: change the chip in `index.html`, the list in `index.md`, `knowsAbout` in the structured data, and the approved list in `tests/home-content.test.ts`.
 - Change the homepage title or search description: change all three copies in `<head>` (the tag itself, the Open Graph one, the Twitter one) and the constant in `tests/home-content.test.ts`.
-- Change `static/css/home.css`: raise the number in `?v=` on the stylesheet link in `index.html`, `privacy.html`, and `404.html`. Browsers keep the stylesheet for an hour.
+- Change `static/css/home.css`: raise the number in `?v=` on the stylesheet link in `index.html`, `privacy.html`, `terms.html`, and `404.html`. Browsers keep the stylesheet for an hour.
+- Revise a legal page (`privacy.html`, `terms.html`): change the "Last revised" line in the page and in its markdown file, and the page's `<lastmod>` in `sitemap.xml`.
+- Change the footer: make the same change in `index.html`, `privacy.html`, `terms.html`, and `404.html`; a test compares the four. The year in the HTML is what shows without JavaScript. `static/js/year.js` moves it forward, so it needs no yearly edit.
+- Change how the contact form is protected, what `/api/v1`, `/mcp`, or `/a2a` do, or the policy in `robots.txt`: sections 4, 5, and 6 of `terms.html` describe them. Revise the Terms if they no longer hold.
+- Add a page: the HTML file and, if it has one, its markdown copy, both in `PUBLISHED_FILES` (then regenerate `.assetsignore`); `HTML_PAGES` in `tests/support/pages.ts`; a `Content-Type` rule in `_headers` for the path it is served at (`/name`, not `/name.html`) and one for the markdown file; the vnu line in `.github/workflows/build.yml`; `sitemap.xml` if it is indexable; the shared footer and the `year.js` line. For a markdown copy also: `PAGES` in `workers/agent-readiness/handler.ts`, `run_worker_first` in `wrangler.jsonc` (and the list in `tests/worker-config.test.ts`), and `PAIRS` in `tests/markdown-parity.test.ts`.
 
 #### Running the tests
 
@@ -83,7 +88,7 @@ node --test "tests/*.test.ts" "workers/agent-readiness/*.test.ts"
 
 `wrangler.jsonc` at the repository root deploys this directory as static assets with the Worker in `workers/agent-readiness`. Cloudflare's asset router answers first. The Worker runs only for the paths in `assets.run_worker_first` and for requests that match no file:
 
-- `/` and `/privacy.html`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/` and `/privacy`, where the asset router serves `index.html` and `privacy.html`.
+- `/`, `/privacy.html`, and `/terms.html`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, and `/terms`, where the asset router serves `index.html`, `privacy.html`, and `terms.html`.
 - `/mcp`: the MCP server.
 - `/a2a`: the A2A agent. Its card is a file.
 - `/api/v1` and `/api/v1/*` (which covers `/api/v1/`): the JSON API, rate limited by `PUBLIC_LIMITER`, with a clock in `/status`.
@@ -92,10 +97,10 @@ The paths the Worker answers itself never fall through to a file; an internal er
 
 Every other path is a file and costs no Worker request. A path with no file gets `404.html` with status `404`. `/index.html` and `/404.html` redirect to `/` and `/404`.
 
-- `_headers` sets CORS and `nosniff` on every file, cache lifetimes for `static/` and the favicon, the markdown content type, and the type, cache, and `Link` headers of the generated documents. Responses the Worker builds itself (the API, the MCP server, the A2A agent, the markdown variants) set their own headers in code; the two HTML pages, read through the binding, keep the headers `_headers` gives their files. `/` must never be given a cache lifetime: it has two representations, and a test fails if a rule for it is added.
+- `_headers` sets CORS and `nosniff` on every file, cache lifetimes for `static/` and the favicon, the markdown content type, and the type, cache, and `Link` headers of the generated documents. Responses the Worker builds itself (the API, the MCP server, the A2A agent, the markdown variants) set their own headers in code; the three HTML pages, read through the binding, keep the headers `_headers` gives their files. `/` must never be given a cache lifetime: it has two representations, and a test fails if a rule for it is added.
 - `.assetsignore` is an allowlist generated from `PUBLISHED_FILES` in `tests/support/published-files.ts`: it ignores everything, then re-includes each published folder and file. `wrangler deploy` uploads the working tree, not only committed files, so a denylist would publish any stray file (a `.env`, a `.dev.vars`, a backup). A test fails when `.assetsignore` differs from the list, when a listed file is missing, or when a file in a published folder is not listed.
 
-Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
+Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/terms.html`, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
 
 There is no origin behind the Worker: GitHub Pages is switched off, so an uncaught error is an error page, not a fallback copy of the site.
 
@@ -163,9 +168,10 @@ curl -s -X POST https://burrowsapps.com/a2a -H 'Content-Type: application/json' 
 curl -s https://burrowsapps.com/.well-known/agent-skills/contact-burrows-applications/SKILL.md | shasum -a 256
 for p in README.md LICENSE CNAME wrangler.jsonc _headers .assetsignore .gitignore tests/robots.test.ts workers/contact/index.js workers/agent-readiness/facts.ts .github/workflows/build.yml; do curl -s -o /dev/null -w "%{http_code} /$p\n" "https://burrowsapps.com/$p"; done
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' 'https://www.burrowsapps.com/privacy.html?x=1'
+curl -s -D - -o /dev/null -H 'Accept: text/markdown' https://burrowsapps.com/terms.html | grep -i '^content-type:'
 ```
 
-Expected, in order: a `Link` line that includes `rel="api-catalog"`; a markdown content type, `private, no-store`, a `vary` that includes `Accept`, and a token count; a markdown content type; `text/html`; `application/linkset+json`; `{"status":"ok",...}`; `application/json`; `application/json`; a JSON-RPC result with `"resultType":"complete"`; the digest from `.well-known/agent-skills/index.json`; `404` for every repository file; `301 https://burrowsapps.com/privacy.html?x=1`.
+Expected, in order: a `Link` line that includes `rel="api-catalog"`; a markdown content type, `private, no-store`, a `vary` that includes `Accept`, and a token count; a markdown content type; `text/html`; `application/linkset+json`; `{"status":"ok",...}`; `application/json`; `application/json`; a JSON-RPC result with `"resultType":"complete"`; the digest from `.well-known/agent-skills/index.json`; `404` for every repository file; `301 https://burrowsapps.com/privacy.html?x=1`; a markdown content type.
 
 #### The markdown probe log
 

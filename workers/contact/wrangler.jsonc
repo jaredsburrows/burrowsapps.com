@@ -14,7 +14,7 @@
   // updates it in place. Deploying under any other name would create a second
   // Worker and leave the live one serving the route.
   "name": "burrowsapps-contact-form",
-  // Jaredsburrows@gmail.com's account — owns the burrowsapps.com zone.
+  // The Cloudflare account that owns the burrowsapps.com zone.
   "account_id": "23fd1f78e6c723b48b52bd073092907a",
   "main": "index.js",
   // Pinned to what the live Worker already runs, so bringing it under source

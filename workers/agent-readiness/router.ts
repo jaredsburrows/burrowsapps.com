@@ -1,5 +1,5 @@
 // Decides, for each request, whether the Worker answers it itself (an "owned"
-// path), decorates one of the two pages, or hands it to the asset router.
+// path), decorates one of the three pages, or hands it to the asset router.
 //
 // The Worker is invoked only for the paths in assets.run_worker_first in
 // wrangler.jsonc and for requests that match no static file; the asset router
