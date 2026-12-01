@@ -178,10 +178,10 @@ test("C5: the sections are services, technologies, then contact", async () => {
   assert.deepEqual(order, ["services", "technologies", "contact"]);
 });
 
-test("C6: the three <h2> texts are the approved ones, and there are nine <h3>", async () => {
+test("C6: the three <h2> texts are the approved ones, and one <h3> per service and technology group", async () => {
   const html = await read("index.html");
   assert.deepEqual(elements(html, "h2").map(textOf), HEADINGS_H2);
-  assert.equal(elements(html, "h3").length, 9);
+  assert.equal(elements(html, "h3").length, SERVICES.length + TECHNOLOGIES.length);
 });
 
 // D: styles.
@@ -258,7 +258,7 @@ test("F3: the versioned stylesheet URL is served as the stylesheet", async () =>
 
 const TITLE = "Burrows Applications | Android, iOS & Kotlin Multiplatform Apps";
 const DESCRIPTION =
-  "Native Android and iOS apps, iOS and Android migration, Kotlin Multiplatform, Java to Kotlin modernization, security analysis, and websites built from scratch.";
+  "iOS, Android, and Kotlin Multiplatform apps, app migration, websites end to end, SEO, AI integration, codebase modernization, and security analysis.";
 const LEDE =
   "Burrows Applications specializes in mobile-first development — native apps for Android and iOS, Kotlin Multiplatform for cross-platform, and modern websites when your product needs a home on the web.";
 

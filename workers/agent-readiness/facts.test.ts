@@ -57,8 +57,8 @@ test("contactOptions is the contact facts and nothing else", async () => {
   assert.deepEqual(contactOptions(), { ...CONTACT });
 });
 
-test("there are six services", async () => {
-  assert.equal(SERVICES.length, 6);
+test("there are nine services", async () => {
+  assert.equal(SERVICES.length, 9);
 });
 
 test("service ids are unique and kebab-case", async () => {
@@ -67,9 +67,9 @@ test("service ids are unique and kebab-case", async () => {
   for (const id of ids) assert.match(id, /^[a-z]+(?:-[a-z]+)*$/, `${id} is not kebab-case`);
 });
 
-test("the original three service ids are still present", async () => {
+test("the kotlin-multiplatform and web service ids are still present", async () => {
   const ids: readonly string[] = SERVICES.map(({ id }) => id);
-  for (const id of ["native-mobile", "kotlin-multiplatform", "web"]) assert.ok(ids.includes(id), `${id} is missing`);
+  for (const id of ["kotlin-multiplatform", "web"]) assert.ok(ids.includes(id), `${id} is missing`);
 });
 
 test("every service has a name and a description", async () => {

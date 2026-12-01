@@ -10,29 +10,41 @@ Specialties: native mobile · cross-platform · web
 
 Start from what you have: an app on one platform, an aging codebase, an idea, or a site that needs building.
 
+### iOS app development
+
+Native iOS apps in Swift and SwiftUI, from the first screen through App Store release and the updates after it.
+
+### Android app development
+
+Native Android apps in Kotlin and Jetpack Compose, from the first screen through Google Play release and the updates after it.
+
+### Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase
+
+One Kotlin Multiplatform codebase for Android, iOS, and the web, sharing business logic, networking, storage, and the UI where it fits.
+
 ### iOS to Android and Android to iOS migration
 
 Bring an Android app to iOS, or an iOS app to Android, as a native app that keeps the features and behavior its users already know.
 
-### Kotlin Multiplatform (KMP) development
+### Websites, end to end
 
-Share business logic, networking, and storage between Android and iOS with Kotlin Multiplatform, adopted one module at a time or from the start.
+A fast, accessible website taken from a blank page to a live domain: design, build, hosting, and launch.
 
-### Native Android and iOS apps
+### SEO for Google, Bing, and Yandex
 
-New native apps for Android and iOS, built for each platform from the first screen to release.
+An audit and fixes for how a site is crawled, indexed, and shown by Google, Bing, and Yandex: metadata, structured data, sitemaps, speed, and content.
 
-### Custom websites built from scratch
+### AI integration for existing websites
 
-Modern websites built from a blank page, fast and accessible, for a product that needs a home on the web.
+AI features such as chat, smarter search, and content tools, added to a website that already exists without rebuilding it.
+
+### Codebase modernization and Java to Kotlin migration
+
+Bring an aging codebase up to date: Java to Kotlin, outdated libraries and build tooling replaced, and tests added so the next change is safer.
 
 ### Mobile app and website security analysis
 
 A review of a mobile app or website for security weaknesses, from how data is stored and sent to dependencies and server headers, with a written list of findings and fixes.
-
-### Java to Kotlin migration and modernization
-
-Bring an aging codebase up to date: Java to Kotlin, outdated libraries and build tooling replaced, and tests added so the next change is safer.
 
 Not sure which one fits? Describe what you have and where it needs to go.
 

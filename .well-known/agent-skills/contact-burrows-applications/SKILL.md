@@ -1,6 +1,6 @@
 ---
 name: contact-burrows-applications
-description: Explains what Burrows Applications offers (native Android and iOS apps, iOS and Android migration, Kotlin Multiplatform, Java to Kotlin modernization, security analysis, and websites built from scratch) and how to send the company a project inquiry. Use when someone wants to hire, contact, or learn about Burrows Applications.
+description: Explains what Burrows Applications offers (iOS, Android, and Kotlin Multiplatform apps, app migration, websites end to end, SEO, AI integration, codebase modernization, and security analysis) and how to send the company a project inquiry. Use when someone wants to hire, contact, or learn about Burrows Applications.
 ---
 
 # Contact Burrows Applications
@@ -9,12 +9,15 @@ description: Explains what Burrows Applications offers (native Android and iOS a
 
 Burrows Applications is a software development company founded by Jared Burrows. It specializes in mobile-first development:
 
+- iOS app development
+- Android app development
+- Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase
 - iOS to Android and Android to iOS migration
-- Kotlin Multiplatform (KMP) development
-- Native Android and iOS apps
-- Custom websites built from scratch
+- Websites, end to end
+- SEO for Google, Bing, and Yandex
+- AI integration for existing websites
+- Codebase modernization and Java to Kotlin migration
 - Mobile app and website security analysis
-- Java to Kotlin migration and modernization
 
 Website: https://burrowsapps.com/
 
@@ -41,7 +44,7 @@ On https://burrowsapps.com/ the page registers a WebMCP tool named `send_contact
 ## What a useful message includes
 
 - Who is asking and how to reach them
-- What they need (a new app, a migration, a website, a security review, or a modernization) and for which platforms
+- What they need (a new app, a migration, a website, SEO, AI features for a site, a security review, or a modernization) and for which platforms
 - Timeline and any constraints that matter
 
 ## Related

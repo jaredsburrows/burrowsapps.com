@@ -4,9 +4,9 @@
     {
       "name": "contact-burrows-applications",
       "type": "skill-md",
-      "description": "Explains what Burrows Applications offers (native Android and iOS apps, iOS and Android migration, Kotlin Multiplatform, Java to Kotlin modernization, security analysis, and websites built from scratch) and how to send the company a project inquiry. Use when someone wants to hire, contact, or learn about Burrows Applications.",
+      "description": "Explains what Burrows Applications offers (iOS, Android, and Kotlin Multiplatform apps, app migration, websites end to end, SEO, AI integration, codebase modernization, and security analysis) and how to send the company a project inquiry. Use when someone wants to hire, contact, or learn about Burrows Applications.",
       "url": "/.well-known/agent-skills/contact-burrows-applications/SKILL.md",
-      "digest": "sha256:c3b577b78df92de585d93efddd88e81064438668e46c8c33f3fb8208878dde6a"
+      "digest": "sha256:db2acbdf212ecaed0ede0547e98874f74fd4ef7ee980cccf9dae72ec61ade295"
     }
   ]
 }
