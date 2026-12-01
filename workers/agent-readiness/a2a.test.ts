@@ -219,6 +219,10 @@ for (const [text, skillId] of [
   ["Is Java to Kotlin something you do?", "services"],
   ["Do you write Swift?", "services"],
   ["Can you port it over?", "services"],
+  ["Can you improve our SEO?", "services"],
+  ["We want to rank better on Google and Bing", "services"],
+  ["Can you add AI to our website?", "services"],
+  ["Could you build a chatbot for our site?", "services"],
 ] as const) {
   test(`SendMessage: "${text}" routes to ${skillId}`, async () => {
     const message = await expectMessage(await send(say(text)));
