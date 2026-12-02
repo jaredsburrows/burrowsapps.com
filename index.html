@@ -59,35 +59,148 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Burrows Applications",
-    "alternateName": "Burrows Apps",
-    "url": "https://burrowsapps.com/",
-    "email": "contact@burrowsapps.com",
-    "description": "Burrows Applications specializes in mobile-first development — native apps for Android and iOS, Kotlin Multiplatform for cross-platform, and modern websites when your product needs a home on the web.",
-    "founder": {
-      "@type": "Person",
-      "name": "Jared Burrows"
-    },
-    "knowsAbout": ["Android app development", "iOS app development", "Cross-platform development", "Web development", "Kotlin", "Jetpack Compose", "Swift", "SwiftUI", "Kotlin Multiplatform", "Compose Multiplatform", "Ktor", "SQLDelight", "TypeScript", "HTML and CSS", "iOS to Android migration", "Android to iOS migration", "Mobile app and website security analysis", "Java to Kotlin migration"],
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "Services",
-      "itemListElement": [
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "iOS app development", "description": "Native iOS apps in Swift and SwiftUI, from the first screen through App Store release and the updates after it." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Android app development", "description": "Native Android apps in Kotlin and Jetpack Compose, from the first screen through Google Play release and the updates after it." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase", "description": "One Kotlin Multiplatform codebase for Android, iOS, and the web, sharing business logic, networking, storage, and the UI where it fits." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "iOS to Android and Android to iOS migration", "description": "Bring an Android app to iOS, or an iOS app to Android, as a native app that keeps the features and behavior its users already know." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Websites, end to end", "description": "A fast, accessible website taken from a blank page to a live domain: design, build, hosting, and launch." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SEO for Google, Bing, and Yandex", "description": "An audit and fixes for how a site is crawled, indexed, and shown by Google, Bing, and Yandex: metadata, structured data, sitemaps, speed, and content." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "AI integration for existing websites", "description": "AI features such as chat, smarter search, and content tools, added to a website that already exists without rebuilding it." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Codebase modernization and Java to Kotlin migration", "description": "Bring an aging codebase up to date: Java to Kotlin, outdated libraries and build tooling replaced, and tests added so the next change is safer." } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mobile app and website security analysis", "description": "A review of a mobile app or website for security weaknesses, from how data is stored and sent to dependencies and server headers, with a written list of findings and fixes." } }
-      ]
-    },
-    "sameAs": [
-      "https://x.com/burrowsapps",
-      "https://linkedin.com/company/burrows-applications"
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://burrowsapps.com/#organization",
+        "name": "Burrows Applications",
+        "alternateName": "Burrows Apps",
+        "url": "https://burrowsapps.com/",
+        "email": "contact@burrowsapps.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://burrowsapps.com/static/img/apple-touch-icon.png",
+          "width": 180,
+          "height": 180
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "email": "contact@burrowsapps.com",
+          "url": "https://burrowsapps.com/#contact",
+          "availableLanguage": "English"
+        },
+        "description": "Burrows Applications specializes in mobile-first development — native apps for Android and iOS, Kotlin Multiplatform for cross-platform, and modern websites when your product needs a home on the web.",
+        "founder": {
+          "@type": "Person",
+          "name": "Jared Burrows"
+        },
+        "knowsAbout": [
+          "Android app development",
+          "iOS app development",
+          "Cross-platform development",
+          "Web development",
+          "Kotlin",
+          "Jetpack Compose",
+          "Swift",
+          "SwiftUI",
+          "Kotlin Multiplatform",
+          "Compose Multiplatform",
+          "Ktor",
+          "SQLDelight",
+          "TypeScript",
+          "HTML and CSS",
+          "iOS to Android migration",
+          "Android to iOS migration",
+          "Mobile app and website security analysis",
+          "Java to Kotlin migration",
+          "SEO",
+          "AI integration"
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Services",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "iOS app development",
+                "description": "Native iOS apps in Swift and SwiftUI, from the first screen through App Store release and the updates after it."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Android app development",
+                "description": "Native Android apps in Kotlin and Jetpack Compose, from the first screen through Google Play release and the updates after it."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase",
+                "description": "One Kotlin Multiplatform codebase for Android, iOS, and the web, sharing business logic, networking, storage, and the UI where it fits."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "iOS to Android and Android to iOS migration",
+                "description": "Bring an Android app to iOS, or an iOS app to Android, as a native app that keeps the features and behavior its users already know."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Websites, end to end",
+                "description": "A fast, accessible website taken from a blank page to a live domain: design, build, hosting, and launch."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "SEO for Google, Bing, and Yandex",
+                "description": "An audit and fixes for how a site is crawled, indexed, and shown by Google, Bing, and Yandex: metadata, structured data, sitemaps, speed, and content."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "AI integration for existing websites",
+                "description": "AI features such as chat, smarter search, and content tools, added to a website that already exists without rebuilding it."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Codebase modernization and Java to Kotlin migration",
+                "description": "Bring an aging codebase up to date: Java to Kotlin, outdated libraries and build tooling replaced, and tests added so the next change is safer."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Mobile app and website security analysis",
+                "description": "A review of a mobile app or website for security weaknesses, from how data is stored and sent to dependencies and server headers, with a written list of findings and fixes."
+              }
+            }
+          ]
+        },
+        "sameAs": [
+          "https://x.com/burrowsapps",
+          "https://linkedin.com/company/burrows-applications"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://burrowsapps.com/#website",
+        "name": "Burrows Applications",
+        "alternateName": "Burrows Apps",
+        "url": "https://burrowsapps.com/",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://burrowsapps.com/#organization"
+        }
+      }
     ]
   }
   </script>

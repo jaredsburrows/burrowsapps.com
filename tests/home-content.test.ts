@@ -283,11 +283,22 @@ type StructuredData = {
 const jsonLdBlocks = (html: string): string[] =>
   [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, body]) => body);
 
-const structuredData = (html: string): StructuredData => {
+type Graph = { "@context": string; "@graph": Record<string, unknown>[] };
+
+const graphOf = (html: string): Graph => {
   const blocks = jsonLdBlocks(html);
   assert.equal(blocks.length, 1, "expected one application/ld+json block");
   return JSON.parse(blocks[0]);
 };
+
+const nodeOf = (html: string, type: string): Record<string, unknown> => {
+  const nodes = graphOf(html)["@graph"].filter((node) => node["@type"] === type);
+  assert.equal(nodes.length, 1, `expected one ${type} node`);
+  return nodes[0];
+};
+
+// The Organization node, which carries the company facts.
+const structuredData = (html: string): StructuredData => nodeOf(html, "Organization") as unknown as StructuredData;
 
 test("E1: the homepage has one structured-data block, and it parses", async () => {
   const blocks = jsonLdBlocks(await read("index.html"));
@@ -303,16 +314,84 @@ test("E2: the offer catalog lists SERVICES, in order", async () => {
   );
 });
 
-test("E3: knowsAbout has every chip, 18 entries, no duplicate, and none of the removed entries", async () => {
+test("E3: knowsAbout has every chip, 20 entries, no duplicate, and none of the removed entries", async () => {
   const { knowsAbout } = structuredData(await read("index.html"));
   for (const chip of TECHNOLOGIES.flatMap(({ chips }) => chips)) {
     assert.ok(knowsAbout.includes(chip), `knowsAbout is missing ${chip}`);
   }
   assert.equal(new Set(knowsAbout).size, knowsAbout.length, "knowsAbout has a duplicate");
-  assert.equal(knowsAbout.length, 18);
+  assert.equal(knowsAbout.length, 20);
   for (const removed of ["Java", "Android", "iOS", "Room", "Koin"]) {
     assert.ok(!knowsAbout.includes(removed), `knowsAbout has ${removed}`);
   }
+});
+
+const ORIGIN = "https://burrowsapps.com/";
+
+test("E8: the structured data is one schema.org graph of an Organization and a WebSite", async () => {
+  const graph = graphOf(await read("index.html"));
+  assert.equal(graph["@context"], "https://schema.org");
+  assert.deepEqual(graph["@graph"].map((node) => node["@type"]), ["Organization", "WebSite"]);
+});
+
+test("E9: the WebSite node names the site the way the page does and points at the Organization", async () => {
+  const html = await read("index.html");
+  const website = nodeOf(html, "WebSite");
+  const organization = nodeOf(html, "Organization");
+  assert.equal(website["@id"], `${ORIGIN}#website`);
+  assert.equal(website.url, ORIGIN);
+  assert.equal(website.name, organization.name);
+  assert.equal(website.name, metaContent(html, "property", "og:site_name"));
+  assert.equal(website.alternateName, organization.alternateName);
+  assert.equal(website.inLanguage, "en-US");
+  assert.deepEqual(website.publisher, { "@id": organization["@id"] });
+  assert.equal(organization["@id"], `${ORIGIN}#organization`);
+});
+
+test("E10: the Organization logo is a published square PNG of at least 112 pixels, as the size says", async () => {
+  const { logo } = nodeOf(await read("index.html"), "Organization") as { logo: { "@type": string; url: string; width: number; height: number } };
+  assert.equal(logo["@type"], "ImageObject");
+  assert.ok(logo.url.startsWith(ORIGIN), logo.url);
+  const path = logo.url.slice(ORIGIN.length);
+  assert.ok(isPublished(path), `${path} is not published`);
+  const png = await readFile(new URL(path, REPO));
+  assert.equal(png.subarray(1, 4).toString("latin1"), "PNG");
+  assert.equal(png.readUInt32BE(16), logo.width);
+  assert.equal(png.readUInt32BE(20), logo.height);
+  assert.equal(logo.width, logo.height);
+  assert.ok(logo.width >= 112, `the logo is ${logo.width} pixels wide`);
+});
+
+test("E11: the contact point uses the page's contact email and form", async () => {
+  const html = await read("index.html");
+  const organization = nodeOf(html, "Organization") as { email: string; contactPoint: Record<string, string> };
+  assert.equal(organization.contactPoint["@type"], "ContactPoint");
+  assert.equal(organization.contactPoint.contactType, "sales");
+  assert.equal(organization.contactPoint.email, organization.email);
+  assert.equal(organization.contactPoint.url, `${ORIGIN}#contact`);
+  assert.ok(html.includes('id="contact"'));
+});
+
+for (const [page, name] of [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"]] as const) {
+  test(`E12: ${page} has one BreadcrumbList, Home then the page, matching its title and canonical URL`, async () => {
+    const html = await read(page);
+    const blocks = jsonLdBlocks(html);
+    assert.equal(blocks.length, 1, `${page}: expected one application/ld+json block`);
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
+    assert.deepEqual(JSON.parse(blocks[0]), {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: ORIGIN },
+        { "@type": "ListItem", position: 2, name, item: canonical },
+      ],
+    });
+    assert.ok(titleOf(html).startsWith(`${name} | `), `${page}: the title does not start with ${name}`);
+  });
+}
+
+test("E13: the 404 page has no structured data", async () => {
+  assert.equal(jsonLdBlocks(await read("404.html")).length, 0);
 });
 
 test("E4: the title, og:title, and twitter:title are the approved title", async () => {
