@@ -250,7 +250,7 @@ test("F3: the versioned stylesheet URL is served as the stylesheet", async () =>
   const response = await site(new Request(`https://burrowsapps.com${href}`));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/css; charset=utf-8");
-  assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
 });
 
 // E: title, descriptions, and structured data. The title and the description

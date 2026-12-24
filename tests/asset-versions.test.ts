@@ -14,12 +14,16 @@ import {
 } from "./support/asset-versions.ts";
 import { HTML_PAGES } from "./support/pages.ts";
 import { PUBLISHED_FILES } from "./support/published-files.ts";
-import { isPublished } from "./support/static-site.ts";
+import { headerRules, isPublished, site } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
 const read = async (path: string): Promise<string> => readFile(new URL(path, REPO), "utf8");
 
 const TO_FIX = "run node tests/support/write-asset-versions.ts and commit the pages";
+
+const YEAR = "public, max-age=31536000, immutable";
+const MONTH = "public, max-age=2592000";
+const get = (path: string): Promise<Response> => site(new Request(`https://burrowsapps.com${path}`));
 
 // The value of an attribute in an opening tag, or null when it has none.
 const attributeOf = (tag: string, name: string): string | null =>
@@ -115,4 +119,29 @@ test("K7: every published style and script is loaded by at least one page", asyn
   );
   assert.ok(published.length > 0, "no style or script is published");
   for (const path of published) assert.ok(loaded.has(path), `${path} is published, but no page loads it`);
+});
+
+test("K8: styles and scripts are kept for a year, images for a month, and pages for no time", async () => {
+  for (const pattern of ["/static/css/*", "/static/js/*"]) {
+    const rules = headerRules().filter((rule) => rule.pattern === pattern);
+    assert.equal(rules.length, 1, `_headers needs exactly one rule for ${pattern}`);
+    const lifetimes = rules[0].headers.filter(([name]) => name === "Cache-Control").map(([, value]) => value);
+    assert.deepEqual(lifetimes, [YEAR], pattern);
+  }
+  const references = assetReferences(await read("index.html"));
+  assert.ok(references.length > 0, "index.html loads no style or script");
+  for (const { path, query } of references) {
+    const type = path.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8";
+    // A rule matches the path alone, so the URL without its version gets the same lifetime.
+    for (const url of [`${path}?${query}`, path]) {
+      const response = await get(url);
+      assert.equal(response.status, 200, url);
+      assert.equal(response.headers.get("Cache-Control"), YEAR, url);
+      assert.equal(response.headers.get("Content-Type"), type, url);
+    }
+  }
+  for (const path of ["/static/img/og.jpg", "/favicon.ico"]) {
+    assert.equal((await get(path)).headers.get("Cache-Control"), MONTH, path);
+  }
+  assert.equal((await get("/")).headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
 });

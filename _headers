@@ -63,16 +63,22 @@
 /404
   Content-Type: text/html; charset=utf-8
 
-# Without these every file is revalidated on every view. URLs are not
-# versioned, so code gets an hour and images a month. Both files contain
-# non-ASCII characters, so the charset is stated as well.
+# Styles and scripts are kept for a year and never revalidated ("immutable"),
+# so a URL must never serve different bytes twice. Every page therefore loads
+# them as ?v=<hash of the file>: change a file, run
+#   node tests/support/write-asset-versions.ts
+# and the pages name a new URL. tests/asset-versions.test.ts fails while a hash
+# is stale or a page loads one of these files without ?v=. A rule here matches
+# the path only, so the same file asked for without ?v= gets the same lifetime;
+# no page may link it that way. Images are not versioned and get a month. The
+# files contain non-ASCII characters, so the charset is stated as well.
 /static/css/*
   Content-Type: text/css; charset=utf-8
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
 
 /static/js/*
   Content-Type: text/javascript; charset=utf-8
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
 
 /static/img/*
   Cache-Control: public, max-age=2592000
