@@ -74,7 +74,7 @@ The tests fail when any of these drift:
 - Revise a legal page (`privacy.html`, `terms.html`): change the "Last revised" line in the page and in its markdown file, and the page's `<lastmod>` in `sitemap.xml`.
 - Change the footer: make the same change in `index.html`, `privacy.html`, `terms.html`, and `404.html`; a test compares the four. The year in the HTML is what shows without JavaScript. `static/js/year.js` moves it forward, so it needs no yearly edit.
 - Change how the contact form is protected, what `/api/v1`, `/mcp`, or `/a2a` do, or the policy in `robots.txt`: sections 4, 5, and 6 of `terms.html` describe them. Revise the Terms if they no longer hold.
-- Add a page: the HTML file and, if it has one, its markdown copy, both in `PUBLISHED_FILES` (then regenerate `.assetsignore`); `HTML_PAGES` in `tests/support/pages.ts`; a `Content-Type` rule in `_headers` for the path it is served at (`/name`, not `/name.html`) and one for the markdown file; the vnu line in `.github/workflows/build.yml`; `sitemap.xml` if it is indexable; the shared footer and the `year.js` line (then run `node tests/support/write-asset-versions.ts`). For a markdown copy also: `PAGES` in `workers/agent-readiness/handler.ts`, `run_worker_first` in `wrangler.jsonc` (and the list in `tests/worker-config.test.ts`), and `PAIRS` in `tests/markdown-parity.test.ts`.
+- Add a page: the HTML file and, if it has one, its markdown copy, both in `PUBLISHED_FILES` (then regenerate `.assetsignore`); `HTML_PAGES` in `tests/support/pages.ts`; a `Content-Type` rule in `_headers` for the path it is served at (`/name`, not `/name.html`) and one for the markdown file; the vnu line in `.github/workflows/build.yml`; `sitemap.xml` if it is indexable; the shared footer and the `year.js` line (then run `node tests/support/write-asset-versions.ts`). For a markdown copy also: `PAGES` in `workers/agent-readiness/handler.ts`, `run_worker_first` in `wrangler.jsonc`, for `/name.html` and for `/name`, which then redirects (and the list in `tests/worker-config.test.ts`), and `PAIRS` in `tests/markdown-parity.test.ts`.
 
 #### Running the tests
 
@@ -89,6 +89,7 @@ node --test "tests/*.test.ts" "workers/agent-readiness/*.test.ts"
 `wrangler.jsonc` at the repository root deploys this directory as static assets with the Worker in `workers/agent-readiness`. Cloudflare's asset router answers first. The Worker runs only for the paths in `assets.run_worker_first` and for requests that match no file:
 
 - `/`, `/privacy.html`, and `/terms.html`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, and `/terms`, where the asset router serves `index.html`, `privacy.html`, and `terms.html`.
+- `/privacy` and `/terms`: the Worker answers `301` to `/privacy.html` and `/terms.html`, with the query string kept, so each page has one address. These are also the paths it reads the two files at; a read through the `ASSETS` binding goes to the asset router and does not run the Worker again. `/privacy/` and `/terms/` are the asset router's own redirect to the bare path, so they take two hops.
 - `/mcp`: the MCP server.
 - `/a2a`: the A2A agent. Its card is a file.
 - `/api/v1` and `/api/v1/*` (which covers `/api/v1/`): the JSON API, rate limited by `PUBLIC_LIMITER`, with a clock in `/status`.
@@ -100,7 +101,7 @@ Every other path is a file and costs no Worker request. A path with no file gets
 - `_headers` sets CORS and `nosniff` on every file, cache lifetimes for `static/` and the favicon, the markdown content type, and the type, cache, and `Link` headers of the generated documents. Responses the Worker builds itself (the API, the MCP server, the A2A agent, the markdown variants) set their own headers in code; the three HTML pages, read through the binding, keep the headers `_headers` gives their files. `/` must never be given a cache lifetime: it has two representations, and a test fails if a rule for it is added.
 - `.assetsignore` is an allowlist generated from `PUBLISHED_FILES` in `tests/support/published-files.ts`: it ignores everything, then re-includes each published folder and file. `wrangler deploy` uploads the working tree, not only committed files, so a denylist would publish any stray file (a `.env`, a `.dev.vars`, a backup). A test fails when `.assetsignore` differs from the list, when a listed file is missing, or when a file in a published folder is not listed.
 
-Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/terms.html`, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
+Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/terms.html`, `/privacy`, `/terms`, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
 
 There is no origin behind the Worker: GitHub Pages is switched off, so an uncaught error is an error page, not a fallback copy of the site.
 
@@ -169,9 +170,10 @@ curl -s https://burrowsapps.com/.well-known/agent-skills/contact-burrows-applica
 for p in README.md LICENSE CNAME wrangler.jsonc _headers .assetsignore .gitignore tests/robots.test.ts workers/contact/index.js workers/agent-readiness/facts.ts .github/workflows/build.yml; do curl -s -o /dev/null -w "%{http_code} /$p\n" "https://burrowsapps.com/$p"; done
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' 'https://www.burrowsapps.com/privacy.html?x=1'
 curl -s -D - -o /dev/null -H 'Accept: text/markdown' https://burrowsapps.com/terms.html | grep -i '^content-type:'
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' 'https://burrowsapps.com/privacy?x=1'
 ```
 
-Expected, in order: a `Link` line that includes `rel="api-catalog"`; a markdown content type, `private, no-store`, a `vary` that includes `Accept`, and a token count; a markdown content type; `text/html`; `application/linkset+json`; `{"status":"ok",...}`; `application/json`; `application/json`; a JSON-RPC result with `"resultType":"complete"`; the digest from `.well-known/agent-skills/index.json`; `404` for every repository file; `301 https://burrowsapps.com/privacy.html?x=1`; a markdown content type.
+Expected, in order: a `Link` line that includes `rel="api-catalog"`; a markdown content type, `private, no-store`, a `vary` that includes `Accept`, and a token count; a markdown content type; `text/html`; `application/linkset+json`; `{"status":"ok",...}`; `application/json`; `application/json`; a JSON-RPC result with `"resultType":"complete"`; the digest from `.well-known/agent-skills/index.json`; `404` for every repository file; `301 https://burrowsapps.com/privacy.html?x=1`; a markdown content type; `301 https://burrowsapps.com/privacy.html?x=1`.
 
 #### The markdown probe log
 

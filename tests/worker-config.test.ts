@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { PAGES } from "../workers/agent-readiness/handler.ts";
+import { PAGES, REDIRECTS } from "../workers/agent-readiness/handler.ts";
 import { OWNED_EXACT } from "../workers/agent-readiness/router.ts";
 import { resolveSiteUrl } from "./support/site-map.ts";
 import { globMatches, publishedFile, publishedPaths, runsWorkerFirst, servedPath, workerFirstPatterns } from "./support/static-site.ts";
@@ -12,7 +12,7 @@ const SITE_CONFIG = new URL("wrangler.jsonc", REPO);
 const CONTACT_CONFIG = new URL("workers/contact/wrangler.jsonc", REPO);
 const HTTP_SOURCE = new URL("workers/agent-readiness/http.ts", REPO);
 const ALLOWED_RELS = ["alternate", "api-catalog", "service-desc", "service-doc", "describedby", "privacy-policy", "terms-of-service"];
-const RUN_WORKER_FIRST = ["/", "/privacy.html", "/terms.html", "/mcp", "/a2a", "/api/v1", "/api/v1/*"];
+const RUN_WORKER_FIRST = ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/mcp", "/a2a", "/api/v1", "/api/v1/*"];
 
 // The route that attaches the site Worker to the zone. It is kept in the
 // Cloudflare dashboard, not in wrangler.jsonc, so no deploy can change it.
@@ -94,7 +94,7 @@ test("/api/v1/ still runs the Worker through the /api/v1/* entry", async () => {
 });
 
 test("every page the Worker decorates and every path it owns runs the Worker first", async () => {
-  for (const path of [...Object.keys(PAGES), ...OWNED_EXACT]) assert.ok(runsWorkerFirst(path), `${path} is not in run_worker_first`);
+  for (const path of [...Object.keys(PAGES), ...Object.keys(REDIRECTS), ...OWNED_EXACT]) assert.ok(runsWorkerFirst(path), `${path} is not in run_worker_first`);
 });
 
 test("every page's asset path is served from an HTML file", async () => {
@@ -105,12 +105,12 @@ test("every page's asset path is served from an HTML file", async () => {
   }
 });
 
-test("no published file runs the Worker first, apart from the pages it decorates", async () => {
+test("no published file runs the Worker first, apart from the pages it decorates and the paths it redirects", async () => {
   const files = publishedPaths();
   assert.ok(files.includes("static/css/home.css"), "no published files found");
   for (const file of files) {
     const path = servedPath(file);
-    if (Object.hasOwn(PAGES, path)) continue;
+    if (Object.hasOwn(PAGES, path) || Object.hasOwn(REDIRECTS, path)) continue;
     assert.ok(!runsWorkerFirst(path), `${path} (${file}) matches run_worker_first`);
     assert.ok(!runsWorkerFirst(`/${file}`) || Object.hasOwn(PAGES, `/${file}`), `/${file} matches run_worker_first`);
   }
