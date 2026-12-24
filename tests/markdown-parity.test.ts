@@ -46,7 +46,7 @@ const PAIRS: readonly Pair[] = [
     // privacy.md is a legal text: nothing may be added to it.
     added: [],
     // The HTML writes the revision line in capitals as a visual style.
-    caseOnly: ["Last revised · July 8, 2026"],
+    caseOnly: ["Last revised · December 24, 2026"],
   },
   {
     html: "terms.html",
