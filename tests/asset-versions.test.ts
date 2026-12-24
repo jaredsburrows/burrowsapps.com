@@ -92,6 +92,21 @@ test("K5: a version is ten hexadecimal characters taken from the bytes of the fi
   assert.equal(assetVersion("static/js/year.js"), versionOf(await readFile(new URL("static/js/year.js", REPO))));
 });
 
+test("K6: every same-origin script is deferred, and home.js runs before year.js", async () => {
+  for (const page of HTML_PAGES) {
+    const own = scriptTags(await read(page)).filter((tag) => (attributeOf(tag, "src") ?? "").startsWith("/static/"));
+    assert.ok(own.length > 0, `${page} loads no script of its own`);
+    for (const tag of own) {
+      assert.match(tag, /\sdefer(?=[\s>])/, `${page}: ${tag} blocks the parser`);
+      assert.doesNotMatch(tag, /\sasync(?=[\s>=])/, `${page}: ${tag} runs in no fixed order`);
+    }
+  }
+  const scripts = assetReferences(await read("index.html"))
+    .filter(({ attribute }) => attribute === "src")
+    .map(({ path }) => path);
+  assert.deepEqual(scripts, ["/static/js/home.js", "/static/js/year.js"]);
+});
+
 test("K7: every published style and script is loaded by at least one page", async () => {
   const pages = await Promise.all(HTML_PAGES.map(async (page) => assetReferences(await read(page))));
   const loaded = new Set(pages.flat().map(({ path }) => path));
