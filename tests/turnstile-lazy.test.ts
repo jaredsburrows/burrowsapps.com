@@ -421,6 +421,84 @@ test("clearing a field while a submit waits still sends the confirmed message", 
   assert.equal(dom.status.className, "form-status ok");
 });
 
+// The three ways a wait ends, and what each leaves in the status line.
+const WAIT_ENDS: ReadonlyArray<[string, (dom: FakeDom) => Promise<void>, RegExp]> = [
+  [
+    "the token arrives",
+    async (dom) => {
+      dom.finishScriptLoad();
+      dom.solveTurnstile();
+    },
+    /^$/,
+  ],
+  [
+    "the time runs out",
+    async (dom) => {
+      dom.finishScriptLoad();
+      await dom.advance(15000);
+    },
+    /^The security check has not finished\./,
+  ],
+  ["the script fails to load", async (dom) => dom.failScriptLoad(), /^The security check could not load,/],
+];
+
+for (const [label, endWait, status] of WAIT_ENDS) {
+  test(`the waiting status is gone once ${label}`, async () => {
+    const dom = lazyPage();
+    fillValid(dom);
+    // Holds the POST, so the status is seen before the result replaces it.
+    let release!: () => void;
+    dom.fetchGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const pending = dom.submitForm();
+    assertWaiting(dom);
+    await endWait(dom);
+    await dom.advance(0);
+    try {
+      assert.match(dom.status.innerHTML, status);
+    } finally {
+      release();
+    }
+    await ended(dom, pending);
+  });
+
+  test(`no timer and no waiter is left once ${label}, and the next send works`, async () => {
+    const dom = createFakeDom({ lazy: true, fakeTimers: true });
+    // home.js keeps its waiting sends in a Set; this one can be looked into.
+    const sets: Set<unknown>[] = [];
+    dom.context.Set = class extends Set<unknown> {
+      constructor() {
+        super();
+        sets.push(this);
+      }
+    };
+    dom.run();
+    const waiters = (): number => sets.reduce((total, { size }) => total + size, 0);
+    fillValid(dom);
+    const pending = dom.submitForm();
+    assert.equal(dom.pendingTimers(), 1);
+    assert.equal(waiters(), 1);
+    await endWait(dom);
+    await dom.advance(0);
+    assert.equal(dom.pendingTimers(), 0);
+    assert.equal(waiters(), 0);
+    await ended(dom, pending);
+
+    const before = dom.fetchCalls.length;
+    fillValid(dom);
+    const next = dom.submitForm();
+    // After a failed load this send has asked for the script again.
+    if (dom.turnstileRenders.length === 0) dom.finishScriptLoad();
+    dom.solveTurnstile("next-token");
+    await ended(dom, next);
+    assert.equal(dom.fetchCalls.length, before + 1);
+    assert.equal(dom.status.className, "form-status ok");
+    assert.equal(dom.pendingTimers(), 0);
+    assert.equal(waiters(), 0);
+  });
+}
+
 test("Z18: with a token already there, the POST goes out in the same tick", async () => {
   const dom = createFakeDom();
   dom.run();

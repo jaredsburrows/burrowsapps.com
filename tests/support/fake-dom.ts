@@ -123,6 +123,8 @@ export type FakeDom = {
   solveTurnstile(token?: string, options?: { fillField?: boolean }): void;
   // With fakeTimers, moves the clock and runs what comes due, in order.
   advance(ms: number): Promise<void>;
+  // With fakeTimers, how many timers are set and have not run or been cleared.
+  pendingTimers(): number;
 };
 
 const createField = (id: string, name: string, maxLength: number, kind: "text" | "email" | "hidden"): FakeField => {
@@ -189,6 +191,7 @@ const createClock = () => {
     clearTimeout(id: number): void {
       timers.delete(id);
     },
+    pending: (): number => timers.size,
     async advance(ms: number): Promise<void> {
       const limit = now + ms;
       await settle();
@@ -393,6 +396,10 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     async advance(ms) {
       if (!clock) throw new Error("advance() needs { fakeTimers: true }");
       await clock.advance(ms);
+    },
+    pendingTimers() {
+      if (!clock) throw new Error("pendingTimers() needs { fakeTimers: true }");
+      return clock.pending();
     },
   };
   return dom;
