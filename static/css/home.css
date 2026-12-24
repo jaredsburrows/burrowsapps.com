@@ -488,16 +488,22 @@ a { color: inherit; }
   text-wrap: pretty;
 }
 
+/* One link per line, 44px tall: the padding supplies the space between them. */
 .contact-alt {
-  display: inline-block;
-  margin-top: 26px;
+  display: block;
+  width: fit-content;
+  margin-top: 13px;
+  padding-block: 13px;
   color: var(--ink);
   font-size: 15px;
   font-weight: 500;
+  line-height: 18px;
   text-decoration: underline;
   text-underline-offset: 5px;
   text-decoration-color: var(--accent);
 }
+
+.contact-alt + .contact-alt { margin-top: 0; }
 
 .form-card {
   background: var(--bg);
