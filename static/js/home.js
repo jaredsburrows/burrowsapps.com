@@ -65,9 +65,13 @@
   // submit; this also stops the WebMCP tool, which never clicks the button.
   let sending = false;
 
-  // Cloudflare Turnstile renders into #cf-turnstile and keeps its token in a
-  // hidden cf-turnstile-response field inside the form. Tokens are single-use,
-  // so the widget is reset after every send attempt to get a fresh one.
+  // Cloudflare Turnstile. Its script is large, so the page does not load it:
+  // loadTurnstile() adds it once, when the visitor nears, focuses, points at,
+  // or touches the form, or when a send needs a token. The widget is then
+  // rendered into #cf-turnstile from that element's data attributes and keeps
+  // its token in a hidden cf-turnstile-response field inside the form. Tokens
+  // are single-use, so the widget is reset after every send attempt.
+  const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   const TURNSTILE_WIDGET = '#cf-turnstile';
   const turnstileToken = () => {
     const field = form.elements['cf-turnstile-response'];
@@ -81,10 +85,72 @@
     }
   };
 
+  let turnstileRendered = false;
+  const renderTurnstile = () => {
+    if (turnstileRendered) return true;
+    const container = document.getElementById('cf-turnstile');
+    if (!container || !window.turnstile || typeof window.turnstile.render !== 'function') return false;
+    window.turnstile.render(TURNSTILE_WIDGET, {
+      sitekey: container.dataset.sitekey,
+      action: container.dataset.action,
+      size: container.dataset.size,
+      appearance: container.dataset.appearance,
+      callback: () => {},
+    });
+    turnstileRendered = true;
+    return true;
+  };
+
+  // Resolves to whether the widget rendered; never rejects. A failed load leaves
+  // no script element behind and is forgotten, so the next call starts again.
+  let turnstileLoad = null;
+  const loadTurnstile = () => {
+    if (turnstileLoad) return turnstileLoad;
+    turnstileLoad = new Promise((resolve) => {
+      const script = document.createElement('script');
+      const fail = () => {
+        script.remove();
+        turnstileLoad = null;
+        resolve(false);
+      };
+      script.src = TURNSTILE_SRC;
+      script.async = true;
+      script.addEventListener('load', () => {
+        try {
+          if (renderTurnstile()) resolve(true);
+          else fail();
+        } catch {
+          fail();
+        }
+      });
+      script.addEventListener('error', fail);
+      document.head.appendChild(script);
+    });
+    return turnstileLoad;
+  };
+
+  // Start the load a little before it is needed. loadTurnstile() is idempotent,
+  // so these stay attached and double as retries after a failed load.
+  const startTurnstile = () => { loadTurnstile(); };
+  for (const type of ['focusin', 'pointerenter', 'touchstart']) {
+    form.addEventListener(type, startTurnstile, { passive: true });
+  }
+  if (typeof window.IntersectionObserver === 'function') {
+    const observer = new window.IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      startTurnstile();
+    }, { rootMargin: '100% 0px' });
+    observer.observe(form);
+  } else {
+    startTurnstile();
+  }
+
   // Shared by the human submit handler and the WebMCP tool below.
   const send = async () => {
     const token = turnstileToken();
     if (!token) {
+      loadTurnstile();
       setStatus('error', 'Please wait a moment for the security check to finish, then send again.');
       return false;
     }

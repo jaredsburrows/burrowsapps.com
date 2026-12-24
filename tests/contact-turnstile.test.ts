@@ -148,13 +148,14 @@ test("the form's widget uses the action and the script that the Worker expects",
   const action = source.match(/const TURNSTILE_ACTION = "([^"]+)";/)?.[1];
   assert.ok(action, "TURNSTILE_ACTION is gone from the Worker");
   const form = html.match(/<form id="contact-form"[\s\S]*?<\/form>/)?.[0] ?? "";
-  const widget = form.match(/<div class="cf-turnstile"[^>]*>/)?.[0];
+  const widget = form.match(/<div id="cf-turnstile"[^>]*>/)?.[0];
   assert.ok(widget, "the Turnstile widget is not inside #contact-form");
-  assert.match(widget, /\bid="cf-turnstile"/);
   assert.match(widget, /\bdata-sitekey="0x[0-9A-Za-z_-]+"/);
   assert.ok(widget.includes(`data-action="${action}"`), "the widget's data-action does not match the Worker");
   // Hidden unless Cloudflare needs the visitor to interact.
   assert.match(widget, /\bdata-appearance="interaction-only"/);
   assert.ok(form.indexOf(widget) < form.indexOf('id="cf-submit"'), "the widget is not above the submit button");
-  assert.match(html, /<script src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js" async defer><\/script>/);
+  assert.doesNotMatch(html, /<script\b[^>]*challenges\.cloudflare\.com/, "the page loads Turnstile itself");
+  const homeJs = await readFile(new URL("../static/js/home.js", import.meta.url), "utf8");
+  assert.ok(homeJs.includes("'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'"));
 });

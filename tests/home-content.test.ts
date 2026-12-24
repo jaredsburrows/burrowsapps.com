@@ -196,9 +196,7 @@ test("D1: home.css loads nothing and animates nothing", async () => {
 });
 
 // Classes that are hooks for something other than this stylesheet.
-const UNSTYLED_CLASSES: Readonly<Record<string, string>> = {
-  "cf-turnstile": "Turnstile's script finds its widget by this class and styles it itself",
-};
+const UNSTYLED_CLASSES: Readonly<Record<string, string>> = {};
 
 test("D2: every class used on the pages has a selector in home.css", async () => {
   const css = await read("static/css/home.css");
@@ -432,7 +430,9 @@ const scriptSources = (html: string): string[] =>
   [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map(([, src]) => src.replace(/\?v=[0-9a-f]{10}$/, ""));
 
 test("G1: the pages load only the expected scripts, in order", async () => {
-  assert.deepEqual(scriptSources(await read("index.html")), [GTAG, TURNSTILE, "/static/js/home.js", "/static/js/year.js"]);
+  assert.deepEqual(scriptSources(await read("index.html")), [GTAG, "/static/js/home.js", "/static/js/year.js"]);
+  // home.js adds Turnstile's script when the visitor nears the contact form.
+  assert.ok((await read("static/js/home.js")).includes(`'${TURNSTILE}?render=explicit'`));
   for (const page of HTML_PAGES.filter((name) => name !== "index.html")) {
     assert.deepEqual(scriptSources(await read(page)), [GTAG, "/static/js/year.js"], page);
   }
