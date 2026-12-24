@@ -73,6 +73,8 @@
   // are single-use, so the widget is reset after every send attempt.
   const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   const TURNSTILE_WIDGET = '#cf-turnstile';
+  // How long a send waits for the check to finish. The POST below has the same limit.
+  const TOKEN_WAIT_MS = 15000;
   const turnstileToken = () => {
     const field = form.elements['cf-turnstile-response'];
     return field && typeof field.value === 'string' ? field.value : '';
@@ -84,6 +86,9 @@
       // The widget is gone or never rendered; the next send reports it.
     }
   };
+
+  // One function per send that is waiting for a token.
+  const tokenWakers = new Set();
 
   let turnstileRendered = false;
   const renderTurnstile = () => {
@@ -97,7 +102,9 @@
       action: container.dataset.action,
       size: narrow ? 'compact' : container.dataset.size,
       appearance: container.dataset.appearance,
-      callback: () => {},
+      callback: (token) => {
+        for (const wake of [...tokenWakers]) wake(token);
+      },
     });
     turnstileRendered = true;
     return true;
@@ -131,6 +138,23 @@
     return turnstileLoad;
   };
 
+  // Resolves to { token, reason }. Without a token, reason is 'unavailable' when
+  // Turnstile could not load and 'timeout' when the check did not finish in time.
+  const waitForToken = () => new Promise((resolve) => {
+    let timer;
+    const finish = (token, reason = '') => {
+      clearTimeout(timer);
+      tokenWakers.delete(finish);
+      resolve({ token, reason });
+    };
+    tokenWakers.add(finish);
+    timer = setTimeout(() => finish('', 'timeout'), TOKEN_WAIT_MS);
+    loadTurnstile().then((loaded) => {
+      if (!loaded) finish('', 'unavailable');
+      else if (turnstileToken()) finish(turnstileToken());
+    });
+  });
+
   // Start the load a little before it is needed. loadTurnstile() is idempotent,
   // so these stay attached and double as retries after a failed load.
   const startTurnstile = () => { loadTurnstile(); };
@@ -148,18 +172,30 @@
     startTurnstile();
   }
 
-  // Shared by the human submit handler and the WebMCP tool below.
+  // Shared by the human submit handler and the WebMCP tool below. Resolves to
+  // 'sent', 'failed', or the reason there was no token to send with.
   const send = async () => {
-    const token = turnstileToken();
-    if (!token) {
-      loadTurnstile();
-      setStatus('error', 'Please wait a moment for the security check to finish, then send again.');
-      return false;
-    }
     sending = true;
     submit.disabled = true;
     submit.textContent = 'Sending…';
     setStatus('', '');
+
+    let token = turnstileToken();
+    if (!token) {
+      setStatus('', 'Running a quick security check…');
+      const waited = await waitForToken();
+      if (!waited.token) {
+        setStatus('error', waited.reason === 'unavailable'
+          ? 'The security check could not load, so the message was not sent. Email <a href="mailto:contact@burrowsapps.com">contact@burrowsapps.com</a> instead, or try again.'
+          : 'The security check has not finished. If a checkbox appeared above the button, complete it, then send again.');
+        submit.disabled = false;
+        submit.textContent = 'Send message';
+        sending = false;
+        return waited.reason;
+      }
+      token = waited.token;
+      setStatus('', '');
+    }
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
@@ -191,7 +227,7 @@
     submit.disabled = false;
     submit.textContent = 'Send message';
     sending = false;
-    return sent;
+    return sent ? 'sent' : 'failed';
   };
 
   // Spaces around a value are never meant, and a value of only spaces is an
@@ -244,16 +280,23 @@
     if (!valid || Object.keys(errors).length > 0) {
       return { status: 'invalid', message: 'The message was not sent. Fix the listed fields and try again.', errors };
     }
-    if (!turnstileToken()) {
-      loadTurnstile();
+    const result = await send();
+    if (result === 'sent') {
+      return { status: 'sent', message: 'Message sent. Burrows Applications will reply to the email address provided.' };
+    }
+    if (result === 'timeout') {
       return {
         status: 'failed',
         message: 'The security check on the page has not finished. Wait a few seconds, then try again.',
       };
     }
-    return (await send())
-      ? { status: 'sent', message: 'Message sent. Burrows Applications will reply to the email address provided.' }
-      : { status: 'failed', message: 'The message could not be sent. Email contact@burrowsapps.com instead.' };
+    if (result === 'unavailable') {
+      return {
+        status: 'failed',
+        message: 'The security check on the page could not load. Email contact@burrowsapps.com instead.',
+      };
+    }
+    return { status: 'failed', message: 'The message could not be sent. Email contact@burrowsapps.com instead.' };
   };
 
   try {
