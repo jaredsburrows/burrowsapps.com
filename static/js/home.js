@@ -243,6 +243,7 @@
       return { status: 'invalid', message: 'The message was not sent. Fix the listed fields and try again.', errors };
     }
     if (!turnstileToken()) {
+      loadTurnstile();
       return {
         status: 'failed',
         message: 'The security check on the page has not finished. Wait a few seconds, then try again.',

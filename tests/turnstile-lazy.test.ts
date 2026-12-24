@@ -170,3 +170,30 @@ test("Z10: registering the WebMCP tool does not add the script", async () => {
   assert.equal(tools.length, 1);
   assert.deepEqual(dom.scripts, []);
 });
+
+type Tool = { execute: (input: unknown) => Promise<{ status: string; message: string }> };
+
+const lazyTool = (): { dom: FakeDom; tool: Tool } => {
+  const tools: Tool[] = [];
+  const dom = lazyPage({ documentModelContext: { registerTool: (tool: Tool) => void tools.push(tool) } });
+  return { dom, tool: tools[0] };
+};
+
+// Filling the fields from script fires none of the form's events, so the call
+// itself has to start the load, or a retry would fail the same way forever.
+test("a tool call on a page that has just loaded starts the check, so a later call sends", async () => {
+  const { dom, tool } = lazyTool();
+  const first = tool.execute({ ...VALID });
+  assert.equal(dom.scriptsAppended, 1);
+  dom.finishScriptLoad();
+  await dom.advance(15000);
+  assert.deepEqual(plain(await first), {
+    status: "failed",
+    message: "The security check on the page has not finished. Wait a few seconds, then try again.",
+  });
+  assert.equal(dom.fetchCalls.length, 0);
+  dom.solveTurnstile();
+  assert.equal((await tool.execute({ ...VALID })).status, "sent");
+  assert.equal(dom.fetchCalls.length, 1);
+  assert.equal(dom.scriptsAppended, 1);
+});
