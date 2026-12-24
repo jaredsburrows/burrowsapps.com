@@ -377,16 +377,16 @@ test("execute trims surrounding whitespace before sending", async () => {
   assertContactPost(dom);
 });
 
-// The human path's handling of whitespace-only fields predates the tool and is
-// deliberately unchanged: it still posts, and the server rejects it.
-test("a human submit of whitespace-only fields still posts, as it did before the tool", async () => {
+// The human path trims before it checks, as the tool does, so the visitor sees
+// which field is empty instead of the server's rejection.
+test("a human submit of whitespace-only fields posts nothing", async () => {
   const dom = createFakeDom();
   dom.run();
   dom.fields.name.value = "   ";
   dom.fields.email.value = VALID.email;
   dom.fields.message.value = "\n\n";
   await dom.submitForm();
-  assert.equal(dom.fetchCalls.length, 1);
+  assert.equal(dom.fetchCalls.length, 0);
 });
 
 // Cloudflare Turnstile. Tokens are single-use, so every send carries the

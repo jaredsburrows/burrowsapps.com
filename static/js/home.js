@@ -126,9 +126,22 @@
     return sent;
   };
 
+  // Spaces around a value are never meant, and a value of only spaces is an
+  // empty field, which `required` alone does not see. Trimming in place lets
+  // the checks below report it as missing, and shows the visitor what is sent.
+  const trimFields = () => {
+    for (const name of FIELDS) {
+      const input = form.elements[name];
+      const trimmed = input.value.trim();
+      if (trimmed !== input.value) input.value = trimmed;
+    }
+  };
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (sending || !validate()) return;
+    if (sending) return;
+    trimFields();
+    if (!validate()) return;
     await send();
   });
 
