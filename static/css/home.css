@@ -650,7 +650,7 @@ a { color: inherit; }
 
 .footer {
   border-top: 1px solid var(--line);
-  padding: 24px clamp(20px, 4.5vw, 56px);
+  padding: 10px clamp(20px, 4.5vw, 56px);
   font-size: 13px;
   color: var(--faint);
 }
@@ -660,16 +660,21 @@ a { color: inherit; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 22px;
+  gap: 0 22px;
 }
 
 .footer-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 22px;
+  align-items: center;
+  gap: 0 22px;
 }
 
+/* A real 44px height, with no negative margin: the rows wrap on phones and must not overlap. */
 .footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--muted);
   text-decoration: none;
 }
