@@ -371,6 +371,56 @@ test("Z17: while a send waits, a second submit and a tool call send nothing more
   assert.deepEqual(tokensSent(dom), [TURNSTILE_TOKEN]);
 });
 
+// What a send posts is fixed when it starts, not when the check finishes.
+const postedFields = (dom: FakeDom): Record<string, string> => {
+  assert.equal(dom.fetchCalls.length, 1);
+  const { name, email, message, company } = JSON.parse(dom.fetchCalls[0].init.body);
+  return { name, email, message, company };
+};
+
+const typeDuringWait = (dom: FakeDom): void => {
+  dom.fields.name.value = "Someone Else";
+  dom.fields.email.value = "else@example.com";
+  dom.fields.message.value = "Other text";
+  dom.fields.company.value = "Acme";
+};
+
+test("edits made while a submit waits are not sent", async () => {
+  const dom = lazyPage();
+  fillValid(dom);
+  const pending = dom.submitForm();
+  assertWaiting(dom);
+  typeDuringWait(dom);
+  dom.finishScriptLoad();
+  dom.solveTurnstile();
+  await ended(dom, pending);
+  assert.deepEqual(postedFields(dom), { ...VALID, company: "" });
+});
+
+test("edits made while a tool call waits are not sent in place of its input", async () => {
+  const { dom, tool } = lazyTool();
+  const pending = tool.execute({ ...VALID });
+  assertWaiting(dom);
+  typeDuringWait(dom);
+  dom.finishScriptLoad();
+  dom.solveTurnstile();
+  assert.equal((await ended(dom, pending)).status, "sent");
+  assert.deepEqual(postedFields(dom), { ...VALID, company: "" });
+});
+
+test("clearing a field while a submit waits still sends the confirmed message", async () => {
+  const dom = lazyPage();
+  fillValid(dom);
+  const pending = dom.submitForm();
+  assertWaiting(dom);
+  dom.fields.message.value = "";
+  dom.finishScriptLoad();
+  dom.solveTurnstile();
+  await ended(dom, pending);
+  assert.deepEqual(postedFields(dom), { ...VALID, company: "" });
+  assert.equal(dom.status.className, "form-status ok");
+});
+
 test("Z18: with a token already there, the POST goes out in the same tick", async () => {
   const dom = createFakeDom();
   dom.run();

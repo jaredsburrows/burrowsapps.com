@@ -180,6 +180,15 @@
     submit.textContent = 'Sending…';
     setStatus('', '');
 
+    // Read before the wait below, so what goes out is what was checked and
+    // confirmed, not what the form was changed to in the meantime.
+    const values = {
+      name: form.name.value.trim(),
+      email: form.email.value.trim(),
+      message: form.message.value.trim(),
+      company: form.company.value,
+    };
+
     let token = turnstileToken();
     if (!token) {
       setStatus('', 'Running a quick security check…');
@@ -203,13 +212,7 @@
     const response = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: form.name.value.trim(),
-        email: form.email.value.trim(),
-        message: form.message.value.trim(),
-        company: form.company.value,
-        'cf-turnstile-response': token,
-      }),
+      body: JSON.stringify({ ...values, 'cf-turnstile-response': token }),
       signal: controller.signal,
     }).catch(() => null);
 
