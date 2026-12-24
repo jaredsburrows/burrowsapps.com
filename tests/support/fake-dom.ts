@@ -7,6 +7,9 @@ export const HOME_JS = readFileSync(new URL("../../static/js/home.js", import.me
 export const ENDPOINT = "https://burrowsapps.com/api/contact";
 // What the fake Turnstile widget puts in its hidden field until a test changes it.
 export const TURNSTILE_TOKEN = "fake-turnstile-token";
+export const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+// What the fake #cf-turnstile element carries in its data attributes.
+export const TURNSTILE_DATA = { sitekey: "fake-sitekey", action: "contact", size: "flexible", appearance: "interaction-only" };
 
 // The pattern attribute on #cf-email in index.html. Browsers anchor it and
 // match the whole value.
@@ -51,7 +54,20 @@ export type FakeDomOptions = {
   navigatorModelContext?: unknown;
   // false leaves window.turnstile undefined, as before api.js has loaded.
   turnstileLoaded?: boolean;
+  // true is a page that has just loaded: window.turnstile is undefined and the
+  // form has no cf-turnstile-response field until finishScriptLoad() and a render.
+  lazy?: boolean;
+  // false leaves window.IntersectionObserver undefined, as in an old browser.
+  intersectionObserver?: boolean;
+  // true gives home.js a clock that only advance() moves.
+  fakeTimers?: boolean;
 };
+
+export type FakeScript = { src: string; async: boolean };
+
+export type FakeObserver = { options: { rootMargin?: string }; targets: unknown[]; disconnected: boolean };
+
+export type TurnstileRender = { container: unknown; options: Record<string, unknown> };
 
 export type FakeDom = {
   form: {
@@ -74,8 +90,34 @@ export type FakeDom = {
   // When set, every fetch waits for this promise before it settles, so a test
   // can keep a send in flight.
   fetchGate: Promise<void> | null;
+  // The globals home.js runs with. A test may change context.window.turnstile
+  // to stand for a broken script.
+  context: { window: Record<string, unknown>; [name: string]: unknown };
+  // Every listener the form was given, by event type.
+  listeners: Record<string, Listener[]>;
+  // One entry per window.IntersectionObserver that home.js created.
+  observers: FakeObserver[];
+  // The script elements in the document now: appended to head and not removed.
+  scripts: FakeScript[];
+  // How many script elements were ever appended.
+  scriptsAppended: number;
+  // Every call to window.turnstile.render, in order.
+  turnstileRenders: TurnstileRender[];
   run(): void;
   submitForm(): Promise<void>;
+  // Calls the form's listeners for an event type.
+  fire(type: string): void;
+  // Reports the observed elements as near the viewport.
+  scrollNearForm(): void;
+  // The newest script loads: defines window.turnstile, then fires its load event.
+  finishScriptLoad(): void;
+  // The newest script fails: fires its error event.
+  failScriptLoad(): void;
+  // The widget passes the visitor: fills the hidden field, then calls the
+  // callback of the last render.
+  solveTurnstile(token?: string, options?: { fillField?: boolean }): void;
+  // With fakeTimers, moves the clock and runs what comes due, in order.
+  advance(ms: number): Promise<void>;
 };
 
 const createField = (id: string, name: string, maxLength: number, kind: "text" | "email" | "hidden"): FakeField => {
@@ -118,6 +160,45 @@ const createField = (id: string, name: string, maxLength: number, kind: "text" |
 
 const createElement = (id: string): FakeElement => ({ id, textContent: "", innerHTML: "", className: "", disabled: false });
 
+// Lets every promise that can settle now do so.
+const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+const createClock = () => {
+  let now = 0;
+  let lastId = 0;
+  const timers = new Map<number, { due: number; callback: () => void }>();
+  // The earliest timer due by a time; of two due together, the one set first.
+  const nextDue = (limit: number): number | undefined => {
+    let next: number | undefined;
+    for (const [id, { due }] of timers) {
+      if (due <= limit && (next === undefined || due < timers.get(next)!.due)) next = id;
+    }
+    return next;
+  };
+  return {
+    setTimeout(callback: () => void, ms = 0): number {
+      lastId += 1;
+      timers.set(lastId, { due: now + ms, callback });
+      return lastId;
+    },
+    clearTimeout(id: number): void {
+      timers.delete(id);
+    },
+    async advance(ms: number): Promise<void> {
+      const limit = now + ms;
+      await settle();
+      for (let id = nextDue(limit); id !== undefined; id = nextDue(limit)) {
+        const { due, callback } = timers.get(id)!;
+        timers.delete(id);
+        now = due;
+        callback();
+        await settle();
+      }
+      now = limit;
+    },
+  };
+};
+
 export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
   const fields = {
     name: createField("cf-name", "name", 200, "text"),
@@ -134,17 +215,19 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     "cf-message-error": createElement("cf-message-error"),
   };
 
-  const turnstileField = { name: "cf-turnstile-response", value: TURNSTILE_TOKEN };
+  const turnstileField = { name: "cf-turnstile-response", value: options.lazy ? "" : TURNSTILE_TOKEN };
+
+  const listeners: Record<string, Listener[]> = { submit: [] };
 
   const form = {
     action: ENDPOINT,
     noValidate: false,
-    elements: { ...fields, "cf-turnstile-response": turnstileField } as unknown as Record<string, FakeField>,
-    submitListeners: [] as Listener[],
+    elements: { ...fields, ...(options.lazy ? {} : { [turnstileField.name]: turnstileField }) } as unknown as Record<string, FakeField>,
+    submitListeners: listeners.submit,
     resets: 0,
     ...fields,
     addEventListener(type: string, listener: Listener) {
-      if (type === "submit") form.submitListeners.push(listener);
+      (listeners[type] ??= []).push(listener);
     },
     reset() {
       form.resets += 1;
@@ -157,8 +240,92 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     "contact-form": form,
     "cf-submit": submit,
     "cf-status": status,
+    "cf-turnstile": { id: "cf-turnstile", dataset: { ...TURNSTILE_DATA } },
     ...errors,
   };
+
+  const scriptListeners = new Map<FakeScript, Record<string, Listener[]>>();
+  const createScript = (tag: string) => {
+    if (tag !== "script") throw new Error(`the fake DOM creates only script elements, not ${tag}`);
+    const own: Record<string, Listener[]> = {};
+    const script = {
+      src: "",
+      async: false,
+      addEventListener(type: string, listener: Listener) {
+        (own[type] ??= []).push(listener);
+      },
+      remove() {
+        const index = dom.scripts.indexOf(script);
+        if (index !== -1) dom.scripts.splice(index, 1);
+      },
+    };
+    scriptListeners.set(script, own);
+    return script;
+  };
+  const fireOnNewestScript = (type: string): void => {
+    const script = dom.scripts.at(-1);
+    if (!script) throw new Error(`no script is in the document to fire ${type} on`);
+    for (const listener of scriptListeners.get(script)?.[type] ?? []) listener({ type });
+  };
+
+  const observerCallbacks = new Map<FakeObserver, (entries: unknown[]) => void>();
+  class RecordingObserver {
+    #record: FakeObserver;
+    constructor(callback: (entries: unknown[]) => void, observerOptions: FakeObserver["options"] = {}) {
+      this.#record = { options: observerOptions, targets: [], disconnected: false };
+      observerCallbacks.set(this.#record, callback);
+      dom.observers.push(this.#record);
+    }
+    observe(target: unknown): void {
+      this.#record.targets.push(target);
+    }
+    disconnect(): void {
+      this.#record.disconnected = true;
+    }
+  }
+
+  const turnstile = {
+    // A reset throws the used token away and the managed widget solves a
+    // new one straight after; the fake does both at once.
+    reset(container: unknown) {
+      dom.turnstileResets.push(container);
+      turnstileField.value = `${TURNSTILE_TOKEN}-${dom.turnstileResets.length}`;
+    },
+    render(container: unknown, renderOptions: Record<string, unknown>) {
+      dom.turnstileRenders.push({ container, options: renderOptions });
+      form.elements[turnstileField.name] ??= turnstileField as unknown as FakeField;
+      return "fake-widget";
+    },
+  };
+
+  const document: Record<string, unknown> = {
+    getElementById: (id: string) => byId[id] ?? null,
+    createElement: createScript,
+    head: {
+      appendChild(script: FakeScript) {
+        dom.scripts.push(script);
+        dom.scriptsAppended += 1;
+        return script;
+      },
+    },
+  };
+  if ("documentModelContext" in options) document.modelContext = options.documentModelContext;
+  const navigator: Record<string, unknown> = {};
+  if ("navigatorModelContext" in options) navigator.modelContext = options.navigatorModelContext;
+  const fetch = async (url: string, init: FetchCall["init"]) => {
+    dom.fetchCalls.push({
+      url,
+      init,
+      fields: { name: fields.name.value, email: fields.email.value, message: fields.message.value },
+    });
+    if (dom.fetchGate) await dom.fetchGate;
+    if (dom.fetchBehavior === "reject") throw new TypeError("Failed to fetch");
+    return { ok: dom.fetchBehavior === "ok" };
+  };
+  const window: Record<string, unknown> = {};
+  if (options.turnstileLoaded !== false && !options.lazy) window.turnstile = turnstile;
+  if (options.intersectionObserver !== false) window.IntersectionObserver = RecordingObserver;
+  const clock = options.fakeTimers ? createClock() : null;
 
   const dom: FakeDom = {
     form,
@@ -171,36 +338,50 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     fetchCalls: [],
     fetchBehavior: "ok",
     fetchGate: null,
+    context: {
+      window,
+      document,
+      navigator,
+      fetch,
+      AbortController,
+      setTimeout: clock ? clock.setTimeout : setTimeout,
+      clearTimeout: clock ? clock.clearTimeout : clearTimeout,
+    },
+    listeners,
+    observers: [],
+    scripts: [],
+    scriptsAppended: 0,
+    turnstileRenders: [],
     run() {
-      const document: Record<string, unknown> = { getElementById: (id: string) => byId[id] ?? null };
-      if ("documentModelContext" in options) document.modelContext = options.documentModelContext;
-      const navigator: Record<string, unknown> = {};
-      if ("navigatorModelContext" in options) navigator.modelContext = options.navigatorModelContext;
-      const fetch = async (url: string, init: FetchCall["init"]) => {
-        dom.fetchCalls.push({
-          url,
-          init,
-          fields: { name: fields.name.value, email: fields.email.value, message: fields.message.value },
-        });
-        if (dom.fetchGate) await dom.fetchGate;
-        if (dom.fetchBehavior === "reject") throw new TypeError("Failed to fetch");
-        return { ok: dom.fetchBehavior === "ok" };
-      };
-      const window: Record<string, unknown> = {};
-      if (options.turnstileLoaded !== false) {
-        window.turnstile = {
-          // A reset throws the used token away and the managed widget solves a
-          // new one straight after; the fake does both at once.
-          reset(container: unknown) {
-            dom.turnstileResets.push(container);
-            turnstileField.value = `${TURNSTILE_TOKEN}-${dom.turnstileResets.length}`;
-          },
-        };
-      }
-      runInNewContext(HOME_JS, { window, document, navigator, fetch, AbortController, setTimeout, clearTimeout });
+      runInNewContext(HOME_JS, dom.context);
     },
     async submitForm() {
       for (const listener of form.submitListeners) await listener({ preventDefault() {} });
+    },
+    fire(type) {
+      for (const listener of listeners[type] ?? []) listener({ type, preventDefault() {} });
+    },
+    scrollNearForm() {
+      for (const observer of dom.observers) {
+        if (observer.disconnected) continue;
+        observerCallbacks.get(observer)?.(observer.targets.map((target) => ({ isIntersecting: true, target })));
+      }
+    },
+    finishScriptLoad() {
+      window.turnstile ??= turnstile;
+      fireOnNewestScript("load");
+    },
+    failScriptLoad() {
+      fireOnNewestScript("error");
+    },
+    solveTurnstile(token = TURNSTILE_TOKEN, { fillField = true } = {}) {
+      if (fillField) turnstileField.value = token;
+      const callback = dom.turnstileRenders.at(-1)?.options.callback;
+      if (typeof callback === "function") callback(token);
+    },
+    async advance(ms) {
+      if (!clock) throw new Error("advance() needs { fakeTimers: true }");
+      await clock.advance(ms);
     },
   };
   return dom;
