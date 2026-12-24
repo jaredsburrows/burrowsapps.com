@@ -90,10 +90,12 @@
     if (turnstileRendered) return true;
     const container = document.getElementById('cf-turnstile');
     if (!container || !window.turnstile || typeof window.turnstile.render !== 'function') return false;
+    // Turnstile documents a 300px minimum width for its flexible size.
+    const narrow = container.clientWidth > 0 && container.clientWidth < 300;
     window.turnstile.render(TURNSTILE_WIDGET, {
       sitekey: container.dataset.sitekey,
       action: container.dataset.action,
-      size: container.dataset.size,
+      size: narrow ? 'compact' : container.dataset.size,
       appearance: container.dataset.appearance,
       callback: () => {},
     });

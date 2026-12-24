@@ -207,3 +207,22 @@ test("a report that the form is still far away loads nothing and keeps watching"
   assert.equal(dom.scripts.length, 1);
   assert.equal(dom.observers[0].disconnected, true);
 });
+
+const SIZES: ReadonlyArray<[number, string]> = [
+  [274, "compact"],
+  [299, "compact"],
+  [300, "flexible"],
+  [600, "flexible"],
+  // Not laid out, so the width says nothing.
+  [0, "flexible"],
+];
+
+for (const [width, size] of SIZES) {
+  test(`a container ${width}px wide gets the ${size} widget`, async () => {
+    const dom = lazyPage();
+    dom.turnstileContainer.clientWidth = width;
+    dom.fire("focusin");
+    dom.finishScriptLoad();
+    assert.deepEqual(plain(dom.turnstileRenders[0].options), { ...TURNSTILE_DATA, size });
+  });
+}

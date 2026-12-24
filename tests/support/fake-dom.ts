@@ -101,6 +101,8 @@ export type FakeDom = {
   scripts: FakeScript[];
   // How many script elements were ever appended.
   scriptsAppended: number;
+  // The #cf-turnstile element. Its clientWidth is wide until a test sets it.
+  turnstileContainer: { id: string; dataset: Record<string, string>; clientWidth: number };
   // Every call to window.turnstile.render, in order.
   turnstileRenders: TurnstileRender[];
   run(): void;
@@ -238,12 +240,14 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     },
   };
 
+  const turnstileContainer = { id: "cf-turnstile", dataset: { ...TURNSTILE_DATA }, clientWidth: 600 };
+
   const byId: Record<string, unknown> = {
     "cf-name": fields.name,
     "contact-form": form,
     "cf-submit": submit,
     "cf-status": status,
-    "cf-turnstile": { id: "cf-turnstile", dataset: { ...TURNSTILE_DATA } },
+    "cf-turnstile": turnstileContainer,
     ...errors,
   };
 
@@ -354,6 +358,7 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     observers: [],
     scripts: [],
     scriptsAppended: 0,
+    turnstileContainer,
     turnstileRenders: [],
     run() {
       runInNewContext(HOME_JS, dom.context);
