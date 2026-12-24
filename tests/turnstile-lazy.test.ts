@@ -197,3 +197,13 @@ test("a tool call on a page that has just loaded starts the check, so a later ca
   assert.equal(dom.fetchCalls.length, 1);
   assert.equal(dom.scriptsAppended, 1);
 });
+
+test("a report that the form is still far away loads nothing and keeps watching", async () => {
+  const dom = lazyPage();
+  dom.reportIntersection(false);
+  assert.deepEqual(dom.scripts, []);
+  assert.equal(dom.observers[0].disconnected, false);
+  dom.reportIntersection(true);
+  assert.equal(dom.scripts.length, 1);
+  assert.equal(dom.observers[0].disconnected, true);
+});

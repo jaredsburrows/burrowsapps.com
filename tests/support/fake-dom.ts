@@ -109,6 +109,9 @@ export type FakeDom = {
   fire(type: string): void;
   // Reports the observed elements as near the viewport.
   scrollNearForm(): void;
+  // Reports whether the observed elements are near the viewport. A browser also
+  // reports once, with false, when an element far from it is first observed.
+  reportIntersection(isIntersecting: boolean): void;
   // The newest script loads: defines window.turnstile, then fires its load event.
   finishScriptLoad(): void;
   // The newest script fails: fires its error event.
@@ -362,9 +365,12 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
       for (const listener of listeners[type] ?? []) listener({ type, preventDefault() {} });
     },
     scrollNearForm() {
+      dom.reportIntersection(true);
+    },
+    reportIntersection(isIntersecting) {
       for (const observer of dom.observers) {
         if (observer.disconnected) continue;
-        observerCallbacks.get(observer)?.(observer.targets.map((target) => ({ isIntersecting: true, target })));
+        observerCallbacks.get(observer)?.(observer.targets.map((target) => ({ isIntersecting, target })));
       }
     },
     finishScriptLoad() {
