@@ -244,7 +244,7 @@ const assertWaiting = (dom: FakeDom): void => {
   assert.equal(dom.submit.disabled, true);
   assert.equal(dom.submit.textContent, "Sending…");
   assert.equal(dom.status.className, "form-status");
-  assert.equal(dom.status.innerHTML, "Running a quick security check…");
+  assert.equal(dom.status.innerHTML, "Running a quick security check. If a checkbox appears above the button, complete it.");
   assert.equal(dom.fetchCalls.length, 0);
 };
 

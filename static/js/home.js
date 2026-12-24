@@ -191,7 +191,7 @@
 
     let token = turnstileToken();
     if (!token) {
-      setStatus('', 'Running a quick security check…');
+      setStatus('', 'Running a quick security check. If a checkbox appears above the button, complete it.');
       const waited = await waitForToken();
       if (!waited.token) {
         setStatus('error', waited.reason === 'unavailable'
