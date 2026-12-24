@@ -1,0 +1,103 @@
+// K: every style and script URL in the pages carries the hash of the file it
+// names, so a browser may keep the file for as long as _headers allows and
+// still load the new one as soon as a page names it.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  assetReferences,
+  assetVersion,
+  stampAssetVersions,
+  VERSIONED_FOLDERS,
+  versionOf,
+} from "./support/asset-versions.ts";
+import { HTML_PAGES } from "./support/pages.ts";
+import { PUBLISHED_FILES } from "./support/published-files.ts";
+import { isPublished } from "./support/static-site.ts";
+
+const REPO = new URL("../", import.meta.url);
+const read = async (path: string): Promise<string> => readFile(new URL(path, REPO), "utf8");
+
+const TO_FIX = "run node tests/support/write-asset-versions.ts and commit the pages";
+
+// The value of an attribute in an opening tag, or null when it has none.
+const attributeOf = (tag: string, name: string): string | null =>
+  (tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i")) ?? [])[1] ?? null;
+
+const scriptTags = (html: string): string[] => [...html.matchAll(/<script\b[^>]*>/gi)].map(([tag]) => tag);
+
+test("K1: every style and script URL on every page names a published file and carries its hash", async () => {
+  for (const page of HTML_PAGES) {
+    const references = assetReferences(await read(page));
+    assert.ok(references.length > 0, `${page} loads no style or script`);
+    for (const { path, query } of references) {
+      const file = path.slice(1);
+      assert.ok(isPublished(file), `${page} loads ${path}, which is not a published file`);
+      assert.equal(query, `v=${assetVersion(file)}`, `${page}: the version of ${path} is missing or stale: ${TO_FIX}`);
+    }
+  }
+});
+
+test("K2: every page is exactly what the version script writes", async () => {
+  for (const page of HTML_PAGES) {
+    const html = await read(page);
+    assert.ok(stampAssetVersions(html) === html, `${page} is out of date: ${TO_FIX}`);
+  }
+});
+
+test("K3: stamping ignores the version already there, and stamping twice changes nothing", async () => {
+  const html = await read("index.html");
+  for (const replacement of ["?v=stale", ""]) {
+    const changed = html.replace(/\?v=[^"]*/g, replacement);
+    assert.notEqual(changed, html, "index.html has no version to replace");
+    const stamped = stampAssetVersions(changed);
+    assert.ok(stamped === html, `with "${replacement}" in place of each version, index.html is not restored: ${TO_FIX}`);
+    assert.ok(stampAssetVersions(stamped) === stamped, "stamping a second time changed the page");
+  }
+});
+
+test("K3: stamping keeps a fragment, leaves other URLs alone, and rejects a file that does not exist", async () => {
+  const version = assetVersion("static/js/year.js");
+  assert.equal(
+    stampAssetVersions('<script src="/static/js/year.js?old=1#part"></script>'),
+    `<script src="/static/js/year.js?v=${version}#part"></script>`,
+  );
+  const others = '<img src="/static/img/og.jpg"><script src="https://example.com/static/js/year.js"></script>';
+  assert.equal(stampAssetVersions(others), others);
+  assert.throws(() => stampAssetVersions('<script src="/static/js/missing.js"></script>'), /\/static\/js\/missing\.js/);
+});
+
+test("K4: no page loads a same-origin style or script from outside the versioned folders", async () => {
+  for (const page of HTML_PAGES) {
+    const html = await read(page);
+    const scripts = scriptTags(html).map((tag) => attributeOf(tag, "src"));
+    const styles = [...html.matchAll(/<link\b[^>]*>/gi)]
+      .map(([tag]) => tag)
+      .filter((tag) => attributeOf(tag, "rel") === "stylesheet")
+      .map((tag) => attributeOf(tag, "href"));
+    for (const url of [...scripts, ...styles]) {
+      if (url === null || !url.startsWith("/") || url.startsWith("//")) continue;
+      assert.ok(
+        VERSIONED_FOLDERS.some((folder) => url.startsWith(folder)),
+        `${page} loads ${url}, which is in none of ${VERSIONED_FOLDERS.join(", ")}`,
+      );
+    }
+  }
+});
+
+test("K5: a version is ten hexadecimal characters taken from the bytes of the file", async () => {
+  assert.match(versionOf("a"), /^[0-9a-f]{10}$/);
+  assert.notEqual(versionOf("a"), versionOf("b"));
+  assert.equal(assetVersion("static/js/year.js"), versionOf(await readFile(new URL("static/js/year.js", REPO))));
+});
+
+test("K7: every published style and script is loaded by at least one page", async () => {
+  const pages = await Promise.all(HTML_PAGES.map(async (page) => assetReferences(await read(page))));
+  const loaded = new Set(pages.flat().map(({ path }) => path));
+  const published = PUBLISHED_FILES.map((file) => `/${file}`).filter((path) =>
+    VERSIONED_FOLDERS.some((folder) => path.startsWith(folder)),
+  );
+  assert.ok(published.length > 0, "no style or script is published");
+  for (const path of published) assert.ok(loaded.has(path), `${path} is published, but no page loads it`);
+});
