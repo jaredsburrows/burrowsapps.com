@@ -6,10 +6,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
+  assetReferenceProblems,
   assetReferences,
   assetVersion,
   stampAssetVersions,
   VERSIONED_FOLDERS,
+  versionedUrl,
   versionOf,
 } from "./support/asset-versions.ts";
 import { HTML_PAGES } from "./support/pages.ts";
@@ -144,4 +146,60 @@ test("K8: styles and scripts are kept for a year, images for a month, and pages 
     assert.equal((await get(path)).headers.get("Cache-Control"), MONTH, path);
   }
   assert.equal((await get("/")).headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+});
+
+test("K9: every page writes each same-origin style and script URL the way the version script does", async () => {
+  for (const page of HTML_PAGES) {
+    assert.deepEqual(assetReferenceProblems(page, await read(page)), [], `${page}: ${TO_FIX}`);
+  }
+});
+
+// References that could leave browsers on an old file for a year. The version
+// script does not recognize most of these forms, so it would never update them.
+const YEAR_URL = versionedUrl("static/js/year.js");
+const UNSAFE_REFERENCES: [form: string, tag: string, reference: string][] = [
+  ["single-quoted", "<script src='/static/js/year.js'></script>", "src='/static/js/year.js'"],
+  ["unquoted", "<script src=/static/js/year.js></script>", "src=/static/js/year.js"],
+  ["relative", '<script src="static/js/year.js"></script>', 'src="static/js/year.js"'],
+  ["dot-relative", '<script src="./static/js/year.js"></script>', 'src="./static/js/year.js"'],
+  [
+    "absolute same-origin",
+    '<script src="https://burrowsapps.com/static/js/year.js"></script>',
+    'src="https://burrowsapps.com/static/js/year.js"',
+  ],
+  ["protocol-relative", '<script src="//burrowsapps.com/static/js/year.js"></script>', 'src="//burrowsapps.com/static/js/year.js"'],
+  ["single-quoted with the right version", `<script src='${YEAR_URL}'></script>`, `src='${YEAR_URL}'`],
+  ["uppercase", `<SCRIPT DEFER SRC="${YEAR_URL}"></SCRIPT>`, `SRC="${YEAR_URL}"`],
+  ["spaced over two lines", `<script\n  src = "${YEAR_URL}"></script>`, `src = "${YEAR_URL}"`],
+  ["single-quoted stylesheet", "<link href='/static/css/home.css' rel='stylesheet'>", "href='/static/css/home.css'"],
+  ["unquoted stylesheet", "<link rel=stylesheet href=static/css/home.css>", "href=static/css/home.css"],
+  ["preloaded style", "<link rel=preload as=style href='/static/css/home.css'>", "href='/static/css/home.css'"],
+  ["unversioned", '<script src="/static/js/year.js"></script>', 'src="/static/js/year.js"'],
+  ["stale", '<script src="/static/js/year.js?v=0000000000"></script>', 'src="/static/js/year.js?v=0000000000"'],
+  ["missing file", '<script src="/static/js/missing.js"></script>', 'src="/static/js/missing.js"'],
+  ["outside the versioned folders", '<script src="/other.js"></script>', 'src="/other.js"'],
+];
+
+for (const [form, tag, reference] of UNSAFE_REFERENCES) {
+  test(`K9: a reference that is ${form} is rejected, even beside a correct one`, () => {
+    const problems = assetReferenceProblems("404.html", `<script src="${YEAR_URL}" defer></script>\n${tag}`);
+    assert.equal(problems.length, 1, `${tag} gave ${JSON.stringify(problems)}`);
+    assert.ok(problems[0].startsWith(`404.html loads ${reference}, `), problems[0]);
+  });
+}
+
+test("K9: correct references, other hosts, and links that load no style or script are left alone", () => {
+  const html = `
+    <!-- the page's <link> and <script> tags aren't in any order -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>
+    <script src='https://challenges.cloudflare.com/turnstile/v0/api.js' async defer></script>
+    <script src=//example.com/static/js/year.js></script>
+    <script>j.src='/static/js/year.js';</script>
+    <script data-src="/static/js/year.js"></script>
+    <link rel="canonical" href="https://burrowsapps.com/">
+    <link rel='icon' href='/favicon.ico'>
+    <link rel="stylesheet" href="${versionedUrl("static/css/home.css")}" type="text/css">
+    <script src="${YEAR_URL}" defer></script>
+    <script defer src="${YEAR_URL}#part"></script>`;
+  assert.deepEqual(assetReferenceProblems("index.html", html), []);
 });
