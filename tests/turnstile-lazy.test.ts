@@ -153,8 +153,10 @@ for (const [label, turnstile] of BROKEN_SCRIPTS) {
 
 test("Z9: the page has the widget's container but not Turnstile's script", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(([tag]) => tag);
-  assert.deepEqual(scripts.filter((tag) => tag.includes("challenges.cloudflare.com")), []);
+  // Inline scripts have no src and load nothing.
+  const sources = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map(([, src]) => src);
+  const hosts = new Set(sources.map((src) => new URL(src, "https://burrowsapps.com/").host));
+  assert.deepEqual([...hosts].sort(), ["burrowsapps.com", "www.googletagmanager.com"]);
   const form = html.match(/<form id="contact-form"[\s\S]*?<\/form>/)?.[0] ?? "";
   const widget = form.match(/<div id="cf-turnstile"[^>]*>/)?.[0];
   assert.ok(widget, "the widget's container is not inside #contact-form");
