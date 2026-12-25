@@ -44,7 +44,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | `/.well-known/agent-card.json` | A2A Agent Card for `/a2a` | File, generated | [A2A](https://a2a-protocol.org/latest/specification/) |
 | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource` | OAuth metadata that says `"status": "not_offered"`: no authorization server runs here | File, generated | [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414), [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) |
 | `/auth.md` | Says that no authentication is required, offered, or possible, and that `/api/contact` is meant only for the contact form | File | [auth.md](https://workos.com/auth-md/docs/auth-md) |
-| `static/js/home.js` | Registers the contact form as the WebMCP tool `send_contact_message` in browsers that support it | File | [WebMCP](https://webmachinelearning.github.io/webmcp/) |
+| `static/js/home.js` | Runs the contact form: checks the fields, loads Cloudflare Turnstile when the visitor nears or touches the form, sends the message, and registers the form as the WebMCP tool `send_contact_message` in browsers that support it | File | [WebMCP](https://webmachinelearning.github.io/webmcp/) |
 | `static/js/year.js` | Keeps the footer's copyright year current | File | |
 | `_index._agents.burrowsapps.com` | DNS-AID record (see below) | DNS | DNS-AID draft |
 

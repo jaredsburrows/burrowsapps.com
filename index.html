@@ -400,11 +400,13 @@
             <label for="cf-company">Company</label>
             <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off">
           </div>
-          <!-- Cloudflare Turnstile. The widget adds a hidden cf-turnstile-response
+          <!-- Cloudflare Turnstile. static/js/home.js loads Turnstile's script when the
+               visitor nears or touches this form, then renders the widget here from the
+               data attributes below. The widget adds a hidden cf-turnstile-response
                field to this form; the contact Worker verifies it (action "contact").
                interaction-only: the widget stays invisible, and takes no space,
                unless Cloudflare needs the visitor to click it. -->
-          <div class="cf-turnstile" id="cf-turnstile" data-sitekey="0x4AAAAAAGPZpbyrFCcl6Qca"
+          <div id="cf-turnstile" data-sitekey="0x4AAAAAAGPZpbyrFCcl6Qca"
                data-action="contact" data-size="flexible" data-appearance="interaction-only"></div>
           <button type="submit" id="cf-submit">Send message</button>
           <p class="form-status" id="cf-status" role="status" aria-live="polite"></p>
@@ -429,8 +431,7 @@
     </div>
   </footer>
 
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <script src="/static/js/home.js?v=fac7442cc4" defer></script>
+  <script src="/static/js/home.js?v=158e795a33" defer></script>
   <script src="/static/js/year.js?v=222ad7b0a2" defer></script>
 </body>
 </html>
