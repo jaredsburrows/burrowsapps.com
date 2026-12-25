@@ -423,12 +423,14 @@ for (const behavior of ["not-ok", "reject"] as const) {
   });
 }
 
-test("a human submit before the Turnstile check finishes sends nothing and says to wait", async () => {
-  const dom = createFakeDom();
+test("a human submit before the Turnstile check finishes waits, then sends nothing and says so", async () => {
+  const dom = createFakeDom({ fakeTimers: true });
   dom.run();
   fillValid(dom);
   dom.turnstileField.value = "";
-  await dom.submitForm();
+  const pending = dom.submitForm();
+  await dom.advance(15000);
+  await pending;
   assert.equal(dom.fetchCalls.length, 0);
   assert.equal(dom.status.className, "form-status error");
   assert.match(dom.status.innerHTML, /security check/);
@@ -440,10 +442,15 @@ test("a human submit before the Turnstile check finishes sends nothing and says 
   assertContactPost(dom);
 });
 
-test("execute before the Turnstile check finishes reports failed and sends nothing", async () => {
-  const { dom, tool } = registeredTool();
+test("execute before the Turnstile check finishes waits, then reports failed and sends nothing", async () => {
+  const modelContext = fakeModelContext();
+  const dom = createFakeDom({ documentModelContext: modelContext, fakeTimers: true });
+  dom.run();
+  const [tool] = modelContext.tools;
   dom.turnstileField.value = "";
-  const result = plain(await tool.execute({ ...VALID }));
+  const pending = tool.execute({ ...VALID });
+  await dom.advance(15000);
+  const result = plain(await pending);
   assert.equal(result.status, "failed");
   assert.match(String(result.message), /security check/);
   assert.equal(dom.fetchCalls.length, 0);
