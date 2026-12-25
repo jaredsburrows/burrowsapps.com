@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { versionedUrl } from "./support/asset-versions.ts";
 import { textOf } from "./support/html-text.ts";
 import { HTML_PAGES, LEGAL_PAGES } from "./support/pages.ts";
 import { PUBLISHED_FILES } from "./support/published-files.ts";
@@ -102,7 +103,7 @@ test("P4: every legal page shows its revision date, and the sitemap repeats it",
 // would be the yearly edit the script exists to avoid.
 const FALLBACK_YEAR = "2026";
 const COPYRIGHT = `<span>Burrows Applications © <span id="year">${FALLBACK_YEAR}</span></span>`;
-const YEAR_SCRIPT = '<script src="/static/js/year.js" defer></script>';
+const YEAR_SCRIPT = `<script src="${versionedUrl("static/js/year.js")}" defer></script>`;
 
 const footerOf = (html: string, page: string): string => {
   const match = html.match(/<footer\b[\s\S]*?<\/footer>/);

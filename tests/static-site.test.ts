@@ -135,8 +135,8 @@ test("the discovery JSON files are served as application/json with CORS", async 
   }
 });
 
-test("styles get an hour of cache and images a month", async () => {
-  assert.equal((await get("/static/css/home.css")).headers.get("Cache-Control"), "public, max-age=3600");
+test("styles get a year of cache and images a month", async () => {
+  assert.equal((await get("/static/css/home.css")).headers.get("Cache-Control"), "public, max-age=31536000, immutable");
   assert.equal((await get("/static/img/og.jpg")).headers.get("Cache-Control"), "public, max-age=2592000");
 });
 
@@ -288,9 +288,9 @@ test("styles and scripts are served with a UTF-8 charset", async () => {
   assert.equal((await get("/static/js/year.js")).headers.get("Content-Type"), "text/javascript; charset=utf-8");
 });
 
-test("/static/js/year.js is served as JavaScript with a one-hour cache lifetime", async () => {
+test("/static/js/year.js is served as JavaScript with a one-year cache lifetime", async () => {
   const response = await get("/static/js/year.js");
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/javascript; charset=utf-8");
-  assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
 });

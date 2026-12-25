@@ -228,7 +228,7 @@ test("F1: the pages share one versioned stylesheet link to a published file", as
   for (const [index, page] of PAGES.entries()) assert.equal(links[index].length, 1, `${page} needs exactly one stylesheet`);
   const [href] = links[0];
   for (const [index, page] of PAGES.entries()) assert.equal(links[index][0], href, `${page} links a different stylesheet`);
-  assert.match(href, /^\/static\/css\/home\.css\?v=\d+$/);
+  assert.match(href, /^\/static\/css\/home\.css\?v=[0-9a-f]{10}$/);
   assert.ok(isPublished(href.slice(1).split("?")[0]), `${href} is not a published file`);
 });
 
@@ -250,7 +250,7 @@ test("F3: the versioned stylesheet URL is served as the stylesheet", async () =>
   const response = await site(new Request(`https://burrowsapps.com${href}`));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/css; charset=utf-8");
-  assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
 });
 
 // E: title, descriptions, and structured data. The title and the description
@@ -427,8 +427,9 @@ const GTAG = "https://www.googletagmanager.com/gtag/js?id=G-D66SZ7FMWX";
 const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 const ALLOWED_HOSTS = ["www.googletagmanager.com", "challenges.cloudflare.com"];
 
+// Without the version of a versioned file, which tests/asset-versions.test.ts checks.
 const scriptSources = (html: string): string[] =>
-  [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map(([, src]) => src);
+  [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map(([, src]) => src.replace(/\?v=[0-9a-f]{10}$/, ""));
 
 test("G1: the pages load only the expected scripts, in order", async () => {
   assert.deepEqual(scriptSources(await read("index.html")), [GTAG, TURNSTILE, "/static/js/home.js", "/static/js/year.js"]);
