@@ -37,6 +37,38 @@ export const PAGES: Readonly<Record<string, Page>> = {
   },
 };
 
+// A page's file is also served at its path without ".html" ("/privacy" for
+// privacy.html): that is where the Worker reads it through the binding. A
+// visitor who asks for that path is sent to the page's one public URL, so each
+// page has a single address. Derived from PAGES, so a page added there gets
+// its redirect with it.
+export const REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(PAGES)
+    .filter(([path, page]) => page.asset !== path)
+    .map(([path, page]) => [page.asset, path]),
+);
+
+// A browser may keep a 301 that states no lifetime for good, and then it could
+// never be changed for that visitor. An hour keeps it cheap and changeable.
+const REDIRECT_CACHE = "public, max-age=3600";
+
+// The redirect for a GET or HEAD of a page's extensionless path, or null. The
+// Location is path-absolute, like the asset router's own redirects, so the
+// visitor stays on the host they asked. The query string is kept.
+export function redirectFor(request: Request): Response | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  if (!Object.hasOwn(REDIRECTS, url.pathname)) return null;
+  return new Response(null, {
+    status: 301,
+    headers: {
+      "Location": `${REDIRECTS[url.pathname]}${url.search}`,
+      "Cache-Control": REDIRECT_CACHE,
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
 export function formatLinks(links: readonly PageLink[]): string {
   return links
     .map((link) => `<${link.href}>; rel="${link.rel}"${link.type ? `; type="${link.type}"` : ""}`)

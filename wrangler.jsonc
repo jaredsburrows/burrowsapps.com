@@ -49,12 +49,16 @@
     // "/?sent=1" and "/?utm_source=x" run the Worker like "/".
     //   /, /privacy.html, /terms.html
     //                      Link headers, and markdown for Accept: text/markdown
+    //   /privacy, /terms   a 301 to /privacy.html and /terms.html, so each page
+    //                      has one address. They are also the paths the Worker
+    //                      reads the two files at: a read through env.ASSETS
+    //                      goes to the asset router and not through this list.
     //   /mcp               the MCP server; "/mcp/server-card" is a file
     //   /a2a               the A2A agent; its card is a file
     //   /api/v1 ...        the JSON API: rate limited, and /status needs a clock
     // Every request that matches a pattern here is a Worker request. Do not
-    // add a pattern that matches a static file.
-    "run_worker_first": ["/", "/privacy.html", "/terms.html", "/mcp", "/a2a", "/api/v1", "/api/v1/*"]
+    // add a pattern that matches any other static file.
+    "run_worker_first": ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/mcp", "/a2a", "/api/v1", "/api/v1/*"]
   },
   // Per Cloudflare location and approximate, like the contact Worker's limits.
   //   PUBLIC_LIMITER   60/min per IP: /api/v1, POST /mcp, and POST /a2a

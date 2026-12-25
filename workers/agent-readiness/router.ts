@@ -1,5 +1,6 @@
 // Decides, for each request, whether the Worker answers it itself (an "owned"
-// path), decorates one of the three pages, or hands it to the asset router.
+// path), decorates one of the three pages, redirects a page's extensionless
+// path to it, or hands it to the asset router.
 //
 // The Worker is invoked only for the paths in assets.run_worker_first in
 // wrangler.jsonc and for requests that match no static file; the asset router
@@ -11,7 +12,7 @@
 
 import { endpoint as a2a } from "./a2a.ts";
 import { handle as api } from "./api.ts";
-import { assetRequest, handle } from "./handler.ts";
+import { assetRequest, handle, redirectFor } from "./handler.ts";
 import { CARD_PATH, endpoint as mcp } from "./mcp.ts";
 import { json } from "./http.ts";
 import type { Deps, Env } from "./http.ts";
@@ -90,6 +91,11 @@ async function owned(request: Request, env: Env, deps: Deps, url: URL): Promise<
 export async function route(request: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
   if (url.hostname === SITE_HOST && isOwned(url.pathname)) return owned(request, env, deps, url);
+
+  // "/privacy" and "/terms": one hop to the page's public URL. The Worker's own
+  // read of those paths goes through the binding and never comes back here.
+  const redirect = redirectFor(request);
+  if (redirect) return redirect;
 
   // Last line of defense for pages the Worker only decorates or passes through.
   deps.passThrough();

@@ -253,7 +253,7 @@ const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 };
 
 test("the pages, the 404 page, and static files carry the browser security headers", async () => {
-  for (const path of ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/404", "/nope", "/static/js/home.js", "/robots.txt", "/.well-known/ai-catalog.json"]) {
+  for (const path of ["/", "/privacy.html", "/terms.html", "/404", "/nope", "/static/js/home.js", "/robots.txt", "/.well-known/ai-catalog.json"]) {
     const response = await get(path, { headers: { "Sec-Fetch-Mode": "navigate" } });
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       assert.equal(response.headers.get(name), value, `${path} ${name}`);
@@ -268,7 +268,7 @@ test("Cross-Origin-Embedder-Policy is not set: it would block Analytics and Turn
 });
 
 test("the pages are served as HTML with a UTF-8 charset", async () => {
-  for (const path of ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/404"]) {
+  for (const path of ["/", "/privacy.html", "/terms.html", "/404"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8", path);
