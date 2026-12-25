@@ -171,13 +171,38 @@ a { color: inherit; }
   margin-block: -14px;
 }
 
-/* In-page section links: wide screens only, so the phone nav keeps its two items. */
-@media (max-width: 719px) {
-  .nav-links .nav-section { display: none; }
+/* Phones: the brand on one row, then the section links and the pill on a second. LinkedIn
+   leaves the bar; it is in the hero and the contact section. */
+@media (max-width: 599px) {
+  .nav { padding-block: 16px; }
+
+  .nav-row {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .nav-links {
+    flex: 0 0 100%;
+    flex-wrap: wrap;
+  }
+
+  .nav-links .text-link:not(.nav-section) { display: none; }
+
+  .nav-links .pill {
+    position: relative;
+    margin-left: auto;
+  }
+
+  /* Extends the pill's hit area to 44px without making the pill look taller. */
+  .nav-links .pill::after {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+  }
 }
 
 @media (max-width: 360px) {
-  .nav { padding: 18px 16px; }
+  .nav { padding: 16px; }
   .nav-links { gap: 12px; }
   .nav-links .pill { padding: 8px 14px; font-size: 13px; }
   .brand,
@@ -650,7 +675,7 @@ a { color: inherit; }
 
 .footer {
   border-top: 1px solid var(--line);
-  padding: 24px clamp(20px, 4.5vw, 56px);
+  padding: 10px clamp(20px, 4.5vw, 56px);
   font-size: 13px;
   color: var(--faint);
 }
@@ -660,16 +685,21 @@ a { color: inherit; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 22px;
+  gap: 0 22px;
 }
 
 .footer-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 22px;
+  align-items: center;
+  gap: 0 22px;
 }
 
+/* A real 44px height, with no negative margin: the rows wrap on phones and must not overlap. */
 .footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--muted);
   text-decoration: none;
 }
