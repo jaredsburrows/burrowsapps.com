@@ -1,6 +1,6 @@
 # Privacy Policy.
 
-Last revised · July 8, 2026
+Last revised · December 24, 2026
 
 ## 1. Introduction and scope
 
@@ -12,6 +12,7 @@ By accessing or using any of the Services, you acknowledge that you have read an
 
 - **Analytics data.** The Site uses Google Analytics and Google Tag Manager to collect usage information, including but not limited to pages viewed, referring pages, approximate geographic location, browser type, operating system, and device characteristics. These services may set and access cookies and similar tracking technologies on your device, and their collection and processing of information is governed by [Google's privacy policy](https://policies.google.com/privacy).
 - **Contact form submissions.** If you voluntarily submit information through the Site's contact form, we collect the name, email address, and message contents you provide. Submissions are transmitted to our inbox by means of a Cloudflare Worker and are processed subject to Cloudflare's applicable terms and privacy documentation. We use such submissions solely to respond to and administer your inquiry; they are not added to any marketing or mailing list and are not disclosed to any third party except as set forth in Section 5.
+- **Spam and abuse prevention.** The Site's contact form is protected by Cloudflare Turnstile, a service of Cloudflare, Inc. that distinguishes human visitors from automated software. Turnstile may load and run in your browser when you visit the page that contains the contact form, including before you submit a message and whether or not you submit one. Cloudflare states that Turnstile collects signals about your browser and connection for this purpose, including your IP address, TLS fingerprint, and user-agent header, together with the Site's Turnstile site key and web address, and that it uses those signals to detect and block automated software and to improve that detection, and not to identify, profile, or target individuals. Turnstile does not pass those signals to us. When you submit the contact form, the verification token that Turnstile issues is sent with your submission and is checked with Cloudflare, together with your IP address, before your message is delivered; we receive only the result of that check. Cloudflare's collection and processing of this information is governed by [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/) and its [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/).
 
 ## 3. Information we collect through the Products
 
