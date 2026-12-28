@@ -1,0 +1,30 @@
+# Burrows Applications
+
+> Burrows Applications specializes in mobile-first development: native apps for Android and iOS, Kotlin Multiplatform for cross-platform, and modern websites when a product needs a home on the web.
+
+Founded by Jared Burrows. Based in the United States, working remotely with clients across the US.
+
+To start a project, use the contact form at https://burrowsapps.com/#contact or email contact@burrowsapps.com. The usual reply time is one business day. Each file below is the markdown copy of a page on the site, unless its note says otherwise.
+
+## Company
+
+- [Home](https://burrowsapps.com/index.md): all nine services, how a project runs, the technologies used, and how to get in touch
+
+## Services
+
+- [Android app development](https://burrowsapps.com/services/android-app-development.md): native apps in Kotlin and Jetpack Compose, through the Google Play release
+- [iOS app development](https://burrowsapps.com/services/ios-app-development.md): native apps in Swift and SwiftUI, and what App Store review looks at
+- [Kotlin Multiplatform](https://burrowsapps.com/services/kotlin-multiplatform.md): what Android, iOS, and web can share, and when it is not the right choice
+- [Website development](https://burrowsapps.com/services/website-development.md): websites from a blank page to a live domain
+- [AI integration](https://burrowsapps.com/services/ai-integration.md): chat, search, and content tools for an existing website, and interfaces for AI assistants
+
+## Developers
+
+- [API, MCP server, A2A agent, and WebMCP tool](https://burrowsapps.com/developers.md): endpoints, limits, and examples for the read-only interfaces of this site
+- [OpenAPI description](https://burrowsapps.com/api/v1/openapi.json): the public JSON API, as OpenAPI 3.1 rather than markdown
+- [auth.md](https://burrowsapps.com/auth.md): a file for agents with no page of its own; no authentication is required or offered
+
+## Optional
+
+- [Privacy Policy](https://burrowsapps.com/privacy.md): what the website and the apps collect
+- [Terms of Use](https://burrowsapps.com/terms.md): the terms for the website, the apps, and the public interfaces
