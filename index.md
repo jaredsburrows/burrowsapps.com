@@ -12,43 +12,56 @@ Specialties: native mobile · cross-platform · web
 
 Start from what you have: an app on one platform, an aging codebase, an idea, or a site that needs building.
 
-### iOS app development
+### Mobile apps
+
+#### iOS app development
 
 Native iOS apps in Swift and SwiftUI, from the first screen through App Store release and the updates after it.
 
-### Android app development
+#### Android app development
 
 Native Android apps in Kotlin and Jetpack Compose, from the first screen through Google Play release and the updates after it.
 
-### Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase
+#### Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase
 
 One Kotlin Multiplatform codebase for Android, iOS, and the web, sharing business logic, networking, storage, and the UI where it fits.
 
-### iOS to Android and Android to iOS migration
+#### iOS to Android and Android to iOS migration
 
 Bring an Android app to iOS, or an iOS app to Android, as a native app that keeps the features and behavior its users already know.
 
-### Websites, end to end
+### Web and AI
+
+#### Websites, end to end
 
 A fast, accessible website taken from a blank page to a live domain: design, build, hosting, and launch.
 
-### SEO for Google, Bing, and Yandex
+#### SEO for Google, Bing, and Yandex
 
 An audit and fixes for how a site is crawled, indexed, and shown by Google, Bing, and Yandex: metadata, structured data, sitemaps, speed, and content.
 
-### AI integration for existing websites
+#### AI integration for existing websites
 
 AI features such as chat, smarter search, and content tools, added to a website that already exists without rebuilding it.
 
-### Codebase modernization and Java to Kotlin migration
+### Existing code
+
+#### Codebase modernization and Java to Kotlin migration
 
 Bring an aging codebase up to date: Java to Kotlin, outdated libraries and build tooling replaced, and tests added so the next change is safer.
 
-### Mobile app and website security analysis
+#### Mobile app and website security analysis
 
 A review of a mobile app or website for security weaknesses, from how data is stored and sent to dependencies and server headers, with a written list of findings and fixes.
 
 Not sure which one fits? Describe what you have and where it needs to go.
+
+### How I work.
+
+1. **Describe it.** Tell me what you have, what you need, and when you need it. A rough idea is enough to start.
+2. **Scope and quote.** I ask questions, write down what is in and what is not, and send you a quote before the work starts.
+3. **Build in the open.** You see progress along the way: I share working versions for you to try, so changes come up early.
+4. **Launch and hand over.** I help take it live, in the app stores or on your domain, then hand over the code and what you need to run it.
 
 ## Technologies I use.
 

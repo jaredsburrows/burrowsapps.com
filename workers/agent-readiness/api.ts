@@ -1,6 +1,6 @@
 // The public, read-only JSON API under /api/v1.
 
-import { COMPANY, SERVICES, contactOptions } from "./facts.ts";
+import { COMPANY, SERVICES, SERVICE_CATEGORIES, contactOptions } from "./facts.ts";
 import { allow, clientIp, json, staticDoc, tooMany } from "./http.ts";
 import type { Deps, Env } from "./http.ts";
 
@@ -48,7 +48,7 @@ export function openapi(): Record<string, unknown> {
   const paths: Record<string, unknown> = {
     "/": getOperation("getIndex", "An index of the endpoints, also served without the trailing slash", "Index"),
     "/company": getOperation("getCompany", "Company profile, services, and contact options", "Company"),
-    "/services": getOperation("listServices", "The services Burrows Applications offers", "ServiceList"),
+    "/services": getOperation("listServices", "The services Burrows Applications offers, each with its category", "ServiceList"),
     "/status": getOperation("getStatus", "Health check with the API version and the time", "Status"),
     "/openapi.json": getOperation("getOpenApi", "This OpenAPI 3.1 description", "OpenApiDocument", OPENAPI_TYPE),
   };
@@ -83,8 +83,8 @@ export function openapi(): Record<string, unknown> {
     },
     Service: {
       type: "object",
-      required: ["id", "name", "description"],
-      properties: { id: STRING, name: STRING, description: STRING },
+      required: ["id", "category", "name", "description"],
+      properties: { id: STRING, category: { type: "string", enum: SERVICE_CATEGORIES }, name: STRING, description: STRING },
     },
     ServiceList: {
       type: "object",

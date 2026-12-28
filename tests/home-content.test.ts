@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { SERVICES } from "../workers/agent-readiness/facts.ts";
+import { SERVICES, SERVICE_CATEGORIES } from "../workers/agent-readiness/facts.ts";
 import { decodeEntities, mainOf, textOf } from "./support/html-text.ts";
 import { HTML_PAGES } from "./support/pages.ts";
 import { isPublished, site } from "./support/static-site.ts";
@@ -45,25 +45,24 @@ test("A1: the homepage has one service card per entry of SERVICES, in order, and
   );
 });
 
-test("A2: each service card has its name as the one <h3> and its description as the one <p>", async () => {
+test("A2: each service card has its name as the one <h4> and its description as the one <p>", async () => {
   const main = mainOf(await read("index.html"));
   for (const { id, name, description } of SERVICES) {
     const match = main.match(new RegExp(`<article class="service" id="service-${id}">([\\s\\S]*?)<\\/article>`));
     assert.ok(match, `no card for ${id}`);
-    const headings = elements(match[1], "h3").map(textOf);
+    const headings = elements(match[1], "h4").map(textOf);
     const paragraphs = elements(match[1], "p").map(textOf);
     assert.deepEqual(headings, [name], `the card for ${id} has the wrong heading`);
     assert.deepEqual(paragraphs, [description], `the card for ${id} has the wrong paragraph`);
   }
 });
 
-test("A3: index.md lists each service as a ### heading followed by its description, in order", async () => {
+test("A3: index.md lists each service as a #### heading followed by its description, in order", async () => {
   const lines = await markdownLines("index.md");
-  const headings = lines.filter((line) => line.startsWith("### "));
-  const serviceHeadings = headings.filter((line) => SERVICES.some(({ name }) => line === `### ${name}`));
-  assert.deepEqual(serviceHeadings, SERVICES.map(({ name }) => `### ${name}`));
+  const headings = lines.filter((line) => line.startsWith("#### "));
+  assert.deepEqual(headings, SERVICES.map(({ name }) => `#### ${name}`));
   for (const { name, description } of SERVICES) {
-    assert.equal(lineAfter(lines, `### ${name}`), description, `the description of "${name}" in index.md differs`);
+    assert.equal(lineAfter(lines, `#### ${name}`), description, `the description of "${name}" in index.md differs`);
   }
 });
 
@@ -178,10 +177,11 @@ test("C5: the sections are services, technologies, then contact", async () => {
   assert.deepEqual(order, ["services", "technologies", "contact"]);
 });
 
-test("C6: the three <h2> texts are the approved ones, and one <h3> per service and technology group", async () => {
+test("C6: the three <h2> texts are the approved ones, one <h3> per service category, technology group, and for How I work, and one <h4> per service", async () => {
   const html = await read("index.html");
   assert.deepEqual(elements(html, "h2").map(textOf), HEADINGS_H2);
-  assert.equal(elements(html, "h3").length, SERVICES.length + TECHNOLOGIES.length);
+  assert.equal(elements(html, "h3").length, SERVICE_CATEGORIES.length + 1 + TECHNOLOGIES.length);
+  assert.equal(elements(html, "h4").length, SERVICES.length);
 });
 
 // D: styles.

@@ -43,7 +43,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: "list_services",
     title: "Services",
-    description: "The services Burrows Applications offers.",
+    description: "The services Burrows Applications offers, each with its category.",
     inputSchema: NO_ARGUMENTS,
     annotations: READ_ONLY,
   },

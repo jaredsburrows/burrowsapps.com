@@ -7,15 +7,23 @@ description: Explains what Burrows Applications offers (iOS, Android, and Kotlin
 
 ## What Burrows Applications does
 
-Burrows Applications is a software development company founded by Jared Burrows. It specializes in mobile-first development:
+Burrows Applications is a software development company founded by Jared Burrows. It specializes in mobile-first development. Its services:
+
+Mobile apps:
 
 - iOS app development
 - Android app development
 - Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase
 - iOS to Android and Android to iOS migration
+
+Web and AI:
+
 - Websites, end to end
 - SEO for Google, Bing, and Yandex
 - AI integration for existing websites
+
+Existing code:
+
 - Codebase modernization and Java to Kotlin migration
 - Mobile app and website security analysis
 
