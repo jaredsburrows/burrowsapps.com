@@ -145,7 +145,7 @@ test("K8: styles and scripts are kept for a year, images for a month, and pages 
   for (const path of ["/static/img/og.jpg", "/favicon.ico"]) {
     assert.equal((await get(path)).headers.get("Cache-Control"), MONTH, path);
   }
-  assert.equal((await get("/")).headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+  assert.equal((await get("/")).headers.get("Cache-Control"), "private, no-cache");
 });
 
 test("K9: every page writes each same-origin style and script URL the way the version script does", async () => {

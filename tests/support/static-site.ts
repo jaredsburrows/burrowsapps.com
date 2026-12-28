@@ -5,6 +5,7 @@
 // tests can check what will be served and not only what the Worker returns.
 // Each rule names the Cloudflare Workers documentation page it follows.
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { route } from "../../workers/agent-readiness/router.ts";
@@ -93,7 +94,7 @@ export function publishedFile(pathname: string): URL | null {
   return resolved !== null && "file" in resolved ? new URL(`./${resolved.file}`, REPO) : null;
 }
 
-type SiteConfig = { assets: { run_worker_first: string[] } };
+type SiteConfig = { compatibility_flags?: string[]; assets: { run_worker_first: string[] } };
 
 // wrangler.jsonc uses whole-line comments only, so dropping those lines leaves
 // plain JSON.
@@ -104,6 +105,9 @@ const siteConfig = (): SiteConfig =>
       .filter((line) => !/^\s*\/\//.test(line))
       .join("\n"),
   );
+
+const navigationSkipsWorker = (): boolean =>
+  !(siteConfig().compatibility_flags ?? []).includes("assets_navigation_has_no_effect");
 
 // The patterns in assets.run_worker_first, as written in wrangler.jsonc.
 export function workerFirstPatterns(): string[] {
@@ -193,7 +197,8 @@ const isRead = (request: Request): boolean => request.method === "GET" || reques
 // "Binding"). A file or a redirect is answered for GET and HEAD; any other
 // method on such a path is a 405 with no body. A path with no file gets
 // 404.html with status 404 (not_found_handling "404-page"), with the _headers
-// rules for its path.
+// rules for its path. A file has an ETag,
+// and a request that names it gets a 304 (Static Assets, "Headers").
 export async function assetFetch(request: Request): Promise<Response> {
   const { pathname, search } = new URL(request.url);
   const resolved = resolve(pathname);
@@ -210,8 +215,11 @@ export async function assetFetch(request: Request): Promise<Response> {
   const type = TYPES[extension(resolved.file)];
   if (!headers.has("Content-Type") && type) headers.set("Content-Type", type);
   if (!headers.has("Cache-Control")) headers.set("Cache-Control", DEFAULT_CACHE);
-  const file = new URL(`./${resolved.file}`, REPO);
-  return new Response(request.method === "HEAD" ? null : readFileSync(file), { status: 200, headers });
+  const body = readFileSync(new URL(`./${resolved.file}`, REPO));
+  const etag = `"${createHash("sha256").update(body).digest("hex").slice(0, 32)}"`;
+  headers.set("ETag", etag);
+  if (request.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers });
+  return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
 
 const COMPRESSIBLE = /^(?:text\/|application\/(?:json|xml|javascript|[\w.+-]+\+json))/;
@@ -237,8 +245,9 @@ async function encode(request: Request, response: Response): Promise<Response> {
 //   - Otherwise a path with a file or a redirect is answered by the asset
 //     router without running the Worker, for every method (a 405 for any but
 //     GET and HEAD).
-//   - Otherwise a browser navigation gets the 404 page without the Worker
-//     (Static Assets, "Routing": Sec-Fetch-Mode navigate).
+//   - Otherwise, without the flag assets_navigation_has_no_effect, a browser
+//     navigation gets the 404 page without the Worker (Static Assets,
+//     "Routing": Sec-Fetch-Mode navigate).
 //   - Anything else runs the Worker, as a request that matches no file does.
 export async function site(request: Request, env: TestEnv = makeBaseEnv()): Promise<Response> {
   const { pathname } = new URL(request.url);
@@ -247,7 +256,7 @@ export async function site(request: Request, env: TestEnv = makeBaseEnv()): Prom
   let response: Response;
   if (runsWorkerFirst(pathname)) response = await route(request, env, deps);
   else if (resolve(pathname) !== null) response = await assetFetch(request);
-  else if (request.headers.get("Sec-Fetch-Mode") === "navigate") response = await assetFetch(request);
+  else if (navigationSkipsWorker() && request.headers.get("Sec-Fetch-Mode") === "navigate") response = await assetFetch(request);
   else response = await route(request, env, deps);
   return encode(request, response);
 }

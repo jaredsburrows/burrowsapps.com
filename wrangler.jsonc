@@ -23,10 +23,13 @@
   // Same account as workers/contact: it owns the burrowsapps.com zone.
   "account_id": "23fd1f78e6c723b48b52bd073092907a",
   "main": "workers/agent-readiness/index.ts",
-  // Same date as workers/contact. Keep it at 2025-04-01 or later: from that
-  // date a browser navigation to a path with no file gets the 404 page from
-  // the asset router without invoking the Worker.
+  // Same date as workers/contact.
   "compatibility_date": "2026-07-01",
+  // From 2025-04-01 on, a browser navigation to a path with no file gets the
+  // 404 page from the asset router without the Worker. This flag turns that
+  // off: the Worker has to put the CSP nonce on the 404 page too. A script or
+  // bot asking for such a path ran the Worker already.
+  "compatibility_flags": ["assets_navigation_has_no_effect"],
   "observability": { "enabled": true },
   // The site answers only on burrowsapps.com: no workers.dev copy of it.
   "workers_dev": false,
@@ -48,7 +51,8 @@
     // The paths that need code. The query string is not part of the match, so
     // "/?sent=1" and "/?utm_source=x" run the Worker like "/".
     //   /, /privacy.html, /terms.html, /developers.html, /services/<name>.html
-    //                      Link headers, and markdown for Accept: text/markdown
+    //                      Link headers, markdown for Accept: text/markdown,
+    //                      and a new CSP nonce for every HTML response
     //   /index.html, /index, and each page's path with no .html, or with a
     //   slash in its place
     //                      a 301 to the page's one address, so each
@@ -56,8 +60,8 @@
     //                      /, /privacy, and /terms: a read through env.ASSETS
     //                      goes to the asset router and not through this list.
     //   /security.txt      a 301 to the file at /.well-known/security.txt. No
-    //                      file matches it, but a browser would get the 404
-    //                      page if it were not listed here.
+    //                      file matches it, so it would run the Worker anyway;
+    //                      listed so that it does not depend on the flag above.
     //   /mcp               the MCP server; "/mcp/server-card" is a file
     //   /a2a               the A2A agent; its card is a file
     //   /api/v1 ...        the JSON API: rate limited, and /status needs a clock

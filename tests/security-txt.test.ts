@@ -19,7 +19,7 @@ test("ST1: /security.txt is one 301 to the well-known file, for browsers and too
     }
   }
   assert.equal((await get("/security.txt?x=1")).headers.get("Location"), `${WELL_KNOWN}?x=1`);
-  assert.ok(runsWorkerFirst("/security.txt"), "a browser would get the 404 page");
+  assert.ok(runsWorkerFirst("/security.txt"));
 });
 
 test("ST2: the file itself is served as plain text without running the Worker", async () => {
