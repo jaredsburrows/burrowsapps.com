@@ -5,25 +5,23 @@ import { readFile } from "node:fs/promises";
 import { PAGES, REDIRECTS } from "../workers/agent-readiness/handler.ts";
 import { OWNED_EXACT } from "../workers/agent-readiness/router.ts";
 import { resolveSiteUrl } from "./support/site-map.ts";
-import { globMatches, publishedFile, publishedPaths, runsWorkerFirst, servedPath, workerFirstPatterns } from "./support/static-site.ts";
+import { globMatches, publishedFile, publishedPaths, runsWorkerFirst, site, workerFirstPatterns } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
 const SITE_CONFIG = new URL("wrangler.jsonc", REPO);
 const CONTACT_CONFIG = new URL("workers/contact/wrangler.jsonc", REPO);
 const HTTP_SOURCE = new URL("workers/agent-readiness/http.ts", REPO);
 const ALLOWED_RELS = ["alternate", "api-catalog", "service-desc", "service-doc", "describedby", "privacy-policy", "terms-of-service"];
+
+// Everything but the files that are not HTML pages. The two folders hold no
+// page; every other file is named, so that a path with no file next to it still
+// runs the Worker.
+const FILE_FOLDERS = [".well-known/", "static/"];
+const isPage = (file: string): boolean => file.endsWith(".html");
 const RUN_WORKER_FIRST = [
-  "/", "/index.html", "/index",
-  "/privacy.html", "/privacy", "/privacy/",
-  "/terms.html", "/terms", "/terms/",
-  "/services/android-app-development.html", "/services/android-app-development", "/services/android-app-development/",
-  "/services/ios-app-development.html", "/services/ios-app-development", "/services/ios-app-development/",
-  "/services/kotlin-multiplatform.html", "/services/kotlin-multiplatform", "/services/kotlin-multiplatform/",
-  "/services/website-development.html", "/services/website-development", "/services/website-development/",
-  "/services/ai-integration.html", "/services/ai-integration", "/services/ai-integration/",
-  "/developers.html", "/developers", "/developers/",
-  "/security.txt",
-  "/mcp", "/a2a", "/api/v1", "/api/v1/*",
+  "/*",
+  ...FILE_FOLDERS.map((folder) => `!/${folder}*`),
+  ...publishedPaths().filter((file) => !isPage(file) && !FILE_FOLDERS.some((folder) => file.startsWith(folder))).map((file) => `!/${file}`),
 ];
 
 // The route that attaches the site Worker to the zone. It is kept in the
@@ -88,25 +86,33 @@ test("the assets settings are exactly the ones the Worker and the tests depend o
 });
 
 // Wrangler refuses a run_worker_first list in which a glob entry makes another
-// entry redundant ("rule '/api/v1/*' makes it redundant").
-test("no run_worker_first entry is covered by another entry in the list", async () => {
+// entry redundant ("rule '/api/v1/*' makes it redundant"), and more than 100
+// entries.
+test("no run_worker_first entry is covered by another of its kind, and the list is short enough", async () => {
   const patterns = workerFirstPatterns();
+  assert.ok(patterns.length <= 100, `${patterns.length} entries`);
   assert.equal(new Set(patterns).size, patterns.length, "duplicate entries");
-  for (const glob of patterns.filter((pattern) => pattern.includes("*"))) {
-    for (const entry of patterns.filter((pattern) => pattern !== glob)) {
-      assert.ok(!globMatches(glob, entry), `${glob} makes ${entry} redundant`);
+  const excluded = patterns.filter((pattern) => pattern.startsWith("!")).map((pattern) => pattern.slice(1));
+  const included = patterns.filter((pattern) => !pattern.startsWith("!"));
+  for (const kind of [included, excluded]) {
+    for (const glob of kind.filter((pattern) => pattern.includes("*"))) {
+      for (const entry of kind.filter((pattern) => pattern !== glob)) assert.ok(!globMatches(glob, entry), `${glob} makes ${entry} redundant`);
     }
   }
 });
 
-test("/api/v1/ still runs the Worker through the /api/v1/* entry", async () => {
-  assert.ok(runsWorkerFirst("/api/v1/"));
-  assert.ok(runsWorkerFirst("/api/v1/status"));
-  assert.ok(!runsWorkerFirst("/api/v1x"));
+test("no folder kept from the Worker holds a page", async () => {
+  for (const folder of FILE_FOLDERS) assert.deepEqual(publishedPaths().filter((file) => file.startsWith(folder) && isPage(file)), [], folder);
 });
 
-test("every page the Worker decorates and every path it owns runs the Worker first", async () => {
-  for (const path of [...Object.keys(PAGES), ...Object.keys(REDIRECTS), ...OWNED_EXACT]) assert.ok(runsWorkerFirst(path), `${path} is not in run_worker_first`);
+test("every page the Worker decorates and every path it owns or redirects runs the Worker first", async () => {
+  for (const path of [...Object.keys(PAGES), ...Object.keys(REDIRECTS), ...OWNED_EXACT]) assert.ok(runsWorkerFirst(path), `${path} does not run the Worker`);
+});
+
+test("a path with no file runs the Worker, next to a page or a file as well", async () => {
+  for (const path of ["/no-such-page", "/no-such-page.html", "/no-such-page.md", "/README.md", "/services/", "/services/x.html", "/services/x.md", "/404", "/404.html", "/api/v1/x.md", "/api/v1x", "/mcp/", "/robots.txt/", "/index.md/"]) {
+    assert.ok(runsWorkerFirst(path), path);
+  }
 });
 
 test("every page's asset path is served from an HTML file", async () => {
@@ -117,14 +123,19 @@ test("every page's asset path is served from an HTML file", async () => {
   }
 });
 
-test("no published file runs the Worker first, apart from the pages it decorates and the paths it redirects", async () => {
+test("a published file runs the Worker first exactly when it is an HTML page", async () => {
   const files = publishedPaths();
-  assert.ok(files.includes("static/css/home.css"), "no published files found");
-  for (const file of files) {
-    const path = servedPath(file);
-    if (Object.hasOwn(PAGES, path) || Object.hasOwn(REDIRECTS, path)) continue;
-    assert.ok(!runsWorkerFirst(path), `${path} (${file}) matches run_worker_first`);
-    assert.ok(!runsWorkerFirst(`/${file}`) || Object.hasOwn(PAGES, `/${file}`), `/${file} matches run_worker_first`);
+  assert.ok(files.includes("static/css/home.css") && files.includes("404.html"), "no published files found");
+  for (const file of files) assert.equal(runsWorkerFirst(`/${file}`), isPage(file), `/${file}`);
+});
+
+// The list decides, not Sec-Fetch-Mode: a missing path outside the list would
+// get the asset router's 404 page, with no nonce, from every kind of client.
+test("a missing file in a folder kept from the Worker is the plain 404 page", async () => {
+  for (const path of ["/static/no-such.css", "/.well-known/no-such"]) {
+    const response = await site(new Request(`https://burrowsapps.com${path}`));
+    assert.equal(response.status, 404, path);
+    assert.ok(!(response.headers.get("Content-Security-Policy") ?? "").includes("nonce-"), path);
   }
 });
 

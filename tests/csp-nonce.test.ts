@@ -18,7 +18,9 @@ const STATIC = headersFor("/").get("Content-Security-Policy") ?? "";
 const pathOf = (file: string): string => (file === "index.html" ? "/" : `/${file}`);
 const HTML: [string, string, number][] = [
   ...HTML_PAGES.filter((file) => file !== "404.html").map((file): [string, string, number] => [pathOf(file), file, 200]),
+  ["/404", "404.html", 200],
   ["/no-such-page", "404.html", 404],
+  ["/services/no-such-service.html", "404.html", 404],
 ];
 
 const ask = (path: string, init: RequestInit = {}): Request =>
@@ -35,7 +37,7 @@ const nonceOf = (response: Response): string => {
 };
 
 test("CN1: every page is in PAGES and runs the Worker first, so none is served without a nonce", async () => {
-  for (const [path] of HTML.filter(([, , status]) => status === 200)) {
+  for (const path of HTML_PAGES.filter((file) => file !== "404.html").map(pathOf)) {
     assert.ok(Object.hasOwn(PAGES, path), `${path} is not in PAGES`);
     assert.ok(runsWorkerFirst(path), `${path} is not in run_worker_first`);
   }

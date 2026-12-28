@@ -94,7 +94,7 @@ export function publishedFile(pathname: string): URL | null {
   return resolved !== null && "file" in resolved ? new URL(`./${resolved.file}`, REPO) : null;
 }
 
-type SiteConfig = { compatibility_flags?: string[]; assets: { run_worker_first: string[] } };
+type SiteConfig = { assets: { run_worker_first: string[] } };
 
 // wrangler.jsonc uses whole-line comments only, so dropping those lines leaves
 // plain JSON.
@@ -106,9 +106,6 @@ const siteConfig = (): SiteConfig =>
       .join("\n"),
   );
 
-const navigationSkipsWorker = (): boolean =>
-  !(siteConfig().compatibility_flags ?? []).includes("assets_navigation_has_no_effect");
-
 // The patterns in assets.run_worker_first, as written in wrangler.jsonc.
 export function workerFirstPatterns(): string[] {
   return siteConfig().assets.run_worker_first;
@@ -117,14 +114,17 @@ export function workerFirstPatterns(): string[] {
 // A run_worker_first pattern: "*" matches any run of characters, including
 // "/" and none at all (Static Assets, "run_worker_first"). Measured under
 // wrangler dev: "/api/v1/*" answers "/api/v1/", and the match uses the path
-// alone, so "/?x=1" matches "/".
+// alone, so "/?x=1" matches "/". A leading "!" is not part of the pattern.
 export function globMatches(pattern: string, pathname: string): boolean {
   const source = pattern.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
   return new RegExp(`^${source}$`).test(pathname);
 }
 
+// A path runs the Worker when an entry matches it and no "!" entry does.
 export function runsWorkerFirst(pathname: string): boolean {
-  return workerFirstPatterns().some((pattern) => globMatches(pattern, pathname));
+  const patterns = workerFirstPatterns();
+  if (patterns.some((pattern) => pattern.startsWith("!") && globMatches(pattern.slice(1), pathname))) return false;
+  return patterns.some((pattern) => !pattern.startsWith("!") && globMatches(pattern, pathname));
 }
 
 export type HeaderRule = { pattern: string; headers: [string, string][] };
@@ -242,21 +242,16 @@ async function encode(request: Request, response: Response): Promise<Response> {
 // The deployed site: the asset router in front of the Worker.
 //   - A path in run_worker_first runs the Worker, which reads files through
 //     env.ASSETS (here, assetFetch).
-//   - Otherwise a path with a file or a redirect is answered by the asset
-//     router without running the Worker, for every method (a 405 for any but
-//     GET and HEAD).
-//   - Otherwise, without the flag assets_navigation_has_no_effect, a browser
-//     navigation gets the 404 page without the Worker (Static Assets,
-//     "Routing": Sec-Fetch-Mode navigate).
-//   - Anything else runs the Worker, as a request that matches no file does.
+//   - The asset router answers everything else without the Worker: a file or a
+//     redirect (a 405 for any method but GET and HEAD), and the 404 page for a
+//     path with no file. While run_worker_first is a list, that holds for a
+//     missing path too, whatever Sec-Fetch-Mode or the compatibility flag
+//     assets_navigation_has_no_effect says (measured under wrangler dev,
+//     2026-12-28).
 export async function site(request: Request, env: TestEnv = makeBaseEnv()): Promise<Response> {
   const { pathname } = new URL(request.url);
   const deps = makeDeps();
   deps.setOrigin(assetFetch);
-  let response: Response;
-  if (runsWorkerFirst(pathname)) response = await route(request, env, deps);
-  else if (resolve(pathname) !== null) response = await assetFetch(request);
-  else if (navigationSkipsWorker() && request.headers.get("Sec-Fetch-Mode") === "navigate") response = await assetFetch(request);
-  else response = await route(request, env, deps);
+  const response = runsWorkerFirst(pathname) ? await route(request, env, deps) : await assetFetch(request);
   return encode(request, response);
 }

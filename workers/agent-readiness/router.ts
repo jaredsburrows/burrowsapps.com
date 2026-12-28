@@ -1,12 +1,11 @@
 // Decides, for each request, whether the Worker answers it itself (an "owned"
-// path), decorates one of the three pages, answers a path in
+// path), decorates one of the pages, answers a path in
 // REDIRECTS with a redirect, or hands the request to the asset router.
 //
-// The Worker is invoked only for the paths in assets.run_worker_first in
-// wrangler.jsonc and for requests that match no static file; the asset router
-// answers every other request without running this code. The flag
-// assets_navigation_has_no_effect makes that true of browser navigations too,
-// so the 404 page gets its nonce like every other page.
+// assets.run_worker_first in wrangler.jsonc sends every request here except the
+// ones for files that are not pages; the asset router answers those without
+// running this code. A path with no file comes here too, so the 404 page gets
+// its nonce like every other page.
 //
 // Owned paths never fall through to the static files: an internal failure is
 // a 500 from here, and passThroughOnException is not armed for them. For

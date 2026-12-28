@@ -4,10 +4,10 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   // burrowsapps.com: a static site plus a small Worker. Cloudflare serves the
   // files in this directory from its edge. The Worker in
-  // workers/agent-readiness runs only for the paths in assets.run_worker_first
-  // and for requests that match no file. Every other request is answered by
-  // the asset router without running any code, and is not counted as a Worker
-  // request.
+  // workers/agent-readiness runs for the paths in assets.run_worker_first: the
+  // pages, the endpoints, and every path with no file. Requests for any other
+  // file are answered by the asset router without running any code, and are not
+  // counted as Worker requests.
   //
   // Deployed by .github/workflows/build.yml on every push to gh-pages.
   // Preview with production routing, headers, and the 404 page:
@@ -25,11 +25,6 @@
   "main": "workers/agent-readiness/index.ts",
   // Same date as workers/contact.
   "compatibility_date": "2026-07-01",
-  // From 2025-04-01 on, a browser navigation to a path with no file gets the
-  // 404 page from the asset router without the Worker. This flag turns that
-  // off: the Worker has to put the CSP nonce on the 404 page too. A script or
-  // bot asking for such a path ran the Worker already.
-  "compatibility_flags": ["assets_navigation_has_no_effect"],
   "observability": { "enabled": true },
   // The site answers only on burrowsapps.com: no workers.dev copy of it.
   "workers_dev": false,
@@ -48,37 +43,47 @@
     "html_handling": "auto-trailing-slash",
     // A path with no file gets 404.html with status 404.
     "not_found_handling": "404-page",
-    // The paths that need code. The query string is not part of the match, so
-    // "/?sent=1" and "/?utm_source=x" run the Worker like "/".
-    //   /, /privacy.html, /terms.html, /developers.html, /services/<name>.html
-    //                      Link headers, markdown for Accept: text/markdown,
+    // Everything runs the Worker except the files that are not pages: those
+    // cost no Worker request. A "!" entry wins over "/*". The query string is
+    // not part of the match. What the Worker does:
+    //   every page         Link headers, markdown for Accept: text/markdown,
     //                      and a new CSP nonce for every HTML response
-    //   /index.html, /index, and each page's path with no .html, or with a
-    //   slash in its place
-    //                      a 301 to the page's one address, so each
-    //                      page has one address. The Worker reads the files at
-    //                      /, /privacy, and /terms: a read through env.ASSETS
-    //                      goes to the asset router and not through this list.
-    //   /security.txt      a 301 to the file at /.well-known/security.txt. No
-    //                      file matches it, so it would run the Worker anyway;
-    //                      listed so that it does not depend on the flag above.
-    //   /mcp               the MCP server; "/mcp/server-card" is a file
-    //   /a2a               the A2A agent; its card is a file
+    //   a path with no     404.html, with the nonce. This is why the list is
+    //   file, and /404     not one of the paths that need code: with such a
+    //                      list the asset router answers every other path
+    //                      itself, 404 page included, and no flag changes that
+    //   other spellings of a page's path, and /security.txt
+    //                      a 301 to the page's one address, or to the file at
+    //                      /.well-known/security.txt. The Worker reads the
+    //                      pages at /, /privacy, and so on: a read through
+    //                      env.ASSETS goes to the asset router and not through
+    //                      this list.
+    //   /mcp, /a2a         the MCP server and the A2A agent; their cards are
+    //                      files
     //   /api/v1 ...        the JSON API: rate limited, and /status needs a clock
-    // Every request that matches a pattern here is a Worker request. Do not
-    // add a pattern that matches any other static file.
+    // Every published file that is not an HTML page needs a "!" entry of its
+    // own, unless it is in one of the two folders that hold no page; a test
+    // fails without it. Wrangler allows 100 entries and refuses one that
+    // another entry covers, so nothing else can be listed next to "/*".
     "run_worker_first": [
-      "/", "/index.html", "/index",
-      "/privacy.html", "/privacy", "/privacy/",
-      "/terms.html", "/terms", "/terms/",
-      "/services/android-app-development.html", "/services/android-app-development", "/services/android-app-development/",
-      "/services/ios-app-development.html", "/services/ios-app-development", "/services/ios-app-development/",
-      "/services/kotlin-multiplatform.html", "/services/kotlin-multiplatform", "/services/kotlin-multiplatform/",
-      "/services/website-development.html", "/services/website-development", "/services/website-development/",
-      "/services/ai-integration.html", "/services/ai-integration", "/services/ai-integration/",
-      "/developers.html", "/developers", "/developers/",
-      "/security.txt",
-      "/mcp", "/a2a", "/api/v1", "/api/v1/*"
+      "/*",
+      "!/.well-known/*",
+      "!/static/*",
+      "!/auth.md",
+      "!/developers.md",
+      "!/favicon.ico",
+      "!/index.md",
+      "!/llms.txt",
+      "!/mcp/server-card",
+      "!/privacy.md",
+      "!/robots.txt",
+      "!/services/ai-integration.md",
+      "!/services/android-app-development.md",
+      "!/services/ios-app-development.md",
+      "!/services/kotlin-multiplatform.md",
+      "!/services/website-development.md",
+      "!/sitemap.xml",
+      "!/terms.md"
     ]
   },
   // Per Cloudflare location and approximate, like the contact Worker's limits.
