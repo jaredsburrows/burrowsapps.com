@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { COMPANY } from "../workers/agent-readiness/facts.ts";
 import { ruleFor, rulesOf } from "./support/css-rules.ts";
 import { textOf } from "./support/html-text.ts";
-import { LEGAL_PAGES, SERVICE_PAGES } from "./support/pages.ts";
+import { LEGAL_PAGES, CONTENT_PAGES } from "./support/pages.ts";
 
 const REPO = new URL("../", import.meta.url);
 const read = async (path: string): Promise<string> => readFile(new URL(path, REPO), "utf8");
@@ -37,7 +37,7 @@ test("HP3: the tagline paragraph has no margin of its own to push the heading do
   assert.equal(ruleFor(rulesOf(await read("static/css/home.css")), ".hero .eyebrow").get("margin"), "0");
 });
 
-for (const page of ["index.html", ...LEGAL_PAGES, ...SERVICE_PAGES]) {
+for (const page of ["index.html", ...LEGAL_PAGES, ...CONTENT_PAGES]) {
   test(`HP4: the social image's alt text on ${page} quotes the heading and the tagline`, async () => {
     const alts = [...(await read(page)).matchAll(/<meta\s+(?:property|name)="(?:og|twitter):image:alt"\s+content="([^"]*)">/g)];
     assert.equal(alts.length, 2);

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { collapse, decodeEntities, mainOf, stripTags } from "./support/html-text.ts";
-import { SERVICE_PAGES } from "./support/pages.ts";
+import { CONTENT_PAGES } from "./support/pages.ts";
 
 const REPO = new URL("../", import.meta.url);
 
@@ -33,13 +33,14 @@ const PAIRS: readonly Pair[] = [
       "- Email: [contact@burrowsapps.com](mailto:contact@burrowsapps.com)",
       "- LinkedIn: https://linkedin.com/company/burrows-applications",
       "- X / Twitter: https://x.com/burrowsapps",
-      // The footer links to the privacy policy and the terms of use, and the links on the service cards.
+      // The footer links to the privacy policy, the terms of use, and the developers page, and the links on the service cards.
       "## More",
       "- [How I build iOS apps](https://burrowsapps.com/services/ios-app-development.html)",
       "- [How I build Android apps](https://burrowsapps.com/services/android-app-development.html)",
       "- [What Kotlin Multiplatform shares](https://burrowsapps.com/services/kotlin-multiplatform.html)",
       "- [How I build websites](https://burrowsapps.com/services/website-development.html)",
       "- [How AI fits into a website](https://burrowsapps.com/services/ai-integration.html)",
+      "- [Developers: public API, MCP server, and A2A agent](https://burrowsapps.com/developers.html)",
       "- [Privacy Policy](https://burrowsapps.com/privacy.html)",
       "- [Terms of Use](https://burrowsapps.com/terms.html)",
     ],
@@ -63,23 +64,36 @@ const PAIRS: readonly Pair[] = [
     // The HTML writes the revision line in capitals as a visual style.
     caseOnly: ["Last revised · November 30, 2026"],
   },
-  // The service pages: the copy is the page's text and nothing else.
-  ...SERVICE_PAGES.map((html) => ({ html, markdown: html.replace(/\.html$/, ".md"), mustContain: [], added: [], caseOnly: [] })),
+  // The service pages and the developers page: the copy is the page's text and nothing else.
+  ...CONTENT_PAGES.map((html) => ({ html, markdown: html.replace(/\.html$/, ".md"), mustContain: [], added: [], caseOnly: [] })),
 ];
+
+// The fence around a code block and the rule under a table's header hold no text.
+const MARKUP_ONLY = /^(?:```[a-z]*|\|(?:-+\|)+)$/;
 
 const normalize = (text: string): string => collapse(text).toLowerCase();
 
-// Headings, paragraphs, and list items, as plain text with case kept. A <noscript>
+// The lines of every code block, without the backticks that are also dropped from the markdown.
+// tests/developers-page.test.ts compares the blocks character for character.
+const codeLines = (main: string): string[] =>
+  [...main.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi)].flatMap(([, inner]) => decodeEntities(stripTags(inner)).replaceAll("`", "").split("\n"));
+
+// Headings, paragraphs, list items, table rows, and lines of code, as plain text with case kept. A <noscript>
 // note is about the browser, not the page's content, so it has no markdown copy.
 const htmlBlockText = (main: string): string[] =>
-  [...main.replace(/<noscript>[\s\S]*?<\/noscript>/gi, " ").matchAll(/<(h[1-4]|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
-    .map(([, , inner]) => collapse(decodeEntities(stripTags(inner))))
+  [...main
+    .replace(/<noscript>[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<\/(td|th)>\s*<\1\b[^>]*>/gi, " | ")
+    .matchAll(/<(h[1-4]|p|li|tr)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+    .map(([, , inner]) => decodeEntities(stripTags(inner)))
+    .concat(codeLines(main))
+    .map(collapse)
     .filter((block) => block !== "");
 
 const htmlBlocks = (main: string): string[] => htmlBlockText(main).map(normalize);
 
 const markdownLineText = (line: string): string =>
-  collapse(line.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replaceAll("**", "").replace(/^(#{1,6} |- |\d+\. |> )/, ""));
+  collapse(line.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/^\| (.*) \|$/, "$1").replace(/\*\*|`/g, "").replace(/^(#{1,6} |- |\d+\. |> )/, ""));
 
 const markdownText = (markdown: string): string => normalize(markdown.split("\n").map(markdownLineText).join("\n"));
 
@@ -98,7 +112,7 @@ for (const pair of PAIRS) {
   test(`every line of ${pair.markdown} is a heading, paragraph, or list item of ${pair.html}`, async () => {
     const blocks = new Set(htmlBlockText(mainOf(await read(pair.html))));
     const lowered = new Set([...blocks].map(normalize));
-    const lines = (await read(pair.markdown)).split("\n").filter((line) => line.trim() !== "");
+    const lines = (await read(pair.markdown)).split("\n").filter((line) => line.trim() !== "" && !MARKUP_ONLY.test(line));
     for (const line of lines) {
       const text = markdownLineText(line);
       if (blocks.has(text) || pair.added.includes(line)) continue;

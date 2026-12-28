@@ -17,7 +17,7 @@ People also ask assistants to visit websites for them. An assistant does better 
 - **An A2A agent.** It answers other agents over the Agent2Agent protocol. [Its card](https://burrowsapps.com/.well-known/agent-card.json) says what it can answer.
 - **A WebMCP tool on the [contact form](https://burrowsapps.com/#contact).** In a browser with WebMCP turned on, an assistant can fill in the form. It cannot send it: the person reads the message and presses the button.
 
-The API, the MCP server, and the A2A agent return fixed facts chosen by simple rules, not generated text. That is deliberate: when the facts are known, a language model adds cost and a chance of error. The [developer documentation](https://burrowsapps.com/developers.md) covers all four.
+The API, the MCP server, and the A2A agent return fixed facts chosen by simple rules, not generated text. That is deliberate: when the facts are known, a language model adds cost and a chance of error. The [developer documentation](https://burrowsapps.com/developers.html) covers all four.
 
 ## How it joins your site
 

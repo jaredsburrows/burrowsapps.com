@@ -882,6 +882,53 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   color: var(--ink);
 }
 
+.page code {
+  font-family: var(--mono), monospace;
+  font-size: 0.875em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* A name or a path in a sentence moves to the next line whole. */
+.page p code { white-space: nowrap; }
+
+/* A long line scrolls inside the block, never the page. */
+.page pre {
+  margin: 14px 0 0;
+  padding: 16px;
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.page pre code,
+.page td code { overflow-wrap: normal; }
+
+.page table {
+  width: 100%;
+  margin: 18px 0 0;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.page th,
+.page td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.page th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .page-cta {
   margin-top: 48px;
   padding-top: 32px;
@@ -932,3 +979,14 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 }
 
 .footer a:hover { color: var(--ink); }
+
+/* On phones the copyright gets a line of its own. From 375px the links of both groups
+   then fill the lines below as one list; under that, each group keeps its own line. */
+@media (max-width: 480px) {
+  .footer-group > span { flex: 0 0 100%; padding-top: 14px; }
+}
+
+@media (min-width: 375px) and (max-width: 480px) {
+  .footer-row { justify-content: flex-start; }
+  .footer-group { display: contents; }
+}

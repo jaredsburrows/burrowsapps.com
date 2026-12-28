@@ -73,6 +73,9 @@
 /services/ai-integration
   Content-Type: text/html; charset=utf-8
 
+/developers
+  Content-Type: text/html; charset=utf-8
+
 /404
   Content-Type: text/html; charset=utf-8
 
@@ -102,7 +105,7 @@
 # Markdown. Cloudflare infers the type without a charset; stated here because
 # the files contain non-ASCII punctuation.
 # A file that copies a page names the page as canonical, so a search engine
-# lists only the page. The two with no HTML page are kept out of the index.
+# lists only the page. auth.md, which has no HTML page, is kept out of the index.
 # Markdown negotiated at a page's own URL gets neither header: the Worker
 # builds that response and copies nothing from here but the CORS header.
 /index.md
@@ -137,11 +140,11 @@
   Content-Type: text/markdown; charset=utf-8
   Link: <https://burrowsapps.com/services/ai-integration.html>; rel="canonical"
 
-/auth.md
-  Content-Type: text/markdown; charset=utf-8
-  X-Robots-Tag: noindex
-
 /developers.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/developers.html>; rel="canonical"
+
+/auth.md
   Content-Type: text/markdown; charset=utf-8
   X-Robots-Tag: noindex
 

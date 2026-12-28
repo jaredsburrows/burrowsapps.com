@@ -106,5 +106,6 @@ I usually reply within one business day.
 - [What Kotlin Multiplatform shares](https://burrowsapps.com/services/kotlin-multiplatform.html)
 - [How I build websites](https://burrowsapps.com/services/website-development.html)
 - [How AI fits into a website](https://burrowsapps.com/services/ai-integration.html)
+- [Developers: public API, MCP server, and A2A agent](https://burrowsapps.com/developers.html)
 - [Privacy Policy](https://burrowsapps.com/privacy.html)
 - [Terms of Use](https://burrowsapps.com/terms.html)
