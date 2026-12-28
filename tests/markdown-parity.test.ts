@@ -61,9 +61,10 @@ const PAIRS: readonly Pair[] = [
 
 const normalize = (text: string): string => collapse(text).toLowerCase();
 
-// Headings, paragraphs, and list items, as plain text with case kept.
+// Headings, paragraphs, and list items, as plain text with case kept. A <noscript>
+// note is about the browser, not the page's content, so it has no markdown copy.
 const htmlBlockText = (main: string): string[] =>
-  [...main.matchAll(/<(h1|h2|h3|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+  [...main.replace(/<noscript>[\s\S]*?<\/noscript>/gi, " ").matchAll(/<(h1|h2|h3|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map(([, , inner]) => collapse(decodeEntities(stripTags(inner))))
     .filter((block) => block !== "");
 
