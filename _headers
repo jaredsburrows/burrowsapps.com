@@ -87,20 +87,29 @@
 
 # Markdown. Cloudflare infers the type without a charset; stated here because
 # the files contain non-ASCII punctuation.
+# A file that copies a page names the page as canonical, so a search engine
+# lists only the page. The two with no HTML page are kept out of the index.
+# Markdown negotiated at a page's own URL gets neither header: the Worker
+# builds that response and copies nothing from here but the CORS header.
 /index.md
   Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/>; rel="canonical"
 
 /privacy.md
   Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/privacy.html>; rel="canonical"
 
 /terms.md
   Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/terms.html>; rel="canonical"
 
 /auth.md
   Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
 
 /developers.md
   Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
 
 /.well-known/agent-skills/contact-burrows-applications/SKILL.md
   Content-Type: text/markdown; charset=utf-8
