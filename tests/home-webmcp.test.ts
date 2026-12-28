@@ -168,7 +168,7 @@ for (const [label, input, badFields] of INVALID_INPUTS) {
     assert.deepEqual(Object.keys(errors).sort(), [...badFields].sort());
     for (const field of badFields) {
       assert.ok(errors[field].length > 0);
-      assert.equal(dom.fields[field as "name" | "email" | "message"].invalid, true);
+      assert.equal(dom.fields[field as "name" | "email" | "message"].invalid, false, "the visitor sees an error for a value that is not theirs");
     }
   });
 }

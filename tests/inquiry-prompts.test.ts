@@ -38,6 +38,12 @@ const choose = (dom: FakeDom, choices: Record<string, string>): void => {
 const chosen = (dom: FakeDom): Record<string, string> =>
   Object.fromEntries(Object.entries(dom.selects).map(([name, { value }]) => [name, value]));
 
+const longestChoices = (dom: FakeDom): Record<string, string> =>
+  Object.fromEntries(Object.entries(dom.selects).map(([name, { options }]) => [
+    name,
+    options.map(({ value }) => value).reduce((a, b) => (b.length > a.length ? b : a)),
+  ]));
+
 const NOTHING = { projectType: "", platform: "", timeline: "" };
 const posted = (dom: FakeDom, index = 0): Record<string, string> => JSON.parse(dom.fetchCalls[index].init.body);
 
@@ -100,15 +106,69 @@ test("the longest message with the longest choices fits the contact Worker's lim
   const limit = Number((await read("workers/contact/index.js")).match(/const MAX_MESSAGE = (\d+);/)?.[1]);
   assert.ok(limit > 0);
   const { dom } = page();
-  const longest = Object.entries(dom.selects).map(([name, { options }]): [string, string] => [
-    name,
-    options.map(({ value }) => value).reduce((a, b) => (b.length > a.length ? b : a)),
-  ]);
-  choose(dom, Object.fromEntries(longest));
+  choose(dom, longestChoices(dom));
   dom.fields.message.value = "x".repeat(dom.fields.message.maxLength);
   await dom.submitForm();
   assert.ok(posted(dom).message.length > dom.fields.message.maxLength);
   assert.ok(posted(dom).message.length <= limit, `${posted(dom).message.length} characters`);
+});
+
+// maxlength stops typing, not a value set from script by an extension or an assistant.
+test("a message set past its limit is refused with its own error, before the contact Worker would", async () => {
+  const { dom } = page();
+  choose(dom, longestChoices(dom));
+  dom.fields.message.value = "x".repeat(4990);
+  await dom.submitForm();
+  assert.equal(dom.fetchCalls.length, 0);
+  assert.equal(dom.errors["cf-message-error"].textContent, "Must be at most 4800 characters.");
+  assert.equal(dom.fields.message.invalid, true);
+  assert.equal(dom.fields.message.focused, 1);
+  assert.equal(dom.fields.message.value.length, 4990, "the visitor's message was cut");
+  dom.fields.message.value = "x".repeat(4800);
+  await dom.submitForm();
+  assert.equal(dom.fetchCalls.length, 1);
+});
+
+for (const [name, limit] of [["name", 200], ["email", 254]] as const) {
+  test(`a ${name} over ${limit} characters is refused on submit`, async () => {
+    const { dom } = page();
+    dom.fields[name].value = "a".repeat(limit) + "@b.co";
+    await dom.submitForm();
+    assert.equal(dom.fetchCalls.length, 0);
+    assert.equal(dom.errors[`cf-${name}-error`].textContent, `Must be at most ${limit} characters.`);
+  });
+}
+
+for (const [label, input] of [
+  ["an unknown choice", { ...VALID, ...CHOICES, platform: "Blockchain" }],
+  ["a bad email", { ...VALID, ...CHOICES, email: "nope" }],
+  ["a message over the limit", { ...VALID, ...CHOICES, message: "x".repeat(4801) }],
+  ["nothing at all", undefined],
+] as const) {
+  test(`a tool call with ${label} leaves the visitor's own draft exactly as it was`, async () => {
+    const { dom, tool } = page();
+    const draft = { name: " Grace", email: "grace@", message: "Half-written " };
+    for (const [name, value] of Object.entries(draft)) dom.fields[name as keyof typeof draft].value = value;
+    choose(dom, { platform: "Web", timeline: "Just exploring" });
+    dom.errors["cf-email-error"].textContent = "Please enter a valid email address.";
+    dom.status.innerHTML = "An earlier status.";
+    assert.equal((await tool.execute(input)).status, "invalid");
+    for (const [name, value] of Object.entries(draft)) assert.equal(dom.fields[name as keyof typeof draft].value, value);
+    assert.deepEqual(chosen(dom), { projectType: "", platform: "Web", timeline: "Just exploring" });
+    assert.equal(dom.errors["cf-email-error"].textContent, "Please enter a valid email address.");
+    assert.equal(dom.status.innerHTML, "An earlier status.");
+    assert.deepEqual(Object.values(dom.fields).map(({ focused }) => focused), [0, 0, 0, 0]);
+  });
+}
+
+test("a tool call that fills the form clears the errors of the draft before it", async () => {
+  const { dom, tool } = page();
+  dom.fields.email.value = "nope";
+  await dom.submitForm();
+  assert.equal(dom.fields.email.invalid, true);
+  assert.equal((await tool.execute({ ...VALID })).status, "awaiting_confirmation");
+  assert.equal(dom.fields.email.invalid, false);
+  assert.equal(dom.errors["cf-email-error"].textContent, "");
 });
 
 test("the message limit is the same in the form, the facts, the tool, and SKILL.md", async () => {
@@ -176,4 +236,11 @@ test("the selects share the other fields' look and are at least 44px tall", asyn
   assert.ok(rules.some(({ media, selectors, declarations }) =>
     media === null && selectors.includes(".field select")
     && declarations.get("min-height") === "44px" && declarations.get("appearance") === "none"));
+});
+
+test("every gap between two rows of the form is the same 18px, the one above the selects too", async () => {
+  const rules = rulesOf(await read("static/css/home.css"));
+  assert.equal(ruleFor(rules, ".field").get("margin-bottom"), "8px");
+  assert.equal(ruleFor(rules, ".field-row + .field-row").get("margin-top"), "10px");
+  assert.equal(ruleFor(rules, ".prompts").get("margin-bottom"), "10px");
 });

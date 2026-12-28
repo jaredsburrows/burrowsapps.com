@@ -74,6 +74,14 @@
     return input.validationMessage;
   };
 
+  // What is wrong with a field's value, or ''.
+  const problemWith = (input) => {
+    if (!input.validity.valid) return messageFor(input);
+    // maxlength is not enforced on values set from script.
+    if (input.maxLength > 0 && input.value.length > input.maxLength) return `Must be at most ${input.maxLength} characters.`;
+    return '';
+  };
+
   const setFieldError = (input, message) => {
     const error = document.getElementById(`${input.id}-error`);
     input.closest('.field').classList.toggle('invalid', Boolean(message));
@@ -85,7 +93,7 @@
     let firstInvalid = null;
     for (const name of FIELDS) {
       const input = form.elements[name];
-      const message = input.validity.valid ? '' : messageFor(input);
+      const message = problemWith(input);
       setFieldError(input, message);
       if (message && !firstInvalid) firstInvalid = input;
     }
@@ -296,35 +304,34 @@
     if (sending) {
       return { status: 'busy', message: 'Another message is being sent. Wait for it to finish, then try again.' };
     }
-    // An earlier call's request to review does not describe this one.
-    setStatus('', '');
     const values = input && typeof input === 'object' ? input : {};
-    // Trimmed here, as a submit trims, so whitespace-only input is reported as
-    // missing to the agent and not later to the visitor.
-    for (const name of FIELDS) {
-      form.elements[name].value = typeof values[name] === 'string' ? values[name].trim() : '';
-    }
-    const valid = validate();
+    const accepted = {};
     const errors = {};
+    // Everything is checked before the form is touched, so a call with a mistake
+    // leaves what the visitor wrote as it was. The fields are checked on copies,
+    // which have the same limits. Trimmed here, as a submit trims, so
+    // whitespace-only input is reported as missing to the agent and not later to
+    // the visitor.
+    for (const name of FIELDS) {
+      const copy = form.elements[name].cloneNode();
+      copy.value = typeof values[name] === 'string' ? values[name].trim() : '';
+      accepted[name] = copy.value;
+      const problem = problemWith(copy);
+      if (problem) errors[name] = problem;
+    }
     for (const name of Object.keys(PROMPTS)) {
       const value = values[name] ?? '';
-      const known = value === '' || choicesOf(name).includes(value);
-      form.elements[name].value = known ? value : '';
-      if (!known) errors[name] = `Leave it out, or use one of: ${choicesOf(name).join('; ')}.`;
-    }
-    for (const name of FIELDS) {
-      const field = form.elements[name];
-      if (!field.validity.valid) {
-        errors[name] = messageFor(field);
-      } else if (field.maxLength > 0 && field.value.length > field.maxLength) {
-        // maxlength is not enforced on values set from script.
-        errors[name] = `Must be at most ${field.maxLength} characters.`;
-        setFieldError(field, errors[name]);
+      accepted[name] = value;
+      if (value !== '' && !choicesOf(name).includes(value)) {
+        errors[name] = `Leave it out, or use one of: ${choicesOf(name).join('; ')}.`;
       }
     }
-    if (!valid || Object.keys(errors).length > 0) {
+    if (Object.keys(errors).length > 0) {
       return { status: 'invalid', message: 'The form is not ready to send. Fix the listed fields and try again.', errors };
     }
+    for (const [name, value] of Object.entries(accepted)) form.elements[name].value = value;
+    // Errors of the draft that was there do not describe this one.
+    for (const name of FIELDS) setFieldError(form.elements[name], '');
     // Filling the fields from script fires none of the form's events, so the
     // security check is started here to be ready for the visitor's click.
     startTurnstile();

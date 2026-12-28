@@ -50,6 +50,8 @@ export type FakeField = {
   addEventListener(type: string, listener: Listener): void;
   setAttribute(name: string, value: string): void;
   focus(): void;
+  // A detached copy, as cloneNode() gives: the same checks, and a value of its own.
+  cloneNode(): FakeField;
   closest(selector: string): { classList: { toggle(name: string, force: boolean): void } };
 };
 
@@ -172,6 +174,11 @@ const createField = (id: string, name: string, maxLength: number, kind: "text" |
     },
     focus() {
       field.focused += 1;
+    },
+    cloneNode() {
+      const copy = createField(id, name, maxLength, kind);
+      copy.value = field.value;
+      return copy;
     },
     closest() {
       return {

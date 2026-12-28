@@ -648,6 +648,8 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
    have no error line, so the group supplies the space before the next label. */
 .prompts { margin-bottom: 10px; }
 
+.field-row + .field-row { margin-top: 10px; }
+
 .prompts .field:first-child { grid-column: 1 / -1; }
 
 /* The margin keeps an error clear of what follows: a label or the Turnstile widget. */
