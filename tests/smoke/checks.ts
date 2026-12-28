@@ -166,7 +166,9 @@ export async function runChecks(client: Client, now: number = Date.now()): Promi
       assert.match(typeOf(negotiated), /^text\/markdown/, `Accept: text/markdown got ${typeOf(negotiated)}`);
       const file = await get(alternate);
       assert.equal(file.status, 200, `${alternate} answered ${file.status}`);
-      assert.equal(file.headers.get("Link"), `<${PUBLIC_ORIGIN}${path}>; rel="canonical"`, `${alternate} does not name the page as canonical`);
+      // wrangler dev puts its own origin in place of the site's in headers.
+      const canonicals = [PUBLIC_ORIGIN, client.base.origin].map((origin) => `<${origin}${path}>; rel="canonical"`);
+      assert.ok(canonicals.includes(file.headers.get("Link") ?? ""), `${alternate} does not name the page as canonical`);
       assert.equal(file.text, negotiated.text, `${alternate} differs from the negotiated markdown`);
     });
   }

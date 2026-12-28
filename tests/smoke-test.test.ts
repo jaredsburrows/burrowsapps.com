@@ -53,6 +53,33 @@ test("SM2: a script added at the edge with the header's nonce passes and is coun
 const STATIC_NONCE = (response: Response): Response =>
   setHeader(response, "Content-Security-Policy", (response.headers.get("Content-Security-Policy") ?? "").replace(/'nonce-[^']+'/, "'nonce-same'"));
 
+// wrangler dev rewrites the site's origin in response headers to its own, and
+// leaves bodies alone.
+const PREVIEW = new URL("http://localhost:8787");
+const preview = (origin: string): Promise<Result[]> =>
+  runChecks(
+    makeClient(PREVIEW, {
+      retryDelayMs: 0,
+      transport: async (url, init) => {
+        const response = await emulated(new URL(`${url.pathname}${url.search}`, BASE), init);
+        const link = response.headers.get("Link");
+        return link === null ? response : setHeader(response, "Link", link.replaceAll(BASE.origin, origin));
+      },
+    }),
+    NOW,
+  );
+
+test("SM14: a local preview that puts its own origin in the headers passes, another origin does not", async () => {
+  assert.deepEqual(failures(await preview(PREVIEW.origin)), []);
+  assert.deepEqual(failures(await preview(BASE.origin)), []);
+  const failed = failures(await preview("https://example.com"));
+  assert.ok(failed.length > 0);
+  for (const { name, error } of failed) {
+    assert.match(name, /markdown for agents$/);
+    assert.match(error ?? "", /does not name the page as canonical/);
+  }
+});
+
 // One thing broken at a time, and the check that has to notice it.
 const BROKEN: [string, Change, RegExp, RegExp][] = [
   ["an injected script without a nonce", (_p, r) => editHtml(r, (html) => html.replace("</body>", "<script>edge()</script></body>")), /allows every script/, /blocks an inline script/],

@@ -171,7 +171,7 @@ The answer must contain a record of type 64 and `"AD":true`. A resolver that ask
 node tests/smoke/run.ts
 ```
 
-Checks the live site without changing anything: every page in the live sitemap (status, headers, a new CSP nonce that allows every script, the markdown version), the 404 page, the redirects, every link on the pages, `robots.txt`, `security.txt`, the API, the MCP server, and the A2A agent. It prints one line per check and exits with `1` if one fails. Give another base URL to check that instead, such as a local preview. The Worker answers `/api/v1`, `/mcp`, and `/a2a` only when the host it sees is `burrowsapps.com`, so on a preview that does not present that host those checks fail.
+Checks the live site without changing anything: every page in the live sitemap (status, headers, a new CSP nonce that allows every script, the markdown version), the 404 page, the redirects, every link on the pages, `robots.txt`, `security.txt`, the API, the MCP server, and the A2A agent. It prints one line per check and exits with `1` if one fails. Give another base URL to check that instead, such as `http://localhost:8787` for a preview started with `npx wrangler dev --host burrowsapps.com`: the Worker answers `/api/v1`, `/mcp`, and `/a2a` only on that host.
 
 It never touches the contact form: `guard` in `tests/smoke/client.ts` refuses every request to `/api/contact`, and any `POST` other than to `/mcp` and `/a2a`. `.github/workflows/smoke.yml` runs it every day and from the Actions tab. "Cloudflare answered with a bot challenge" means Cloudflare refused the runner, not that the site is broken. The run also fails from two weeks before `security.txt` expires.
 
