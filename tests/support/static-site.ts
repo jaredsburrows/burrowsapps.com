@@ -55,7 +55,8 @@ type Resolved = { file: string } | { redirect: string } | null;
 // "auto-trailing-slash" (Static Assets, "HTML handling"), as measured under
 // wrangler dev:
 //   "/" and "/a/" serve "index.html" in that folder; "/a" serves "a" or
-//   "a.html"; "/a.html" and "/a/index.html" are a 307 to "/a" and "/a/";
+//   "a.html"; "/a.html" and "/a/index.html" are a 307 to "/a" and "/a/",
+//   and "/index" is one to "/" (reported by the site audit of 2026-12-28);
 //   "/a/" is a 307 to "/a" when only "a.html" exists; "//" is a 307 to "/".
 // Redirects keep the query string. A folder with no index.html is no file:
 // "/static" and "/static/" are 404s.
@@ -80,6 +81,7 @@ function resolve(pathname: string): Resolved {
     return null;
   }
   if (isPublished(relative)) return { file: relative };
+  if (path.endsWith("/index") && isPublished(`${relative}.html`)) return { redirect: servedPath(`${relative}.html`) };
   if (isPublished(`${relative}.html`)) return { file: `${relative}.html` };
   return null;
 }

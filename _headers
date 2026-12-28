@@ -46,8 +46,8 @@
 # <meta charset> in each file. Stated here so the header carries it too.
 # "/", "/privacy", and "/terms" are what the Worker reads through its binding
 # for "/", "/privacy.html", and "/terms.html", so these rules reach all three
-# pages. A visitor's own request for "/privacy" or "/terms" does not reach
-# them: the Worker answers it with a redirect to the ".html" URL.
+# pages. A visitor's own request for "/privacy", "/privacy/", or "/index.html"
+# does not reach them: the Worker answers it with a redirect to the page's URL.
 # A path with no file gets 404.html under its own path, which no exact rule can
 # name; that page has its <meta charset> in its first line of <head>.
 /

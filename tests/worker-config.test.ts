@@ -12,7 +12,12 @@ const SITE_CONFIG = new URL("wrangler.jsonc", REPO);
 const CONTACT_CONFIG = new URL("workers/contact/wrangler.jsonc", REPO);
 const HTTP_SOURCE = new URL("workers/agent-readiness/http.ts", REPO);
 const ALLOWED_RELS = ["alternate", "api-catalog", "service-desc", "service-doc", "describedby", "privacy-policy", "terms-of-service"];
-const RUN_WORKER_FIRST = ["/", "/privacy.html", "/privacy", "/terms.html", "/terms", "/mcp", "/a2a", "/api/v1", "/api/v1/*"];
+const RUN_WORKER_FIRST = [
+  "/", "/index.html", "/index",
+  "/privacy.html", "/privacy", "/privacy/",
+  "/terms.html", "/terms", "/terms/",
+  "/mcp", "/a2a", "/api/v1", "/api/v1/*",
+];
 
 // The route that attaches the site Worker to the zone. It is kept in the
 // Cloudflare dashboard, not in wrangler.jsonc, so no deploy can change it.
