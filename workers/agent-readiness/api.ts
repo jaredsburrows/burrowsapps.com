@@ -24,29 +24,49 @@ const INDEX = {
 } as const;
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
-const jsonContent = (name: string) => ({ "application/json": { schema: ref(name) } });
-const response = (description: string, schema: string) => ({ description, content: jsonContent(schema) });
+const response = (description: string, schema: string, contentType = JSON_TYPE) => ({ description, content: { [contentType]: { schema: ref(schema) } } });
 const RATE_LIMITED = response("Too many requests. Wait the number of seconds in Retry-After.", "Error");
 
-const getOperation = (operationId: string, summary: string, schema: string) => ({
+const getOperation = (operationId: string, summary: string, schema: string, contentType?: string) => ({
   get: {
     operationId,
     summary,
-    responses: { "200": response(summary, schema), "429": RATE_LIMITED },
+    responses: { "200": response(summary, schema, contentType), "429": RATE_LIMITED },
   },
 });
 
 const STRING = { type: "string" } as const;
+const URI = { type: "string", format: "uri" } as const;
 
 // The OpenAPI 3.1 description of this API. Every operation is a read-only GET
 // that needs no credential.
+//
+// The index is "/": a path key must start with a slash, so "" is not valid,
+// and a client appends the key to the server URL. That makes it /api/v1/, which
+// the Worker answers with the same body as /api/v1 and without a redirect.
 export function openapi(): Record<string, unknown> {
   const paths: Record<string, unknown> = {
+    "/": getOperation("getIndex", "An index of the endpoints, also served without the trailing slash", "Index"),
     "/company": getOperation("getCompany", "Company profile, services, and contact options", "Company"),
     "/services": getOperation("listServices", "The services Burrows Applications offers", "ServiceList"),
     "/status": getOperation("getStatus", "Health check with the API version and the time", "Status"),
+    "/openapi.json": getOperation("getOpenApi", "This OpenAPI 3.1 description", "OpenApiDocument", OPENAPI_TYPE),
   };
   const schemas: Record<string, unknown> = {
+    Index: {
+      type: "object",
+      required: Object.keys(INDEX),
+      properties: {
+        name: STRING,
+        version: STRING,
+        documentation: URI,
+        endpoints: {
+          type: "object",
+          required: Object.keys(INDEX.endpoints),
+          properties: { company: URI, services: URI, status: URI, openapi: URI },
+        },
+      },
+    },
     Company: {
       type: "object",
       required: ["name", "tagline", "description", "founder", "website", "privacyPolicy", "services", "contact"],
@@ -55,8 +75,8 @@ export function openapi(): Record<string, unknown> {
         tagline: STRING,
         description: STRING,
         founder: STRING,
-        website: { type: "string", format: "uri" },
-        privacyPolicy: { type: "string", format: "uri" },
+        website: URI,
+        privacyPolicy: URI,
         services: { type: "array", items: ref("Service") },
         contact: { type: "object", description: "Ways to get in touch, including the contact form's field limits." },
       },
@@ -76,6 +96,7 @@ export function openapi(): Record<string, unknown> {
       required: ["status", "version", "time"],
       properties: { status: STRING, version: STRING, time: { type: "string", format: "date-time" } },
     },
+    OpenApiDocument: { type: "object", description: "An OpenAPI 3.1 document." },
     Error: {
       type: "object",
       required: ["error"],
