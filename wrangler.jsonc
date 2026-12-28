@@ -54,6 +54,9 @@
     //                      page has one address. The Worker reads the files at
     //                      /, /privacy, and /terms: a read through env.ASSETS
     //                      goes to the asset router and not through this list.
+    //   /security.txt      a 301 to the file at /.well-known/security.txt. No
+    //                      file matches it, but a browser would get the 404
+    //                      page if it were not listed here.
     //   /mcp               the MCP server; "/mcp/server-card" is a file
     //   /a2a               the A2A agent; its card is a file
     //   /api/v1 ...        the JSON API: rate limited, and /status needs a clock
@@ -63,6 +66,7 @@
       "/", "/index.html", "/index",
       "/privacy.html", "/privacy", "/privacy/",
       "/terms.html", "/terms", "/terms/",
+      "/security.txt",
       "/mcp", "/a2a", "/api/v1", "/api/v1/*"
     ]
   },

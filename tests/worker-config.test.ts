@@ -16,6 +16,7 @@ const RUN_WORKER_FIRST = [
   "/", "/index.html", "/index",
   "/privacy.html", "/privacy", "/privacy/",
   "/terms.html", "/terms", "/terms/",
+  "/security.txt",
   "/mcp", "/a2a", "/api/v1", "/api/v1/*",
 ];
 

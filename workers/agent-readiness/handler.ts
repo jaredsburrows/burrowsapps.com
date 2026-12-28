@@ -46,9 +46,16 @@ const otherPaths = ({ asset }: Page): string[] => (asset === "/" ? ["/index.html
 // URL, so each page has a single address. The Worker itself reads the file at
 // page.asset through the binding, which does not come back through here.
 // Derived from PAGES, so a page added there gets its redirects with it.
-export const REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
+const PAGE_REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(PAGES).flatMap(([path, page]) => otherPaths(page).map((other) => [other, path])),
 );
+
+// "/security.txt" is where RFC 9116 lets older readers look; the file is at the
+// well-known path only.
+export const REDIRECTS: Readonly<Record<string, string>> = {
+  ...PAGE_REDIRECTS,
+  "/security.txt": "/.well-known/security.txt",
+};
 
 // A browser may keep a 301 that states no lifetime for good, and then it could
 // never be changed for that visitor. An hour keeps it cheap and changeable.
