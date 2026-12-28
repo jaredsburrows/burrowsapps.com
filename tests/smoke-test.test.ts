@@ -122,7 +122,7 @@ test("SM4: security.txt fails two weeks before it expires", async () => {
 });
 
 test("SM5: the guard refuses the contact endpoint in every spelling and method", async () => {
-  const spellings = ["/api/contact", "/api/contact/", "/api/contact?x=1", "/API/Contact", "//api//contact", "/api/%63ontact", "/api%2Fcontact", "/api/%2563ontact", "/x/../api/contact", "/x%2F..%2Fapi/contact", "/api/contact-us", "/api\\contact"];
+  const spellings = ["/api/contact", "/api/contact/", "/api/contact?x=1", "/API/Contact", "//api//contact", "/api/%63ontact", "/api%2Fcontact", "/api/%2563ontact", "/x/../api/contact", "/x%2F..%2Fapi/contact", "/api/contact-us", "/api\\contact", "/x%3F%2F..%2Fapi/contact", "/x%23/..%2fapi/contact", "/x%253F/..%2fapi/contact"];
   for (const spelling of spellings) {
     for (const method of ["GET", "HEAD", "POST", "OPTIONS"]) {
       const url = new URL(`${BASE.origin}${spelling}`);

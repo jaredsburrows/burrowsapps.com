@@ -25,7 +25,9 @@ export function guard(url: URL, base: URL, method: string): void {
     throw new Error(`refused: ${url.pathname} is not a valid path`);
   }
   // Resolved again after decoding, so "/x/%2e%2e/api/contact" is seen too.
-  path = new URL(path.replace(/[\\/]+/g, "/"), "http://localhost").pathname.toLowerCase();
+  // A decoded "?" or "#" is part of the path and must not end it here.
+  const escaped = path.replace(/[\\/]+/g, "/").replace(/[?#]/g, encodeURIComponent);
+  path = new URL(escaped, "http://localhost").pathname.toLowerCase();
   if (path.startsWith("/api/contact")) throw new Error(`refused: the smoke test never requests ${url.pathname}`);
   if (url.origin !== base.origin) throw new Error(`refused: ${url.origin} is not the site under test`);
   if (method === "POST" ? !READ_ONLY_POSTS.includes(url.pathname) : !["GET", "HEAD"].includes(method)) {
