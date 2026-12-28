@@ -19,6 +19,28 @@
     status.innerHTML = html;
   };
 
+  const SENT = 'Message sent. I usually reply within one business day.';
+  const NOT_SENT = 'Something went wrong. Email <a href="mailto:contact@burrowsapps.com">contact@burrowsapps.com</a> '
+    + 'or reach out on <a href="https://linkedin.com/company/burrows-applications" target="_blank" rel="noopener">LinkedIn</a>.';
+
+  // A form posted before this script ran comes back from the contact Worker as
+  // /?sent=1#contact or /?error=1#contact. Say how it went, then drop the
+  // parameter so that a reload or a shared link does not say it again.
+  const showReturn = () => {
+    const url = new URL(window.location.href);
+    const failed = url.searchParams.get('error') === '1';
+    if (!failed && url.searchParams.get('sent') !== '1') return;
+    if (failed) setStatus('error', NOT_SENT);
+    else setStatus('ok', SENT);
+    url.searchParams.delete('error');
+    url.searchParams.delete('sent');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    // #contact is the top of the section; on a phone the status is below the fold.
+    // Until the page has loaded, the browser scrolls back to #contact.
+    window.addEventListener('load', () => status.scrollIntoView({ block: 'center' }), { once: true });
+  };
+  showReturn();
+
   // Inline per-field errors — JS takes over from the native bubbles;
   // without JS the `required` attributes still guard the POST fallback.
   form.noValidate = true;
@@ -235,11 +257,9 @@
     const sent = Boolean(response && response.ok);
     if (sent) {
       form.reset();
-      setStatus('ok', 'Message sent. I usually reply within one business day.');
+      setStatus('ok', SENT);
     } else {
-      setStatus('error',
-        'Something went wrong. Email <a href="mailto:contact@burrowsapps.com">contact@burrowsapps.com</a> '
-        + 'or reach out on <a href="https://linkedin.com/company/burrows-applications" target="_blank" rel="noopener">LinkedIn</a>.');
+      setStatus('error', NOT_SENT);
     }
     submit.disabled = false;
     submit.textContent = 'Send message';

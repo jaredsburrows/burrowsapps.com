@@ -72,6 +72,8 @@ export type FakeDomOptions = {
   lazy?: boolean;
   // false leaves window.IntersectionObserver undefined, as in an old browser.
   intersectionObserver?: boolean;
+  // The page's address. Without it, the homepage with no query.
+  url?: string;
   // true gives home.js a clock that only advance() moves.
   fakeTimers?: boolean;
 };
@@ -105,6 +107,8 @@ export type FakeDom = {
   // When set, every fetch waits for this promise before it settles, so a test
   // can keep a send in flight.
   fetchGate: Promise<void> | null;
+  // The page's address: history.replaceState changes it.
+  readonly url: string;
   // The globals home.js runs with. A test may change context.window.turnstile
   // to stand for a broken script.
   context: { window: Record<string, unknown>; [name: string]: unknown };
@@ -122,6 +126,8 @@ export type FakeDom = {
   turnstileRenders: TurnstileRender[];
   run(): void;
   submitForm(): Promise<void>;
+  // The page finishes loading: fires the window's load event.
+  finishPageLoad(): void;
   // Calls the form's listeners for an event type.
   fire(type: string): void;
   // Reports the observed elements as near the viewport.
@@ -367,7 +373,24 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     if (dom.fetchBehavior === "reject") throw new TypeError("Failed to fetch");
     return { ok: dom.fetchBehavior === "ok" };
   };
-  const window: Record<string, unknown> = {};
+  let url = options.url ?? "https://burrowsapps.com/";
+  const loadListeners: Listener[] = [];
+  const window: Record<string, unknown> = {
+    addEventListener(type: string, listener: Listener) {
+      if (type === "load") loadListeners.push(listener);
+    },
+    location: {
+      get href() {
+        return url;
+      },
+    },
+    history: {
+      state: null,
+      replaceState(_state: unknown, _title: string, next: string) {
+        url = new URL(next, url).href;
+      },
+    },
+  };
   if (options.turnstileLoaded !== false && !options.lazy) window.turnstile = turnstile;
   if (options.intersectionObserver !== false) window.IntersectionObserver = RecordingObserver;
   const clock = options.fakeTimers ? createClock() : null;
@@ -384,7 +407,11 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     fetchCalls: [],
     fetchBehavior: "ok",
     fetchGate: null,
+    get url() {
+      return url;
+    },
     context: {
+      URL,
       window,
       document,
       navigator,
@@ -404,6 +431,9 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     },
     async submitForm() {
       for (const listener of form.submitListeners) await listener({ preventDefault() {} });
+    },
+    finishPageLoad() {
+      for (const listener of loadListeners) listener({ type: "load" });
     },
     fire(type) {
       for (const listener of listeners[type] ?? []) listener({ type, preventDefault() {} });
