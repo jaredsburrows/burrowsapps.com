@@ -22,6 +22,14 @@ export type Deps = {
 export const ORIGIN = "https://burrowsapps.com";
 export const CORS: Readonly<Record<string, string>> = { "Access-Control-Allow-Origin": "*" };
 
+// On every JSON body the Worker builds. It is data, so a browser that opens it
+// may load nothing for it and no site may frame it. _headers does not apply to
+// these responses.
+const DATA_ONLY: Readonly<Record<string, string>> = {
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+};
+
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -44,7 +52,7 @@ export function json(status: number, body: unknown, headers?: Record<string, str
       "Content-Type": "application/json",
       ...CORS,
       "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
+      ...DATA_ONLY,
       ...headers,
     },
   });
@@ -60,7 +68,7 @@ export function staticDoc(request: Request, body: string, contentType: string, h
       "Content-Type": contentType,
       ...CORS,
       "Cache-Control": "public, max-age=300",
-      "X-Content-Type-Options": "nosniff",
+      ...DATA_ONLY,
       ...headers,
     },
   });
