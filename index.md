@@ -1,6 +1,8 @@
 # Burrows Applications
 
-**Software, built with care.**
+Software, built with care.
+
+**Android, iOS, and web apps for growing businesses.**
 
 Burrows Applications specializes in mobile-first development — native apps for Android and iOS, Kotlin Multiplatform for cross-platform, and modern websites when your product needs a home on the web.
 

@@ -233,13 +233,20 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   padding: 40px clamp(20px, 4.5vw, 56px) 60px;
 }
 
+/* The tagline. Written in sentence case in the HTML; capitals are a style. */
+.hero .eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+}
+
 .hero h1 {
   margin: 0;
-  font-size: clamp(42px, 7vw, 84px);
-  line-height: 1.02;
+  font-size: clamp(38px, 6vw, 72px);
+  line-height: 1.04;
   font-weight: 600;
   letter-spacing: -0.035em;
   max-width: 980px;
+  text-wrap: balance;
 }
 
 .hero .eyebrow + h1 { margin-top: 18px; }
