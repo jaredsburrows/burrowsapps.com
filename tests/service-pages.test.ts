@@ -22,6 +22,8 @@ const SERVICE_OF: Readonly<Record<(typeof SERVICE_PAGES)[number], string>> = {
   "services/android-app-development.html": "android",
   "services/ios-app-development.html": "ios",
   "services/kotlin-multiplatform.html": "kotlin-multiplatform",
+  "services/website-development.html": "web",
+  "services/ai-integration.html": "ai-integration",
 };
 
 const NOTE = `I usually reply within one business day. ${COMPANY.location}`;
@@ -197,4 +199,18 @@ test("SP12: what the Kotlin page says about the web's Beta status is dated", asy
   for (const page of ["services/kotlin-multiplatform.html", "services/kotlin-multiplatform.md"]) {
     assert.match((await read(page)).replace(/\s+/g, " "), /as of [A-Z][a-z]+ 20\d\d Compose Multiplatform for the web is still in Beta/, page);
   }
+});
+
+// What the AI page says about this site has to stay true of it.
+test("SP13: the interfaces the AI page offers as examples answer, and the tool it describes leaves sending to the person", async () => {
+  const main = mainOf(await read("services/ai-integration.html"));
+  const examples = main.match(/This site offers four[\s\S]*?<ul>([\s\S]*?)<\/ul>/);
+  assert.ok(examples, "no list of examples");
+  const links = [...examples[1].matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+  assert.deepEqual(links, ["/api/v1", "/mcp/server-card", "/.well-known/agent-card.json", "/#contact"]);
+  assert.equal(examples[1].match(/<li>/g)?.length, 4);
+  for (const href of links) assert.equal((await site(new Request(new URL(href, SITE)))).status, 200, href);
+  const card = await (await site(new Request(`${SITE}/.well-known/agent-card.json`))).json();
+  assert.ok(card.description.includes("fixed company data chosen by simple rules, not generated text"));
+  assert.ok((await read("static/js/home.js")).includes("does not send it: the user confirms"));
 });

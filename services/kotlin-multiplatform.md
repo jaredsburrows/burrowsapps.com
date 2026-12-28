@@ -25,7 +25,7 @@ Two apps still means two store listings, two reviews, and two sets of signing ke
 
 - One platform is enough. A plain [Android](https://burrowsapps.com/services/android-app-development.html) or [iOS](https://burrowsapps.com/services/ios-app-development.html) app has fewer moving parts.
 - Most of the app is a feature that only one platform has. Little would be left to share.
-- The web part is mainly pages to read and find in a search engine. A [regular website](https://burrowsapps.com/#service-web) loads with less code and is easier for search engines to read than an app drawn in the browser.
+- The web part is mainly pages to read and find in a search engine. A [regular website](https://burrowsapps.com/services/website-development.html) loads with less code and is easier for search engines to read than an app drawn in the browser.
 
 ## Starting from an app you have
 
