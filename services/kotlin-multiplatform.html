@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D66SZ7FMWX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-D66SZ7FMWX', { cookie_flags: 'SameSite=Lax;Secure' });
+  </script>
+
+  <title>Kotlin Multiplatform Development | Burrows Applications</title>
+  <meta name="description"
+        content="One Kotlin codebase for Android, iOS, and the web: what to share, what stays native, when Kotlin Multiplatform fits, and when I would suggest something else.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://burrowsapps.com/services/kotlin-multiplatform.html">
+  <link rel="alternate" type="text/markdown" href="/services/kotlin-multiplatform.md" title="Markdown version">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Burrows Applications">
+  <meta property="og:title" content="Kotlin Multiplatform Development | Burrows Applications">
+  <meta property="og:description"
+        content="One Kotlin codebase for Android, iOS, and the web: what to share, what stays native, when Kotlin Multiplatform fits, and when I would suggest something else.">
+  <meta property="og:url" content="https://burrowsapps.com/services/kotlin-multiplatform.html">
+  <meta property="og:image" content="https://burrowsapps.com/static/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"
+        content="Burrows Applications homepage hero reading 'Android, iOS, and web apps for growing businesses.' under the tagline 'Software, built with care.'">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@burrowsapps">
+  <meta name="twitter:title" content="Kotlin Multiplatform Development | Burrows Applications">
+  <meta name="twitter:description"
+        content="One Kotlin codebase for Android, iOS, and the web: what to share, what stays native, when Kotlin Multiplatform fits, and when I would suggest something else.">
+  <meta name="twitter:image" content="https://burrowsapps.com/static/img/og.jpg">
+  <meta name="twitter:image:alt"
+        content="Burrows Applications homepage hero reading 'Android, iOS, and web apps for growing businesses.' under the tagline 'Software, built with care.'">
+
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" type="image/x-icon">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="stylesheet" href="/static/css/home.css?v=0aef45d22b" type="text/css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": "https://burrowsapps.com/services/kotlin-multiplatform.html#service",
+        "name": "Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase",
+        "serviceType": "Kotlin Multiplatform",
+        "description": "One Kotlin Multiplatform codebase for Android, iOS, and the web, sharing business logic, networking, storage, and the UI where it fits.",
+        "url": "https://burrowsapps.com/services/kotlin-multiplatform.html",
+        "provider": {
+          "@type": "Organization",
+          "@id": "https://burrowsapps.com/#organization",
+          "name": "Burrows Applications",
+          "url": "https://burrowsapps.com/"
+        },
+        "areaServed": {
+          "@type": "Country",
+          "name": "United States"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://burrowsapps.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Kotlin Multiplatform",
+            "item": "https://burrowsapps.com/services/kotlin-multiplatform.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <nav class="nav" aria-label="Main">
+    <div class="shell nav-row">
+      <a class="brand" href="/">Burrows Apps.</a>
+      <div class="nav-links">
+        <a class="text-link nav-section" href="/#services">Services</a>
+        <a class="text-link nav-section" href="/#technologies">Technologies</a>
+        <a class="text-link" href="https://linkedin.com/company/burrows-applications"
+           target="_blank" rel="noopener">LinkedIn</a>
+        <a class="pill" href="/#contact">Get in touch</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="content" class="page">
+    <div class="page-inner">
+      <div class="eyebrow">MOBILE APPS</div>
+      <h1>One Kotlin codebase for Android, iOS, and web.</h1>
+      <p class="page-lede">With Kotlin Multiplatform (KMP), the rules, networking, and storage of
+        an app are written once and used on every platform. The screens can be shared as well, or
+        stay fully native. How much to share is the main decision, and it can differ from one part
+        of the app to the next.</p>
+
+      <h2>How much to share</h2>
+      <ul>
+        <li><strong>The logic only.</strong> Calculations, validation, networking with Ktor, and a
+          database with SQLDelight are written once. Android gets Jetpack Compose screens and iOS
+          gets SwiftUI screens on top, so each app looks and feels like its platform.</li>
+        <li><strong>The logic and the screens.</strong> Compose Multiplatform draws the same
+          interface on Android and iOS. There is one set of screens to write and change. The trade
+          is that it draws them itself instead of using Apple's controls, so scrolling, text
+          fields, and accessibility on iOS deserve extra testing.</li>
+        <li><strong>A mix.</strong> Shared screens for settings and forms, native ones where the
+          platform matters most, such as a map or a camera view.</li>
+      </ul>
+      <p>The web is the least mature of the three. Shared logic can run there, but as of December
+        2026 Compose Multiplatform for the web is still in Beta, so I would usually build web
+        screens as ordinary web pages.</p>
+
+      <h2>What stays separate</h2>
+      <p>Two apps still means two store listings, two reviews, and two sets of signing keys.
+        Notifications, background work, purchases, and permissions work differently on each side,
+        so shared code calls a small piece written for each platform. The iOS app is still built
+        with Xcode on a Mac. Sharing code removes the work of writing the same rule twice and the
+        bugs that appear when the two copies disagree. It does not remove testing on both.</p>
+
+      <h2>When it fits</h2>
+      <ul>
+        <li>You need Android and iOS, and new features should arrive on both together.</li>
+        <li>Prices, schedules, or offline sync have rules that must match on every platform.</li>
+        <li>You have an Android app in Kotlin and want an iPhone version without starting
+          over.</li>
+        <li>The people who will maintain it know Kotlin.</li>
+      </ul>
+
+      <h2>When I would suggest something else</h2>
+      <ul>
+        <li>One platform is enough. A plain
+          <a href="/services/android-app-development.html">Android</a> or
+          <a href="/services/ios-app-development.html">iOS</a> app has fewer moving parts.</li>
+        <li>Most of the app is a feature that only one platform has. Little would be left to
+          share.</li>
+        <li>The web part is mainly pages to read and find in a search engine. A
+          <a href="/#service-web">regular website</a> loads with less code and is easier for
+          search engines to read than an app drawn in the browser.</li>
+      </ul>
+
+      <h2>Starting from an app you have</h2>
+      <p>An Android app is often a good start, because its Kotlin can move into a shared module
+        one feature at a time while the app keeps working. Code that depends on Android or is
+        still in Java has to be untangled or converted first, since Java does not compile for iOS.
+        On the iOS side, the shared module arrives as a framework that Swift code calls, so it can
+        be added to an existing iPhone app too.</p>
+
+      <h2>How it goes</h2>
+      <ol>
+        <li><strong>Describe it.</strong> Which platforms, which come first, and what code exists
+          today.</li>
+        <li><strong>Decide what to share.</strong> I go through the features with you, mark each
+          one shared or native, and put that in the scope and the quote.</li>
+        <li><strong>One feature on every platform.</strong> I build one small feature the whole
+          way through before the rest, because build and tooling problems show up there. You try
+          it on each device.</li>
+        <li><strong>Release and hand over.</strong> Each platform launches when it is ready. You
+          get the code, with notes on how to build every target.</li>
+      </ol>
+
+      <h2>Related services</h2>
+      <ul>
+        <li><a href="/services/android-app-development.html">Android app development</a></li>
+        <li><a href="/services/ios-app-development.html">iOS app development</a></li>
+        <li><a href="/#service-code-modernization">Java to Kotlin migration</a>, when the shared
+          code starts out as Java</li>
+      </ul>
+
+      <div class="page-cta">
+        <h2>Not sure how much to share?</h2>
+        <p>Tell me which platforms you need and what you already have, and I will tell you what I
+          would share and what I would not.</p>
+        <p><a class="pill" href="/#contact">Start a project</a></p>
+        <p>I usually reply within one business day. Based in the United States, working remotely
+          with clients across the US.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-row">
+      <div class="footer-group">
+        <span>Burrows Applications © <span id="year">2026</span></span>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+      </div>
+      <div class="footer-group">
+        <a href="https://x.com/burrowsapps" target="_blank" rel="noopener"
+           title="Burrows Applications on X / Twitter">X / Twitter</a>
+        <a href="mailto:contact@burrowsapps.com" title="Email Burrows Applications">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/year.js?v=222ad7b0a2" defer></script>
+</body>
+</html>

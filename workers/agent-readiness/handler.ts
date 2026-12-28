@@ -35,6 +35,21 @@ export const PAGES: Readonly<Record<string, Page>> = {
     markdown: "/terms.md",
     links: [{ href: "/terms.md", rel: "alternate", type: "text/markdown" }],
   },
+  "/services/android-app-development.html": {
+    asset: "/services/android-app-development",
+    markdown: "/services/android-app-development.md",
+    links: [{ href: "/services/android-app-development.md", rel: "alternate", type: "text/markdown" }],
+  },
+  "/services/ios-app-development.html": {
+    asset: "/services/ios-app-development",
+    markdown: "/services/ios-app-development.md",
+    links: [{ href: "/services/ios-app-development.md", rel: "alternate", type: "text/markdown" }],
+  },
+  "/services/kotlin-multiplatform.html": {
+    asset: "/services/kotlin-multiplatform",
+    markdown: "/services/kotlin-multiplatform.md",
+    links: [{ href: "/services/kotlin-multiplatform.md", rel: "alternate", type: "text/markdown" }],
+  },
 };
 
 // The other paths a page's file answers to: "/privacy" and "/privacy/" for

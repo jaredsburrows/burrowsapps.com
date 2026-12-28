@@ -13,6 +13,7 @@
 !.well-known/agent-skills/contact-burrows-applications/
 !.well-known/mcp/
 !mcp/
+!services/
 !static/
 !static/css/
 !static/img/
@@ -37,6 +38,12 @@
 !/privacy.html
 !/privacy.md
 !/robots.txt
+!/services/android-app-development.html
+!/services/android-app-development.md
+!/services/ios-app-development.html
+!/services/ios-app-development.md
+!/services/kotlin-multiplatform.html
+!/services/kotlin-multiplatform.md
 !/sitemap.xml
 !/static/css/home.css
 !/static/img/apple-touch-icon.png

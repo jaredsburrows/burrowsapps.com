@@ -6,13 +6,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./index.ts";
+import { PAGES as WORKER_PAGES } from "./handler.ts";
 import type { Env } from "./http.ts";
 
 const PAGES = [
   { path: "/", html: "/", markdown: "/index.md" },
   { path: "/privacy.html", html: "/privacy", markdown: "/privacy.md" },
   { path: "/terms.html", html: "/terms", markdown: "/terms.md" },
-] as const;
+  ...Object.entries(WORKER_PAGES)
+    .filter(([path]) => path.startsWith("/services/"))
+    .map(([path, { asset, markdown }]) => ({ path, html: asset, markdown })),
+];
 const ACCEPTS = { html: "text/html,*/*;q=0.8", markdown: "text/markdown" } as const;
 
 const page = (): Response =>
