@@ -17,6 +17,16 @@ const EMAIL_PATTERN = new RegExp("^(?:[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,})$", "v");
 // A loose stand-in for the browser's type=email check.
 const EMAIL_TYPE = /^[^@\s]+@[^@\s]+$/;
 
+// The contact form's selects and message limit, as index.html has them.
+const INDEX_HTML = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+const SELECTS = Object.fromEntries(
+  [...INDEX_HTML.matchAll(/<select id="[^"]+" name="([^"]+)">([\s\S]*?)<\/select>/g)].map(([, name, body]) => [
+    name,
+    [...body.matchAll(/<option(?: value="([^"]*)")?>([^<]*)<\/option>/g)].map(([, value, text]) => value ?? text),
+  ]),
+);
+const MESSAGE_LIMIT = Number(INDEX_HTML.match(/<textarea id="cf-message"[^>]*maxlength="(\d+)"/)?.[1]);
+
 type Listener = (event: unknown) => unknown;
 
 export type FakeValidity = {
@@ -42,6 +52,8 @@ export type FakeField = {
   focus(): void;
   closest(selector: string): { classList: { toggle(name: string, force: boolean): void } };
 };
+
+export type FakeSelect = { name: string; value: string; options: { value: string }[] };
 
 // scrolls has the options of every scrollIntoView call, in order.
 export type FakeElement = { id: string; textContent: string; innerHTML: string; className: string; disabled: boolean; scrolls: unknown[]; scrollIntoView(options: unknown): void };
@@ -79,6 +91,8 @@ export type FakeDom = {
     resets: number;
   };
   fields: Record<"name" | "email" | "message" | "company", FakeField>;
+  // The optional selects by name, with the choices from index.html.
+  selects: Record<string, FakeSelect>;
   // The hidden field the Turnstile widget renders into the form.
   turnstileField: { name: string; value: string };
   // Containers passed to window.turnstile.reset, in call order.
@@ -166,6 +180,21 @@ const createField = (id: string, name: string, maxLength: number, kind: "text" |
   return field;
 };
 
+// As in a browser, a value that is not one of the options leaves it empty.
+const createSelect = (name: string, values: string[]): FakeSelect => {
+  let selected = values[0];
+  return {
+    name,
+    options: values.map((value) => ({ value })),
+    get value() {
+      return selected;
+    },
+    set value(value) {
+      selected = values.includes(value) ? value : "";
+    },
+  };
+};
+
 const createElement = (id: string): FakeElement => {
   const scrolls: unknown[] = [];
   return { id, textContent: "", innerHTML: "", className: "", disabled: false, scrolls, scrollIntoView: (options) => void scrolls.push(options) };
@@ -215,9 +244,10 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
   const fields = {
     name: createField("cf-name", "name", 200, "text"),
     email: createField("cf-email", "email", 254, "email"),
-    message: createField("cf-message", "message", 5000, "text"),
+    message: createField("cf-message", "message", MESSAGE_LIMIT, "text"),
     company: createField("cf-company", "company", -1, "hidden"),
   };
+  const selects = Object.fromEntries(Object.entries(SELECTS).map(([name, values]) => [name, createSelect(name, values)]));
   const submit = createElement("cf-submit");
   submit.textContent = "Send message";
   const status = createElement("cf-status");
@@ -234,7 +264,7 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
   const form = {
     action: ENDPOINT,
     noValidate: false,
-    elements: { ...fields, ...(options.lazy ? {} : { [turnstileField.name]: turnstileField }) } as unknown as Record<string, FakeField>,
+    elements: { ...fields, ...selects, ...(options.lazy ? {} : { [turnstileField.name]: turnstileField }) } as unknown as Record<string, FakeField>,
     submitListeners: listeners.submit,
     resets: 0,
     ...fields,
@@ -244,6 +274,7 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
     reset() {
       form.resets += 1;
       for (const field of Object.values(fields)) field.value = "";
+      for (const select of Object.values(selects)) select.value = select.options[0].value;
     },
   };
 
@@ -344,6 +375,7 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
   const dom: FakeDom = {
     form,
     fields,
+    selects,
     submit,
     status,
     errors,

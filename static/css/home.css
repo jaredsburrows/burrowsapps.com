@@ -644,6 +644,12 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   .field-row { grid-template-columns: 1fr; }
 }
 
+/* The optional selects: the first has the longest choices, so it gets a full row. They
+   have no error line, so the group supplies the space before the next label. */
+.prompts { margin-bottom: 10px; }
+
+.prompts .field:first-child { grid-column: 1 / -1; }
+
 /* The margin keeps an error clear of what follows: a label or the Turnstile widget. */
 .field {
   display: flex;
@@ -661,6 +667,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 }
 
 .field input,
+.field select,
 .field textarea {
   background: #ffffff;
   border: 1px solid rgba(22, 21, 15, 0.5);
@@ -672,15 +679,36 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   width: 100%;
 }
 
+/* Safari ignores the height, border, and padding of a select it draws itself, so the
+   arrow is drawn here: two triangles that meet in a point. */
+.field select {
+  appearance: none;
+  min-height: 44px;
+  padding-right: 36px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--muted) 50%);
+  background-position: right 19px center, right 14px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* The system's own arrow, in the colors the visitor chose. */
+@media (forced-colors: active) {
+  .field select { appearance: auto; background-image: none; }
+}
+
 .field textarea { resize: vertical; }
 
 /* iOS zooms the page in when a field under 16px takes focus. */
 @media (pointer: coarse) {
   .field input,
+  .field select,
   .field textarea { font-size: 16px; }
 }
 
 .field input:focus,
+.field select:focus,
 .field textarea:focus {
   border-color: var(--accent);
 }
@@ -711,6 +739,14 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+.form-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--muted);
 }
 
 .form-card button {

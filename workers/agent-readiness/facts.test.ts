@@ -41,7 +41,7 @@ test("the platforms named in the facts appear in index.md", async () => {
   }
 });
 
-test("the form limits equal the contact Worker's", async () => {
+test("the form limits equal the contact Worker's, less the room the form keeps in the message", async () => {
   const source = await read("workers/contact/index.js");
   const constant = (name: string): number => {
     const match = source.match(new RegExp(`const ${name} = (\\d+);`));
@@ -50,7 +50,9 @@ test("the form limits equal the contact Worker's", async () => {
   };
   assert.equal(CONTACT.formFields.name.maxLength, constant("MAX_NAME"));
   assert.equal(CONTACT.formFields.email.maxLength, constant("MAX_EMAIL"));
-  assert.equal(CONTACT.formFields.message.maxLength, constant("MAX_MESSAGE"));
+  // The form puts the optional choices at the top of the message. That they fit
+  // in these 200 characters is checked in tests/inquiry-prompts.test.ts.
+  assert.equal(CONTACT.formFields.message.maxLength, constant("MAX_MESSAGE") - 200);
 });
 
 test("contactOptions is the contact facts and nothing else", async () => {

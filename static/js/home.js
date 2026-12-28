@@ -25,6 +25,21 @@
 
   const FIELDS = ['name', 'email', 'message'];
 
+  // The optional selects, with the label each choice gets in the message.
+  const PROMPTS = { projectType: 'Project type', platform: 'Platform', timeline: 'Timeline' };
+  const choicesOf = (name) => [...form.elements[name].options].map(({ value }) => value).filter(Boolean);
+
+  // Puts the choices above the message, one per line, since the contact Worker
+  // accepts only a name, an email, and a message. It refuses a message over
+  // 5,000 characters; the message box's maxlength leaves room for these lines.
+  const composeMessage = () => {
+    const chosen = Object.entries(PROMPTS)
+      .filter(([name]) => form.elements[name].value)
+      .map(([name, label]) => `${label}: ${form.elements[name].value}\n`);
+    const message = form.elements.message.value.trim();
+    return chosen.length > 0 ? `${chosen.join('')}\n${message}` : message;
+  };
+
   const messageFor = (input) => {
     if (input.validity.valueMissing) {
       if (input.name === 'name') return 'Please enter your name.';
@@ -184,7 +199,7 @@
     const values = {
       name: form.name.value.trim(),
       email: form.email.value.trim(),
-      message: form.message.value.trim(),
+      message: composeMessage(),
       company: form.company.value,
     };
 
@@ -220,7 +235,7 @@
     const sent = Boolean(response && response.ok);
     if (sent) {
       form.reset();
-      setStatus('ok', "Message sent — thanks. I'll get back to you soon.");
+      setStatus('ok', 'Message sent. I usually reply within one business day.');
     } else {
       setStatus('error',
         'Something went wrong. Email <a href="mailto:contact@burrowsapps.com">contact@burrowsapps.com</a> '
@@ -271,6 +286,12 @@
     }
     const valid = validate();
     const errors = {};
+    for (const name of Object.keys(PROMPTS)) {
+      const value = values[name] ?? '';
+      const known = value === '' || choicesOf(name).includes(value);
+      form.elements[name].value = known ? value : '';
+      if (!known) errors[name] = `Leave it out, or use one of: ${choicesOf(name).join('; ')}.`;
+    }
     for (const name of FIELDS) {
       const field = form.elements[name];
       if (!field.validity.valid) {
@@ -313,7 +334,10 @@
           properties: {
             name: { type: 'string', description: "The sender's name.", minLength: 1, maxLength: 200 },
             email: { type: 'string', format: 'email', description: 'Email address the reply should go to.', maxLength: 254 },
-            message: { type: 'string', description: 'What the sender wants to discuss, such as the project and timeline.', minLength: 1, maxLength: 5000 },
+            message: { type: 'string', description: 'What the sender wants to discuss, such as the project and its goals.', minLength: 1, maxLength: form.elements.message.maxLength },
+            projectType: { type: 'string', description: 'Optional. The kind of work.', enum: choicesOf('projectType') },
+            platform: { type: 'string', description: 'Optional. The platform the work is for.', enum: choicesOf('platform') },
+            timeline: { type: 'string', description: 'Optional. When the work is needed.', enum: choicesOf('timeline') },
           },
           required: ['name', 'email', 'message'],
           additionalProperties: false,

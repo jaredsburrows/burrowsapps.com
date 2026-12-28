@@ -33,7 +33,7 @@ export const SERVICE_CATEGORIES: readonly string[] = [...new Set(SERVICES.map(({
 
 export const CONTACT = {
   form: "https://burrowsapps.com/#contact",
-  formFields: { name: { maxLength: 200 }, email: { maxLength: 254 }, message: { maxLength: 5000 } },
+  formFields: { name: { maxLength: 200 }, email: { maxLength: 254 }, message: { maxLength: 4800 } },
   email: "contact@burrowsapps.com",
   linkedin: "https://linkedin.com/company/burrows-applications",
   x: "https://x.com/burrowsapps",

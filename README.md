@@ -45,7 +45,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource` | OAuth metadata that says `"status": "not_offered"`: no authorization server runs here | File, generated | [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414), [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) |
 | `/auth.md` | Says that no authentication is required, offered, or possible, and that `/api/contact` is meant only for the contact form | File | [auth.md](https://workos.com/auth-md/docs/auth-md) |
 | `/.well-known/security.txt` | Where to report a security problem; `/security.txt` redirects to it. Move `Expires` forward before it passes | File | [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) |
-| `static/js/home.js` | Runs the contact form: checks the fields, loads Cloudflare Turnstile when the visitor nears or touches the form, sends the message, and registers the WebMCP tool `send_contact_message` in browsers that support it; the tool fills in the form and leaves sending to the visitor | File | [WebMCP](https://webmachinelearning.github.io/webmcp/) |
+| `static/js/home.js` | Runs the contact form: checks the fields, loads Cloudflare Turnstile when the visitor nears or touches the form, sends the message with any chosen project type, platform, and timeline at its top, and registers the WebMCP tool `send_contact_message` in browsers that support it; the tool fills in the form and leaves sending to the visitor | File | [WebMCP](https://webmachinelearning.github.io/webmcp/) |
 | `static/js/year.js` | Keeps the footer's copyright year current | File | |
 | `_index._agents.burrowsapps.com` | DNS-AID record (see below) | DNS | DNS-AID draft |
 
@@ -56,7 +56,8 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 The tests fail when any of these drift:
 
 - Edit `index.html`, `privacy.html`, or `terms.html`: make the same edit in `index.md`, `privacy.md`, or `terms.md`.
-- Edit the company facts in `workers/agent-readiness/facts.ts`: they must still appear in `index.md` or `SKILL.md`, and the form limits must equal the ones in `workers/contact/index.js`.
+- Edit the company facts in `workers/agent-readiness/facts.ts`: they must still appear in `index.md` or `SKILL.md`, and the form limits must equal the ones in `workers/contact/index.js`, except that the message limit is 200 lower: the form adds the optional choices to the message.
+- Edit the choices in the contact form (project type, platform, timeline): only in `index.html`. The WebMCP tool reads them from the page. A test fails if the longest ones no longer fit in those 200 characters.
 - Change `PUBLIC_LIMITER` in the root `wrangler.jsonc`: change the figure in `developers.md` too.
 - Edit `CATALOG`, `CARD`, `AGENT_CARD`, or the OAuth documents: run `node workers/agent-readiness/tools/write-documents.ts` and commit the result.
 - Publish a new file: add it to `PUBLISHED_FILES` in `tests/support/published-files.ts`, run `node tests/support/write-assetsignore.ts`, and commit both. Nothing else is uploaded.

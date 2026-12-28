@@ -4,7 +4,7 @@ import { ENDPOINT, TURNSTILE_TOKEN, createFakeDom, plain } from "./support/fake-
 import type { FakeDom } from "./support/fake-dom.ts";
 
 const VALID = { name: "Ada Lovelace", email: "ada@example.com", message: "I would like an Android app." };
-const SENT_STATUS = "Message sent — thanks. I'll get back to you soon.";
+const SENT_STATUS = "Message sent. I usually reply within one business day.";
 
 const fillValid = (dom: FakeDom): void => {
   dom.fields.name.value = VALID.name;
@@ -155,7 +155,7 @@ const INVALID_INPUTS: ReadonlyArray<[string, unknown, string[]]> = [
   ["an invalid email", { ...VALID, email: "not-an-email" }, ["email"]],
   ["a missing field", { name: VALID.name, email: VALID.email }, ["message"]],
   ["a non-object input", "send it", ["name", "email", "message"]],
-  ["a 5,001-character message", { ...VALID, message: "x".repeat(5001) }, ["message"]],
+  ["a 4,801-character message", { ...VALID, message: "x".repeat(4801) }, ["message"]],
 ];
 
 for (const [label, input, badFields] of INVALID_INPUTS) {

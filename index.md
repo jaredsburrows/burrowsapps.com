@@ -92,7 +92,9 @@ Tell me about your project — app, tooling, or something in between. Messages g
 
 Based in the United States, working remotely with clients across the US.
 
-- Contact form: https://burrowsapps.com/#contact (name, email, and message are all required)
+I usually reply within one business day.
+
+- Contact form: https://burrowsapps.com/#contact (name, email, and message are required; project type, platform, and timeline are optional)
 - Email: [contact@burrowsapps.com](mailto:contact@burrowsapps.com)
 - LinkedIn: https://linkedin.com/company/burrows-applications
 - X / Twitter: https://x.com/burrowsapps
