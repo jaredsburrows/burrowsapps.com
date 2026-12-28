@@ -22,7 +22,7 @@ const call = async (path: string, init: RequestInit = {}, env: TestEnv = makeBas
 const ENDPOINTS: Record<string, string[]> = {
   "/api/v1": ["documentation", "endpoints", "name", "version"],
   "/api/v1/": ["documentation", "endpoints", "name", "version"],
-  "/api/v1/company": ["contact", "description", "founder", "name", "privacyPolicy", "services", "tagline", "website"],
+  "/api/v1/company": ["areaServed", "contact", "description", "founder", "location", "name", "privacyPolicy", "services", "tagline", "website"],
   "/api/v1/services": ["services"],
   "/api/v1/status": ["status", "time", "version"],
 };

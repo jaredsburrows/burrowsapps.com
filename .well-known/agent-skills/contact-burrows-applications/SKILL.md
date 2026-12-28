@@ -7,7 +7,7 @@ description: Explains what Burrows Applications offers (iOS, Android, and Kotlin
 
 ## What Burrows Applications does
 
-Burrows Applications is a software development company founded by Jared Burrows. It specializes in mobile-first development. Its services:
+Burrows Applications is a software development company founded by Jared Burrows. Based in the United States, working remotely with clients across the US. It specializes in mobile-first development. Its services:
 
 Mobile apps:
 

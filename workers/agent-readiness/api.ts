@@ -69,12 +69,14 @@ export function openapi(): Record<string, unknown> {
     },
     Company: {
       type: "object",
-      required: ["name", "tagline", "description", "founder", "website", "privacyPolicy", "services", "contact"],
+      required: ["name", "tagline", "description", "founder", "location", "areaServed", "website", "privacyPolicy", "services", "contact"],
       properties: {
         name: STRING,
         tagline: STRING,
         description: STRING,
         founder: STRING,
+        location: STRING,
+        areaServed: STRING,
         website: URI,
         privacyPolicy: URI,
         services: { type: "array", items: ref("Service") },

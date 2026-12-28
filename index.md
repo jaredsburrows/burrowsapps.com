@@ -90,6 +90,8 @@ The languages, frameworks, and tools used most. If yours is not listed, ask.
 
 Tell me about your project — app, tooling, or something in between. Messages go straight to my inbox.
 
+Based in the United States, working remotely with clients across the US.
+
 - Contact form: https://burrowsapps.com/#contact (name, email, and message are all required)
 - Email: [contact@burrowsapps.com](mailto:contact@burrowsapps.com)
 - LinkedIn: https://linkedin.com/company/burrows-applications

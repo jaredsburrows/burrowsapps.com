@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { SERVICES, SERVICE_CATEGORIES } from "../workers/agent-readiness/facts.ts";
+import { COMPANY, SERVICES, SERVICE_CATEGORIES } from "../workers/agent-readiness/facts.ts";
 import { decodeEntities, mainOf, textOf } from "./support/html-text.ts";
 import { HTML_PAGES } from "./support/pages.ts";
 import { isPublished, site } from "./support/static-site.ts";
@@ -487,9 +487,12 @@ const CLAIMS: readonly RegExp[] = [
   /#1\b/,
 ];
 
+// The one sentence that says "clients" (tests/location.test.ts): it names none.
+const withoutLocation = (text: string): string => text.replace(COMPANY.location, "");
+
 test("G4: the homepage makes no numeric claim, names no client, and boasts of nothing", async () => {
   for (const { label, text } of await pageTexts()) {
-    for (const claim of CLAIMS) assert.doesNotMatch(text, claim, `${label} matches ${claim}`);
+    for (const claim of CLAIMS) assert.doesNotMatch(withoutLocation(text), claim, `${label} matches ${claim}`);
   }
 });
 
@@ -501,6 +504,9 @@ test("G5: the homepage is written in American English", async () => {
   }
 });
 
+// The founder's profile, in sameAs: an identity, not a vendor.
+const FOUNDER_PROFILE = "https://github.com/jaredsburrows";
+
 const VENDORS = ["cloudflare", "fastly", "github", "gradle", "koin"];
 
 test("G6: no host or CI vendor is named in the homepage text, its head, or its structured data", async () => {
@@ -511,7 +517,9 @@ test("G6: no host or CI vendor is named in the homepage text, its head, or its s
     { label: "the meta description", text: metaContent(html, "name", "description") },
     { label: "og:description", text: metaContent(html, "property", "og:description") },
     { label: "twitter:description", text: metaContent(html, "name", "twitter:description") },
-    ...strings(structuredData(html)).map((text) => ({ label: "the structured data", text })),
+    ...strings(structuredData(html))
+      .filter((text) => text !== FOUNDER_PROFILE)
+      .map((text) => ({ label: "the structured data", text })),
   ];
   for (const { label, text } of texts) {
     for (const vendor of VENDORS) assert.ok(!text.toLowerCase().includes(vendor), `${label} names ${vendor}: "${text}"`);

@@ -36,7 +36,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: "get_company_profile",
     title: "Company profile",
-    description: "What Burrows Applications is and what it specializes in.",
+    description: "What Burrows Applications is, what it specializes in, and where it works.",
     inputSchema: NO_ARGUMENTS,
     annotations: READ_ONLY,
   },

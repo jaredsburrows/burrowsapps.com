@@ -7,6 +7,8 @@ export const COMPANY = {
   tagline: "Software, built with care.",
   description: "Burrows Applications specializes in mobile-first development: native apps for Android and iOS, Kotlin Multiplatform for cross-platform, and modern websites when a product needs a home on the web.",
   founder: "Jared Burrows",
+  location: "Based in the United States, working remotely with clients across the US.",
+  areaServed: "United States",
   website: "https://burrowsapps.com/",
   privacyPolicy: "https://burrowsapps.com/privacy.html",
 } as const;

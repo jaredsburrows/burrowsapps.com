@@ -69,6 +69,7 @@ The tests fail when any of these drift:
 - Edit `.well-known/ai-catalog.json`: copy it over `.well-known/ard.json` (`cp .well-known/ai-catalog.json .well-known/ard.json`).
 - Add anything that reads a credential or answers `401`: the OAuth documents and `auth.md` are then wrong, and a test says so.
 - Edit a service: change it in `workers/agent-readiness/facts.ts`, in its card in `index.html`, in `index.md`, and in the `hasOfferCatalog` block in `index.html`; a changed name also in the list in `SKILL.md` (then recompute the digest). The tests fail until all of them agree. Its `category` is the heading of its group in the same three texts; a new or moved service also changes `GROUPS` in `tests/service-groups.test.ts`.
+- Change the location or the service area: change `COMPANY` in `workers/agent-readiness/facts.ts`, the contact section and the Organization's `address` and `areaServed` in `index.html`, `index.md`, and `SKILL.md` (then recompute the digest).
 - Edit the "How I work" steps: change `index.html` and `index.md`; a test compares them.
 - Add or remove a technology: change the chip in `index.html`, the list in `index.md`, `knowsAbout` in the structured data, and the approved list in `tests/home-content.test.ts`.
 - Change the homepage title or search description: change all three copies in `<head>` (the tag itself, the Open Graph one, the Twitter one) and the constant in `tests/home-content.test.ts`.
