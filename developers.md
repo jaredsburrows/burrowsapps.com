@@ -46,6 +46,6 @@ Public API, MCP, and A2A: 60 requests a minute for each IP address. A `429` resp
 
 - Contact form: https://burrowsapps.com/#contact
 - Email: contact@burrowsapps.com
-- Agents in a browser: the homepage registers a WebMCP tool named `send_contact_message`.
+- Agents in a browser: the homepage registers a WebMCP tool named `send_contact_message`. It fills in the contact form and returns `awaiting_confirmation`; the message is sent only when the person presses "Send message".
 
 Privacy policy: https://burrowsapps.com/privacy.html

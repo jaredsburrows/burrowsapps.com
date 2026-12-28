@@ -43,7 +43,8 @@ export type FakeField = {
   closest(selector: string): { classList: { toggle(name: string, force: boolean): void } };
 };
 
-export type FakeElement = { id: string; textContent: string; innerHTML: string; className: string; disabled: boolean };
+// scrolls has the options of every scrollIntoView call, in order.
+export type FakeElement = { id: string; textContent: string; innerHTML: string; className: string; disabled: boolean; scrolls: unknown[]; scrollIntoView(options: unknown): void };
 
 export type FetchCall = { url: string; init: { method: string; headers: Record<string, string>; body: string }; fields: Record<string, string> };
 
@@ -165,7 +166,10 @@ const createField = (id: string, name: string, maxLength: number, kind: "text" |
   return field;
 };
 
-const createElement = (id: string): FakeElement => ({ id, textContent: "", innerHTML: "", className: "", disabled: false });
+const createElement = (id: string): FakeElement => {
+  const scrolls: unknown[] = [];
+  return { id, textContent: "", innerHTML: "", className: "", disabled: false, scrolls, scrollIntoView: (options) => void scrolls.push(options) };
+};
 
 // Lets every promise that can settle now do so.
 const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));

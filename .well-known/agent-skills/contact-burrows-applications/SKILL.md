@@ -33,7 +33,7 @@ Website: https://burrowsapps.com/
 
 ### If you are running in the user's browser
 
-On https://burrowsapps.com/ the page registers a WebMCP tool named `send_contact_message` that takes the same three fields. Calling it fills in the contact form and submits it. Confirm the wording with the user before you send.
+On https://burrowsapps.com/ the page registers a WebMCP tool named `send_contact_message` that takes the same three fields. Calling it fills in the contact form, brings the form into view, and returns `awaiting_confirmation`. It does not send the message: ask the user to review the form and press "Send message". Only the user can send it.
 
 ### If you are not in a browser
 

@@ -61,8 +61,8 @@
     input.addEventListener('input', () => setFieldError(input, ''));
   }
 
-  // Set while a send is in flight. The disabled button stops a second human
-  // submit; this also stops the WebMCP tool, which never clicks the button.
+  // Set while a send is in flight. The disabled button stops a second submit;
+  // this also stops the WebMCP tool from replacing the message being sent.
   let sending = false;
 
   // Cloudflare Turnstile. Its script is large, so the page does not load it:
@@ -172,8 +172,7 @@
     startTurnstile();
   }
 
-  // Shared by the human submit handler and the WebMCP tool below. Resolves to
-  // 'sent', 'failed', or the reason there was no token to send with.
+  // Called only by the submit handler below, never by the WebMCP tool.
   const send = async () => {
     sending = true;
     submit.disabled = true;
@@ -181,7 +180,7 @@
     setStatus('', '');
 
     // Read before the wait below, so what goes out is what was checked and
-    // confirmed, not what the form was changed to in the meantime.
+    // submitted, not what the form was changed to in the meantime.
     const values = {
       name: form.name.value.trim(),
       email: form.email.value.trim(),
@@ -200,7 +199,7 @@
         submit.disabled = false;
         submit.textContent = 'Send message';
         sending = false;
-        return waited.reason;
+        return;
       }
       token = waited.token;
       setStatus('', '');
@@ -230,7 +229,6 @@
     submit.disabled = false;
     submit.textContent = 'Send message';
     sending = false;
-    return sent ? 'sent' : 'failed';
   };
 
   // Spaces around a value are never meant, and a value of only spaces is an
@@ -253,18 +251,21 @@
   });
 
   // WebMCP (https://webmachinelearning.github.io/webmcp/): lets an AI agent in
-  // the visitor's browser use this form as a tool. Does nothing where the API is
-  // absent. document.modelContext is the current entry point; older Chrome
-  // builds used navigator.modelContext.
+  // the visitor's browser fill in this form as a tool. The tool never sends:
+  // only the visitor's own submit does. Does nothing where the API is absent.
+  // document.modelContext is the current entry point; older Chrome builds used
+  // navigator.modelContext.
   const runTool = async (input) => {
     // Checked before the fields are filled, so a second call cannot overwrite
     // the message that is being sent.
     if (sending) {
       return { status: 'busy', message: 'Another message is being sent. Wait for it to finish, then try again.' };
     }
+    // An earlier call's request to review does not describe this one.
+    setStatus('', '');
     const values = input && typeof input === 'object' ? input : {};
-    // Trimmed here, as send() trims, so whitespace-only input is reported as
-    // missing instead of being sent and rejected by the server.
+    // Trimmed here, as a submit trims, so whitespace-only input is reported as
+    // missing to the agent and not later to the visitor.
     for (const name of FIELDS) {
       form.elements[name].value = typeof values[name] === 'string' ? values[name].trim() : '';
     }
@@ -281,25 +282,20 @@
       }
     }
     if (!valid || Object.keys(errors).length > 0) {
-      return { status: 'invalid', message: 'The message was not sent. Fix the listed fields and try again.', errors };
+      return { status: 'invalid', message: 'The form is not ready to send. Fix the listed fields and try again.', errors };
     }
-    const result = await send();
-    if (result === 'sent') {
-      return { status: 'sent', message: 'Message sent. Burrows Applications will reply to the email address provided.' };
-    }
-    if (result === 'timeout') {
-      return {
-        status: 'failed',
-        message: 'The security check on the page has not finished. Wait a few seconds, then try again.',
-      };
-    }
-    if (result === 'unavailable') {
-      return {
-        status: 'failed',
-        message: 'The security check on the page could not load. Email contact@burrowsapps.com instead.',
-      };
-    }
-    return { status: 'failed', message: 'The message could not be sent. Email contact@burrowsapps.com instead.' };
+    // Filling the fields from script fires none of the form's events, so the
+    // security check is started here to be ready for the visitor's click.
+    startTurnstile();
+    setStatus('', 'Your assistant filled in this form. Nothing has been sent yet. Review it, then press "Send message".');
+    // The status is the form's last line, under the button. At the bottom of the
+    // screen it keeps the button and as much of the form as fits in view.
+    status.scrollIntoView({ block: 'end' });
+    return {
+      status: 'awaiting_confirmation',
+      message: 'The form is filled in, but nothing has been sent. Ask the user to review it on the page and press '
+        + '"Send message". Only the user can send it, and the page shows them the result.',
+    };
   };
 
   try {
@@ -307,11 +303,11 @@
     if (modelContext && typeof modelContext.registerTool === 'function') {
       const registration = modelContext.registerTool({
         name: 'send_contact_message',
-        title: 'Send a message to Burrows Applications',
-        description: 'Send a message to Burrows Applications, a mobile and web app development company, '
-          + 'through the contact form on this page. Use it for project inquiries. The message is emailed '
-          + 'to the owner, who replies to the email address provided. Before calling, show the user the exact '
-          + 'name, email, and message and get their confirmation.',
+        title: 'Prepare a message to Burrows Applications',
+        description: 'Prepare a message to Burrows Applications, a mobile and web app development company, '
+          + 'in the contact form on this page. Use it for project inquiries. This tool fills in the form and '
+          + 'does not send it: the user confirms the name, email, and message by pressing "Send message" on the '
+          + 'page. The message is then emailed to the owner, who replies to the email address provided.',
         inputSchema: {
           type: 'object',
           properties: {
