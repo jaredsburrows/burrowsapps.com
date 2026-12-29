@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { policy } from "./support/csp.ts";
 import { HTML_PAGES } from "./support/pages.ts";
 import { headerRules, site } from "./support/static-site.ts";
 
@@ -15,21 +16,6 @@ const SITE = "https://burrowsapps.com";
 const PAGES = HTML_PAGES;
 
 const sha256 = (text: string): string => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
-
-function policy(): Map<string, string[]> {
-  const all = headerRules().find((rule) => rule.pattern === "/*");
-  assert.ok(all, "no /* rule");
-  const values = all.headers.filter(([name]) => name.toLowerCase() === "content-security-policy").map(([, value]) => value);
-  assert.equal(values.length, 1, "the /* rule must set Content-Security-Policy exactly once");
-  const directives = new Map<string, string[]>();
-  for (const part of values[0].split(";")) {
-    const [name, ...sources] = part.trim().split(/\s+/);
-    if (!name) continue;
-    assert.ok(!directives.has(name), `${name} is listed twice`);
-    directives.set(name, sources);
-  }
-  return directives;
-}
 
 // Exact match against the directive's list of sources, never a substring.
 const allows = (name: string, source: string): boolean => directive(name).some((candidate) => candidate === source);

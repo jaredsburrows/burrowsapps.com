@@ -458,14 +458,11 @@ test("G2: every loaded resource is same-origin or on an allowed host, and the ho
   }
 });
 
-test("G3: no images, media, inline styles, or quotations; the only iframe is the one in <noscript>", async () => {
+test("G3: no images, media, inline styles, or quotations, or iframes", async () => {
   for (const page of PAGES) {
     const html = await read(page);
-    const found = [...html.matchAll(/<(img|picture|video|svg|style|blockquote|q)\b/gi)].map(([, tag]) => tag);
+    const found = [...html.matchAll(/<(img|picture|video|svg|style|blockquote|q|iframe)\b/gi)].map(([, tag]) => tag);
     assert.deepEqual(found, [], `${page} has ${found.join(", ")}`);
-    const iframes = (html.match(/<iframe\b/gi) ?? []).length;
-    const inNoscript = (html.match(/<noscript><iframe\b/gi) ?? []).length;
-    assert.equal(iframes, inNoscript, `${page} has an iframe outside <noscript>`);
   }
 });
 
