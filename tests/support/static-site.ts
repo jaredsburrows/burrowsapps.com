@@ -5,6 +5,7 @@
 // tests can check what will be served and not only what the Worker returns.
 // Each rule names the Cloudflare Workers documentation page it follows.
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { route } from "../../workers/agent-readiness/router.ts";
@@ -113,14 +114,17 @@ export function workerFirstPatterns(): string[] {
 // A run_worker_first pattern: "*" matches any run of characters, including
 // "/" and none at all (Static Assets, "run_worker_first"). Measured under
 // wrangler dev: "/api/v1/*" answers "/api/v1/", and the match uses the path
-// alone, so "/?x=1" matches "/".
+// alone, so "/?x=1" matches "/". A leading "!" is not part of the pattern.
 export function globMatches(pattern: string, pathname: string): boolean {
   const source = pattern.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
   return new RegExp(`^${source}$`).test(pathname);
 }
 
+// A path runs the Worker when an entry matches it and no "!" entry does.
 export function runsWorkerFirst(pathname: string): boolean {
-  return workerFirstPatterns().some((pattern) => globMatches(pattern, pathname));
+  const patterns = workerFirstPatterns();
+  if (patterns.some((pattern) => pattern.startsWith("!") && globMatches(pattern.slice(1), pathname))) return false;
+  return patterns.some((pattern) => !pattern.startsWith("!") && globMatches(pattern, pathname));
 }
 
 export type HeaderRule = { pattern: string; headers: [string, string][] };
@@ -193,7 +197,8 @@ const isRead = (request: Request): boolean => request.method === "GET" || reques
 // "Binding"). A file or a redirect is answered for GET and HEAD; any other
 // method on such a path is a 405 with no body. A path with no file gets
 // 404.html with status 404 (not_found_handling "404-page"), with the _headers
-// rules for its path.
+// rules for its path. A file has an ETag,
+// and a request that names it gets a 304 (Static Assets, "Headers").
 export async function assetFetch(request: Request): Promise<Response> {
   const { pathname, search } = new URL(request.url);
   const resolved = resolve(pathname);
@@ -210,8 +215,11 @@ export async function assetFetch(request: Request): Promise<Response> {
   const type = TYPES[extension(resolved.file)];
   if (!headers.has("Content-Type") && type) headers.set("Content-Type", type);
   if (!headers.has("Cache-Control")) headers.set("Cache-Control", DEFAULT_CACHE);
-  const file = new URL(`./${resolved.file}`, REPO);
-  return new Response(request.method === "HEAD" ? null : readFileSync(file), { status: 200, headers });
+  const body = readFileSync(new URL(`./${resolved.file}`, REPO));
+  const etag = `"${createHash("sha256").update(body).digest("hex").slice(0, 32)}"`;
+  headers.set("ETag", etag);
+  if (request.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers });
+  return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
 
 const COMPRESSIBLE = /^(?:text\/|application\/(?:json|xml|javascript|[\w.+-]+\+json))/;
@@ -234,20 +242,16 @@ async function encode(request: Request, response: Response): Promise<Response> {
 // The deployed site: the asset router in front of the Worker.
 //   - A path in run_worker_first runs the Worker, which reads files through
 //     env.ASSETS (here, assetFetch).
-//   - Otherwise a path with a file or a redirect is answered by the asset
-//     router without running the Worker, for every method (a 405 for any but
-//     GET and HEAD).
-//   - Otherwise a browser navigation gets the 404 page without the Worker
-//     (Static Assets, "Routing": Sec-Fetch-Mode navigate).
-//   - Anything else runs the Worker, as a request that matches no file does.
+//   - The asset router answers everything else without the Worker: a file or a
+//     redirect (a 405 for any method but GET and HEAD), and the 404 page for a
+//     path with no file. While run_worker_first is a list, that holds for a
+//     missing path too, whatever Sec-Fetch-Mode or the compatibility flag
+//     assets_navigation_has_no_effect says (measured under wrangler dev,
+//     2026-12-28).
 export async function site(request: Request, env: TestEnv = makeBaseEnv()): Promise<Response> {
   const { pathname } = new URL(request.url);
   const deps = makeDeps();
   deps.setOrigin(assetFetch);
-  let response: Response;
-  if (runsWorkerFirst(pathname)) response = await route(request, env, deps);
-  else if (resolve(pathname) !== null) response = await assetFetch(request);
-  else if (request.headers.get("Sec-Fetch-Mode") === "navigate") response = await assetFetch(request);
-  else response = await route(request, env, deps);
+  const response = runsWorkerFirst(pathname) ? await route(request, env, deps) : await assetFetch(request);
   return encode(request, response);
 }

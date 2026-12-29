@@ -31,6 +31,11 @@
 #                connect-src also where the Cloudflare beacon reports
 #   frame-src    the Turnstile widget
 #   frame-ancestors 'none' is the modern form of X-Frame-Options: DENY.
+# On every HTML response the Worker adds a nonce to script-src, new each time,
+# and Cloudflare copies it onto the inline script it adds at the edge
+# (workers/agent-readiness/nonce.ts). Never write a nonce here: a fixed one
+# allows any inline script. The Worker needs exactly one script-src in this
+# line, and this line is what a page keeps if the Worker fails.
 /*
   Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
