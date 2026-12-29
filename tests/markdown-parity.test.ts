@@ -38,6 +38,8 @@ const PAIRS: readonly Pair[] = [
       "- [How I build iOS apps](https://burrowsapps.com/services/ios-app-development.html)",
       "- [How I build Android apps](https://burrowsapps.com/services/android-app-development.html)",
       "- [What Kotlin Multiplatform shares](https://burrowsapps.com/services/kotlin-multiplatform.html)",
+      "- [How I build websites](https://burrowsapps.com/services/website-development.html)",
+      "- [How AI fits into a website](https://burrowsapps.com/services/ai-integration.html)",
       "- [Privacy Policy](https://burrowsapps.com/privacy.html)",
       "- [Terms of Use](https://burrowsapps.com/terms.html)",
     ],

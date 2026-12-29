@@ -67,6 +67,12 @@
 /services/kotlin-multiplatform
   Content-Type: text/html; charset=utf-8
 
+/services/website-development
+  Content-Type: text/html; charset=utf-8
+
+/services/ai-integration
+  Content-Type: text/html; charset=utf-8
+
 /404
   Content-Type: text/html; charset=utf-8
 
@@ -122,6 +128,14 @@
 /services/kotlin-multiplatform.md
   Content-Type: text/markdown; charset=utf-8
   Link: <https://burrowsapps.com/services/kotlin-multiplatform.html>; rel="canonical"
+
+/services/website-development.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/services/website-development.html>; rel="canonical"
+
+/services/ai-integration.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/services/ai-integration.html>; rel="canonical"
 
 /auth.md
   Content-Type: text/markdown; charset=utf-8

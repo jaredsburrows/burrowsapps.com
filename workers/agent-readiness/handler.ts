@@ -50,6 +50,16 @@ export const PAGES: Readonly<Record<string, Page>> = {
     markdown: "/services/kotlin-multiplatform.md",
     links: [{ href: "/services/kotlin-multiplatform.md", rel: "alternate", type: "text/markdown" }],
   },
+  "/services/website-development.html": {
+    asset: "/services/website-development",
+    markdown: "/services/website-development.md",
+    links: [{ href: "/services/website-development.md", rel: "alternate", type: "text/markdown" }],
+  },
+  "/services/ai-integration.html": {
+    asset: "/services/ai-integration",
+    markdown: "/services/ai-integration.md",
+    links: [{ href: "/services/ai-integration.md", rel: "alternate", type: "text/markdown" }],
+  },
 };
 
 // The other paths a page's file answers to: "/privacy" and "/privacy/" for
