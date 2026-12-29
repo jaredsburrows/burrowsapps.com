@@ -18,14 +18,14 @@ const siteItems = async (): Promise<string[]> => {
 };
 
 const turnstileItem = async (): Promise<string> => {
-  const item = (await siteItems())[2];
-  assert.ok(item, "Section 2 has no third item");
+  const item = (await siteItems()).find((inner) => inner.startsWith("<strong>Spam and abuse prevention.</strong>"));
+  assert.ok(item, "Section 2 has no item on abuse prevention");
   return item;
 };
 
-test("V1: Section 2 covers analytics, the contact form, and abuse prevention, in that order", async () => {
+test("V1: Section 2 covers analytics, performance data, the contact form, and abuse prevention, in that order", async () => {
   const labels = (await siteItems()).map((item) => textOf(item.match(/^<strong>([\s\S]*?)<\/strong>/)?.[1] ?? ""));
-  assert.deepEqual(labels, ["Analytics data.", "Contact form submissions.", "Spam and abuse prevention."]);
+  assert.deepEqual(labels, ["Analytics data.", "Website performance data.", "Contact form submissions.", "Spam and abuse prevention."]);
 });
 
 test("V2: the item names the service, its provider, and the signals it collects", async () => {
