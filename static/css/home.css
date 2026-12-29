@@ -267,6 +267,17 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 
 .ticker .dot { color: var(--accent); }
 
+/* Too long for one row on phones: one item per line, with no dots to separate. */
+@media (max-width: 480px) {
+  .ticker {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .ticker .dot { display: none; }
+}
+
 .hero-ctas {
   display: flex;
   flex-wrap: wrap;
