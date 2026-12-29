@@ -19,11 +19,48 @@
     status.innerHTML = html;
   };
 
+  const SENT = 'Message sent. I usually reply within one business day.';
+  const NOT_SENT = 'Something went wrong. Email <a href="mailto:contact@burrowsapps.com">contact@burrowsapps.com</a> '
+    + 'or reach out on <a href="https://linkedin.com/company/burrows-applications" target="_blank" rel="noopener">LinkedIn</a>.';
+
+  // A form posted before this script ran comes back from the contact Worker as
+  // /?sent=1#contact or /?error=1#contact. Say how it went, then drop the
+  // parameter so that a reload or a shared link does not say it again.
+  const showReturn = () => {
+    const url = new URL(window.location.href);
+    const failed = url.searchParams.get('error') === '1';
+    if (!failed && url.searchParams.get('sent') !== '1') return;
+    if (failed) setStatus('error', NOT_SENT);
+    else setStatus('ok', SENT);
+    url.searchParams.delete('error');
+    url.searchParams.delete('sent');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    // #contact is the top of the section; on a phone the status is below the fold.
+    // Until the page has loaded, the browser scrolls back to #contact.
+    window.addEventListener('load', () => status.scrollIntoView({ block: 'center' }), { once: true });
+  };
+  showReturn();
+
   // Inline per-field errors — JS takes over from the native bubbles;
   // without JS the `required` attributes still guard the POST fallback.
   form.noValidate = true;
 
   const FIELDS = ['name', 'email', 'message'];
+
+  // The optional selects, with the label each choice gets in the message.
+  const PROMPTS = { projectType: 'Project type', platform: 'Platform', timeline: 'Timeline' };
+  const choicesOf = (name) => [...form.elements[name].options].map(({ value }) => value).filter(Boolean);
+
+  // Puts the choices above the message, one per line, since the contact Worker
+  // accepts only a name, an email, and a message. It refuses a message over
+  // 5,000 characters; the message box's maxlength leaves room for these lines.
+  const composeMessage = () => {
+    const chosen = Object.entries(PROMPTS)
+      .filter(([name]) => form.elements[name].value)
+      .map(([name, label]) => `${label}: ${form.elements[name].value}\n`);
+    const message = form.elements.message.value.trim();
+    return chosen.length > 0 ? `${chosen.join('')}\n${message}` : message;
+  };
 
   const messageFor = (input) => {
     if (input.validity.valueMissing) {
@@ -37,6 +74,14 @@
     return input.validationMessage;
   };
 
+  // What is wrong with a field's value, or ''.
+  const problemWith = (input) => {
+    if (!input.validity.valid) return messageFor(input);
+    // maxlength is not enforced on values set from script.
+    if (input.maxLength > 0 && input.value.length > input.maxLength) return `Must be at most ${input.maxLength} characters.`;
+    return '';
+  };
+
   const setFieldError = (input, message) => {
     const error = document.getElementById(`${input.id}-error`);
     input.closest('.field').classList.toggle('invalid', Boolean(message));
@@ -48,7 +93,7 @@
     let firstInvalid = null;
     for (const name of FIELDS) {
       const input = form.elements[name];
-      const message = input.validity.valid ? '' : messageFor(input);
+      const message = problemWith(input);
       setFieldError(input, message);
       if (message && !firstInvalid) firstInvalid = input;
     }
@@ -184,7 +229,7 @@
     const values = {
       name: form.name.value.trim(),
       email: form.email.value.trim(),
-      message: form.message.value.trim(),
+      message: composeMessage(),
       company: form.company.value,
     };
 
@@ -220,11 +265,9 @@
     const sent = Boolean(response && response.ok);
     if (sent) {
       form.reset();
-      setStatus('ok', "Message sent — thanks. I'll get back to you soon.");
+      setStatus('ok', SENT);
     } else {
-      setStatus('error',
-        'Something went wrong. Email <a href="mailto:contact@burrowsapps.com">contact@burrowsapps.com</a> '
-        + 'or reach out on <a href="https://linkedin.com/company/burrows-applications" target="_blank" rel="noopener">LinkedIn</a>.');
+      setStatus('error', NOT_SENT);
     }
     submit.disabled = false;
     submit.textContent = 'Send message';
@@ -261,29 +304,34 @@
     if (sending) {
       return { status: 'busy', message: 'Another message is being sent. Wait for it to finish, then try again.' };
     }
-    // An earlier call's request to review does not describe this one.
-    setStatus('', '');
     const values = input && typeof input === 'object' ? input : {};
-    // Trimmed here, as a submit trims, so whitespace-only input is reported as
-    // missing to the agent and not later to the visitor.
-    for (const name of FIELDS) {
-      form.elements[name].value = typeof values[name] === 'string' ? values[name].trim() : '';
-    }
-    const valid = validate();
+    const accepted = {};
     const errors = {};
+    // Everything is checked before the form is touched, so a call with a mistake
+    // leaves what the visitor wrote as it was. The fields are checked on copies,
+    // which have the same limits. Trimmed here, as a submit trims, so
+    // whitespace-only input is reported as missing to the agent and not later to
+    // the visitor.
     for (const name of FIELDS) {
-      const field = form.elements[name];
-      if (!field.validity.valid) {
-        errors[name] = messageFor(field);
-      } else if (field.maxLength > 0 && field.value.length > field.maxLength) {
-        // maxlength is not enforced on values set from script.
-        errors[name] = `Must be at most ${field.maxLength} characters.`;
-        setFieldError(field, errors[name]);
+      const copy = form.elements[name].cloneNode();
+      copy.value = typeof values[name] === 'string' ? values[name].trim() : '';
+      accepted[name] = copy.value;
+      const problem = problemWith(copy);
+      if (problem) errors[name] = problem;
+    }
+    for (const name of Object.keys(PROMPTS)) {
+      const value = values[name] ?? '';
+      accepted[name] = value;
+      if (value !== '' && !choicesOf(name).includes(value)) {
+        errors[name] = `Leave it out, or use one of: ${choicesOf(name).join('; ')}.`;
       }
     }
-    if (!valid || Object.keys(errors).length > 0) {
+    if (Object.keys(errors).length > 0) {
       return { status: 'invalid', message: 'The form is not ready to send. Fix the listed fields and try again.', errors };
     }
+    for (const [name, value] of Object.entries(accepted)) form.elements[name].value = value;
+    // Errors of the draft that was there do not describe this one.
+    for (const name of FIELDS) setFieldError(form.elements[name], '');
     // Filling the fields from script fires none of the form's events, so the
     // security check is started here to be ready for the visitor's click.
     startTurnstile();
@@ -313,7 +361,10 @@
           properties: {
             name: { type: 'string', description: "The sender's name.", minLength: 1, maxLength: 200 },
             email: { type: 'string', format: 'email', description: 'Email address the reply should go to.', maxLength: 254 },
-            message: { type: 'string', description: 'What the sender wants to discuss, such as the project and timeline.', minLength: 1, maxLength: 5000 },
+            message: { type: 'string', description: 'What the sender wants to discuss, such as the project and its goals.', minLength: 1, maxLength: form.elements.message.maxLength },
+            projectType: { type: 'string', description: 'Optional. The kind of work.', enum: choicesOf('projectType') },
+            platform: { type: 'string', description: 'Optional. The platform the work is for.', enum: choicesOf('platform') },
+            timeline: { type: 'string', description: 'Optional. When the work is needed.', enum: choicesOf('timeline') },
           },
           required: ['name', 'email', 'message'],
           additionalProperties: false,

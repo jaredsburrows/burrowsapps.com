@@ -113,7 +113,7 @@ test("a second call before the visitor submits replaces the first draft and stil
   assert.equal(dom.fetchCalls.length, 0);
 });
 
-test("an invalid call asks for no review and takes back an earlier request for one", async () => {
+test("an invalid call asks for no review and leaves an earlier draft with its request for one", async () => {
   const { dom, tool } = pageWithTool({ lazy: true });
   const first = plain(await tool.execute({ ...VALID, email: "nope" }));
   assert.equal(first.status, "invalid");
@@ -123,8 +123,9 @@ test("an invalid call asks for no review and takes back an earlier request for o
   assert.equal(dom.scripts.length, 0);
   await tool.execute({ ...VALID });
   assert.equal(dom.status.innerHTML, REVIEW);
-  assert.equal((await tool.execute({ ...VALID, message: "" })).status, "invalid");
-  assert.equal(dom.status.innerHTML, "");
+  assert.equal((await tool.execute({ ...OTHER, message: "" })).status, "invalid");
+  assert.deepEqual(values(dom), VALID);
+  assert.equal(dom.status.innerHTML, REVIEW);
   assert.equal(dom.fetchCalls.length, 0);
 });
 

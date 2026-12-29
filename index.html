@@ -47,7 +47,7 @@
   <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
   <meta name="theme-color" content="#fbfaf7">
 
-  <link rel="stylesheet" href="/static/css/home.css?v=1c7556fe65" type="text/css">
+  <link rel="stylesheet" href="/static/css/home.css?v=e1e3756cc7" type="text/css">
 
   <script type="application/ld+json">
   {
@@ -431,10 +431,49 @@
               <p class="field-error" id="cf-email-error"></p>
             </div>
           </div>
+          <!-- Optional. static/js/home.js puts what is chosen at the top of the message, which
+               is why the message box stops short of the contact Worker's 5,000 characters. -->
+          <div class="field-row prompts">
+            <div class="field">
+              <label for="cf-project-type">PROJECT TYPE (OPTIONAL)</label>
+              <select id="cf-project-type" name="projectType">
+                <option value="">Not sure yet</option>
+                <option>Mobile app</option>
+                <option>App migration</option>
+                <option>Website</option>
+                <option>SEO</option>
+                <option>AI integration</option>
+                <option>Codebase modernization</option>
+                <option>Security analysis</option>
+                <option>Something else</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cf-platform">PLATFORM (OPTIONAL)</label>
+              <select id="cf-platform" name="platform">
+                <option value="">No preference</option>
+                <option>Android</option>
+                <option>iOS</option>
+                <option>Android and iOS</option>
+                <option>Web</option>
+                <option>Android, iOS, and web</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cf-timeline">TIMELINE (OPTIONAL)</label>
+              <select id="cf-timeline" name="timeline">
+                <option value="">No fixed date</option>
+                <option>As soon as possible</option>
+                <option>Within 3 months</option>
+                <option>In 3 to 6 months</option>
+                <option>Just exploring</option>
+              </select>
+            </div>
+          </div>
           <div class="field">
             <label for="cf-message">MESSAGE</label>
             <textarea id="cf-message" name="message" placeholder="Tell me about your project…"
-                      rows="4" maxlength="5000" required aria-describedby="cf-message-error"></textarea>
+                      rows="4" maxlength="4800" required aria-describedby="cf-message-error"></textarea>
             <p class="field-error" id="cf-message-error"></p>
           </div>
           <div class="hp" aria-hidden="true">
@@ -449,6 +488,7 @@
                unless Cloudflare needs the visitor to click it. -->
           <div id="cf-turnstile" data-sitekey="0x4AAAAAAGPZpbyrFCcl6Qca"
                data-action="contact" data-size="flexible" data-appearance="interaction-only"></div>
+          <p class="form-note">I usually reply within one business day.</p>
           <button type="submit" id="cf-submit">Send message</button>
           <p class="form-status" id="cf-status" role="status" aria-live="polite"></p>
         </form>
@@ -472,7 +512,7 @@
     </div>
   </footer>
 
-  <script src="/static/js/home.js?v=77cd29b2cb" defer></script>
+  <script src="/static/js/home.js?v=ffcc05635c" defer></script>
   <script src="/static/js/year.js?v=222ad7b0a2" defer></script>
 </body>
 </html>

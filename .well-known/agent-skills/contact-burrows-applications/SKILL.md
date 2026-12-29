@@ -31,17 +31,18 @@ Website: https://burrowsapps.com/
 
 ## How to get in touch
 
-1. Contact form at https://burrowsapps.com/#contact. All three fields are required:
+1. Contact form at https://burrowsapps.com/#contact. `name`, `email`, and `message` are required; the rest are optional:
    - `name`: the sender's name, up to 200 characters
    - `email`: the address a reply should go to, up to 254 characters
-   - `message`: what the sender wants to discuss, up to 5,000 characters
+   - `message`: what the sender wants to discuss, up to 4,800 characters
+   - `projectType`, `platform`, `timeline`: one of the choices the form lists for each
 2. Email: contact@burrowsapps.com
 3. LinkedIn: https://linkedin.com/company/burrows-applications
 4. X / Twitter: https://x.com/burrowsapps
 
 ### If you are running in the user's browser
 
-On https://burrowsapps.com/ the page registers a WebMCP tool named `send_contact_message` that takes the same three fields. Calling it fills in the contact form, brings the form into view, and returns `awaiting_confirmation`. It does not send the message: ask the user to review the form and press "Send message". Only the user can send it.
+On https://burrowsapps.com/ the page registers a WebMCP tool named `send_contact_message` that takes the same fields and lists the choices in its input schema. Calling it fills in the contact form, brings the form into view, and returns `awaiting_confirmation`. It does not send the message: ask the user to review the form and press "Send message". Only the user can send it.
 
 ### If you are not in a browser
 

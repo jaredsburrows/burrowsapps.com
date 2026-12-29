@@ -28,7 +28,7 @@ const PAIRS: readonly Pair[] = [
       // The hero ticker, a <div> of <span>s rather than a paragraph.
       "Specialties: native mobile · cross-platform · web",
       // Contact details an agent cannot get from the form markup.
-      "- Contact form: https://burrowsapps.com/#contact (name, email, and message are all required)",
+      "- Contact form: https://burrowsapps.com/#contact (name, email, and message are required; project type, platform, and timeline are optional)",
       "- Email: [contact@burrowsapps.com](mailto:contact@burrowsapps.com)",
       "- LinkedIn: https://linkedin.com/company/burrows-applications",
       "- X / Twitter: https://x.com/burrowsapps",
