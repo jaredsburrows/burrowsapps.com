@@ -25,6 +25,7 @@ export const PUBLISHED_FILES: readonly string[] = [
   "favicon.ico",
   "index.html",
   "index.md",
+  "llms.txt",
   "mcp/server-card",
   "privacy.html",
   "privacy.md",

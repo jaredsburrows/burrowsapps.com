@@ -151,6 +151,10 @@
 /.well-known/agent-skills/contact-burrows-applications/SKILL.md
   Content-Type: text/markdown; charset=utf-8
 
+# The guide for language models. As above, the type is stated for its charset.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
 # Documents written by workers/agent-readiness/tools/write-documents.ts.
 # The first four have no file extension, so no type is inferred for them: the
 # Content-Type lines here are what make them usable.
