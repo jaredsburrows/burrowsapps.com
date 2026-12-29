@@ -535,6 +535,12 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   padding: clamp(22px, 3vw, 32px);
 }
 
+.form-card noscript p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

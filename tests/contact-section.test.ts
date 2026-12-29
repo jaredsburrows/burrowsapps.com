@@ -25,8 +25,9 @@ const ruleBody = async (selector: string): Promise<string> => {
   return bodies[0];
 };
 
+// The form's <noscript> note repeats the address; tests/contact-worker.test.ts covers it.
 test("the contact section has one mailto link, and its text is the address itself", async () => {
-  const links = [...(await contactSection()).matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+  const links = [...(await contactSection()).replace(/<noscript>[\s\S]*?<\/noscript>/, "").matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
     .map(([, attributes, text]) => ({ attributes: attributes.trim(), text }))
     .filter(({ attributes }) => /mailto:/i.test(attributes));
   assert.deepEqual(links, [{ attributes: `class="contact-alt" href="mailto:${ADDRESS}"`, text: ADDRESS }]);
