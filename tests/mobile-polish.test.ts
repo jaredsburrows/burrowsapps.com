@@ -51,11 +51,11 @@ const SMALL_PHONES = "@media (max-width: 360px)";
 
 test("N1: the section links are never hidden", async () => {
   const rules = await homeRules();
-  assert.ok(rules.some(({ selectors }) => selectors.includes(".nav-links .nav-section")), "no .nav-section rule");
+  assert.ok(rules.some(({ selectors }) => selectors.includes(".nav-links .text-link")), "no .text-link rule");
   for (const { media, selectors, declarations } of rules) {
     if (declarations.get("display") !== "none") continue;
     for (const selector of selectors) {
-      assert.doesNotMatch(selector, /\.nav-section$/, `${selector} is hidden in ${media ?? "the top level"}`);
+      assert.doesNotMatch(selector, /\.(nav-section|text-link)$/, `${selector} is hidden in ${media ?? "the top level"}`);
     }
   }
 });
