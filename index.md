@@ -101,5 +101,8 @@ I usually reply within one business day.
 
 ## More
 
+- [How I build iOS apps](https://burrowsapps.com/services/ios-app-development.html)
+- [How I build Android apps](https://burrowsapps.com/services/android-app-development.html)
+- [What Kotlin Multiplatform shares](https://burrowsapps.com/services/kotlin-multiplatform.html)
 - [Privacy Policy](https://burrowsapps.com/privacy.html)
 - [Terms of Use](https://burrowsapps.com/terms.html)

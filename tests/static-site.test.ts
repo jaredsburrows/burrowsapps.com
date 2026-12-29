@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { HTML_PAGES } from "./support/pages.ts";
+import { HTML_PAGES, LEGAL_PAGES, SERVICE_PAGES } from "./support/pages.ts";
 import { assetsIgnore, PUBLISHED_FILES, publishedFolders } from "./support/published-files.ts";
 import {
   assetFetch,
@@ -20,6 +20,7 @@ import {
 const REPO = new URL("../", import.meta.url);
 const SITE = "https://burrowsapps.com";
 const get = (path: string, init?: RequestInit): Promise<Response> => site(new Request(`${SITE}${path}`, init));
+const SUBPAGES = [...LEGAL_PAGES, ...SERVICE_PAGES];
 const NOT_FOUND_PAGE = readFileSync(new URL("404.html", REPO), "utf8");
 
 const TO_PUBLISH = "to publish a file, add it to PUBLISHED_FILES in tests/support/published-files.ts and run node tests/support/write-assetsignore.ts";
@@ -105,7 +106,7 @@ test("every _headers rule with an exact path names a published file", async () =
 });
 
 test("the pages get no cache lifetime, Link, or Vary from _headers", async () => {
-  for (const path of ["/", "/index.html", "/privacy", "/privacy.html", "/terms", "/terms.html"]) {
+  for (const path of ["/", "/index.html", ...SUBPAGES.flatMap((page) => [`/${page}`, servedPath(page)])]) {
     const extra = headerRules().filter((rule) => rule.pattern !== "/*" && ruleMatches(rule.pattern, path));
     for (const rule of extra) {
       assert.deepEqual(rule.headers.map(([name]) => name), ["Content-Type"], `${rule.pattern} sets more than Content-Type`);
@@ -118,7 +119,7 @@ test("the pages get no cache lifetime, Link, or Vary from _headers", async () =>
 });
 
 test("the markdown files are served as text/markdown with UTF-8 and CORS", async () => {
-  for (const path of ["/index.md", "/privacy.md", "/terms.md", "/auth.md", "/developers.md", "/.well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
+  for (const path of ["/index.md", ...SUBPAGES.map((page) => `/${page.replace(/\.html$/, ".md")}`), "/auth.md", "/developers.md", "/.well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8", path);
@@ -229,7 +230,7 @@ test("the 404 page carries the headers of the /* rule", async () => {
 });
 
 test("the decorated pages carry nosniff from the /* rule through the binding", async () => {
-  for (const path of ["/", "/privacy.html", "/terms.html"]) {
+  for (const path of ["/", ...SUBPAGES.map((page) => `/${page}`)]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff", path);
@@ -253,7 +254,7 @@ const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 };
 
 test("the pages, the 404 page, and static files carry the browser security headers", async () => {
-  for (const path of ["/", "/privacy.html", "/terms.html", "/404", "/nope", "/static/js/home.js", "/robots.txt", "/.well-known/ai-catalog.json"]) {
+  for (const path of ["/", ...SUBPAGES.map((page) => `/${page}`), "/404", "/nope", "/static/js/home.js", "/robots.txt", "/.well-known/ai-catalog.json"]) {
     const response = await get(path, { headers: { "Sec-Fetch-Mode": "navigate" } });
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       assert.equal(response.headers.get(name), value, `${path} ${name}`);
@@ -268,7 +269,7 @@ test("Cross-Origin-Embedder-Policy is not set: it would block Analytics and Turn
 });
 
 test("the pages are served as HTML with a UTF-8 charset", async () => {
-  for (const path of ["/", "/privacy.html", "/terms.html", "/404"]) {
+  for (const path of ["/", ...SUBPAGES.map((page) => `/${page}`), "/404"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8", path);

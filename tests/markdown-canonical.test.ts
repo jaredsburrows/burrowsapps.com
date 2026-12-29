@@ -49,7 +49,7 @@ test("MC4: markdown negotiated at a page's own URL keeps that page's links and g
 });
 
 test("MC5: no page and no other kind of file is noindex by header or carries a canonical one", async () => {
-  for (const path of ["/", "/privacy.html", "/terms.html", "/robots.txt", "/sitemap.xml", "/static/js/home.js", "/.well-known/api-catalog"]) {
+  for (const path of [...Object.keys(PAGES), "/robots.txt", "/sitemap.xml", "/static/js/home.js", "/.well-known/api-catalog"]) {
     const { headers } = await get(path);
     assert.equal(headers.get("X-Robots-Tag"), null, path);
     assert.ok(!(headers.get("Link") ?? "").includes("canonical"), path);

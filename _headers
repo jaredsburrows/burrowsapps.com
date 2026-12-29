@@ -1,7 +1,6 @@
 # Read by Cloudflare at deploy time and not served. It applies to static
-# files, including the three pages the Worker reads through its ASSETS binding
-# (/, /privacy.html, and /terms.html get the /* rule and their Content-Type
-# rule). Responses the Worker builds itself
+# files, including the pages the Worker reads through its ASSETS binding (they
+# get the /* rule and their Content-Type rule). Responses the Worker builds itself
 # (/mcp, /a2a, /api/v1, the markdown variants) set their own headers in code.
 #
 # When several rules match one URL, their values for the same header are joined
@@ -45,8 +44,8 @@
 # "text/css", "text/javascript"): no charset, so the browser falls back to the
 # <meta charset> in each file. Stated here so the header carries it too.
 # "/", "/privacy", and "/terms" are what the Worker reads through its binding
-# for "/", "/privacy.html", and "/terms.html", so these rules reach all three
-# pages. A visitor's own request for "/privacy", "/privacy/", or "/index.html"
+# for "/", "/privacy.html", and "/terms.html", and the same goes for the service
+# pages, so these rules reach every page. A visitor's own request for "/privacy", "/privacy/", or "/index.html"
 # does not reach them: the Worker answers it with a redirect to the page's URL.
 # A path with no file gets 404.html under its own path, which no exact rule can
 # name; that page has its <meta charset> in its first line of <head>.
@@ -57,6 +56,15 @@
   Content-Type: text/html; charset=utf-8
 
 /terms
+  Content-Type: text/html; charset=utf-8
+
+/services/android-app-development
+  Content-Type: text/html; charset=utf-8
+
+/services/ios-app-development
+  Content-Type: text/html; charset=utf-8
+
+/services/kotlin-multiplatform
   Content-Type: text/html; charset=utf-8
 
 /404
@@ -102,6 +110,18 @@
 /terms.md
   Content-Type: text/markdown; charset=utf-8
   Link: <https://burrowsapps.com/terms.html>; rel="canonical"
+
+/services/android-app-development.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/services/android-app-development.html>; rel="canonical"
+
+/services/ios-app-development.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/services/ios-app-development.html>; rel="canonical"
+
+/services/kotlin-multiplatform.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://burrowsapps.com/services/kotlin-multiplatform.html>; rel="canonical"
 
 /auth.md
   Content-Type: text/markdown; charset=utf-8

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { COMPANY, SERVICES, SERVICE_CATEGORIES } from "../workers/agent-readiness/facts.ts";
 import { decodeEntities, mainOf, textOf } from "./support/html-text.ts";
-import { HTML_PAGES } from "./support/pages.ts";
+import { HTML_PAGES, SERVICE_PAGES } from "./support/pages.ts";
 import { isPublished, site } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
@@ -230,9 +230,9 @@ test("F1: the pages share one versioned stylesheet link to a published file", as
   assert.ok(isPublished(href.slice(1).split("?")[0]), `${href} is not a published file`);
 });
 
-test("F2: the section links on the privacy, terms, and 404 pages name ids on the homepage", async () => {
+test("F2: the section links on every other page name ids on the homepage", async () => {
   const ids = new Set(idsOf(await read("index.html")));
-  for (const page of ["privacy.html", "terms.html", "404.html"]) {
+  for (const page of HTML_PAGES.filter((name) => name !== "index.html")) {
     const targets = [...(await read(page)).matchAll(/href="\/#([^"]*)"/g)].map(([, target]) => target);
     for (const target of targets) assert.ok(ids.has(target), `${page} links /#${target}, which names no id`);
     for (const section of ["services", "technologies"]) {
@@ -304,12 +304,19 @@ test("E1: the homepage has one structured-data block, and it parses", async () =
   assert.doesNotThrow(() => JSON.parse(blocks[0]));
 });
 
-test("E2: the offer catalog lists SERVICES, in order", async () => {
+test("E2: the offer catalog lists SERVICES, in order, and names each service's page as that page names itself", async () => {
   const data = structuredData(await read("index.html"));
+  // The Service node of each service page, by the service's name.
+  const pages = await Promise.all(SERVICE_PAGES.map(async (page) => nodeOf(await read(page), "Service")));
   assert.deepEqual(
     data.hasOfferCatalog.itemListElement,
-    SERVICES.map(({ name, description }) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, description } })),
+    SERVICES.map(({ name, description }) => {
+      const own = pages.find((service) => service.name === name);
+      const page = own ? { "@id": own["@id"], url: own.url } : {};
+      return { "@type": "Offer", itemOffered: { "@type": "Service", name, description, ...page } };
+    }),
   );
+  assert.equal(data.hasOfferCatalog.itemListElement.filter(({ itemOffered }) => "@id" in itemOffered).length, SERVICE_PAGES.length);
 });
 
 test("E3: knowsAbout has every chip, 20 entries, no duplicate, and none of the removed entries", async () => {
@@ -469,6 +476,12 @@ test("G3: no images, media, inline styles, or quotations, or iframes", async () 
 const pageTexts = async (): Promise<{ label: string; text: string }[]> => [
   { label: "the <main> of index.html", text: textOf(mainOf(await read("index.html"))) },
   { label: "index.md", text: await read("index.md") },
+  ...(await Promise.all(
+    SERVICE_PAGES.map(async (page) => [
+      { label: `the <main> of ${page}`, text: textOf(mainOf(await read(page))) },
+      { label: `the markdown copy of ${page}`, text: await read(page.replace(/\.html$/, ".md")) },
+    ]),
+  )).flat(),
 ];
 
 const CLAIMS: readonly RegExp[] = [
@@ -490,7 +503,7 @@ const CLAIMS: readonly RegExp[] = [
 // The one sentence that says "clients" (tests/location.test.ts): it names none.
 const withoutLocation = (text: string): string => text.replace(COMPANY.location, "");
 
-test("G4: the homepage makes no numeric claim, names no client, and boasts of nothing", async () => {
+test("G4: the homepage and the service pages make no numeric claim, name no client, and boast of nothing", async () => {
   for (const { label, text } of await pageTexts()) {
     for (const claim of CLAIMS) assert.doesNotMatch(withoutLocation(text), claim, `${label} matches ${claim}`);
   }
@@ -498,7 +511,7 @@ test("G4: the homepage makes no numeric claim, names no client, and boasts of no
 
 const BRITISH = ["modernis", "organis", "optimis", "specialis", "behaviour", "colour", "centre", "licence"];
 
-test("G5: the homepage is written in American English", async () => {
+test("G5: the homepage and the service pages are written in American English", async () => {
   for (const { label, text } of await pageTexts()) {
     for (const spelling of BRITISH) assert.ok(!text.toLowerCase().includes(spelling), `${label} has "${spelling}"`);
   }
@@ -509,18 +522,20 @@ const FOUNDER_PROFILE = "https://github.com/jaredsburrows";
 
 const VENDORS = ["cloudflare", "fastly", "github", "gradle", "koin"];
 
-test("G6: no host or CI vendor is named in the homepage text, its head, or its structured data", async () => {
-  const html = await read("index.html");
-  const texts = [
-    ...(await pageTexts()),
-    { label: "the title", text: titleOf(html) },
-    { label: "the meta description", text: metaContent(html, "name", "description") },
-    { label: "og:description", text: metaContent(html, "property", "og:description") },
-    { label: "twitter:description", text: metaContent(html, "name", "twitter:description") },
-    ...strings(structuredData(html))
-      .filter((text) => text !== FOUNDER_PROFILE)
-      .map((text) => ({ label: "the structured data", text })),
-  ];
+test("G6: no host or CI vendor is named in the text, head, or structured data of the homepage and the service pages", async () => {
+  const texts = await pageTexts();
+  for (const page of ["index.html", ...SERVICE_PAGES]) {
+    const html = await read(page);
+    texts.push(
+      { label: `the title of ${page}`, text: titleOf(html) },
+      { label: `the meta description of ${page}`, text: metaContent(html, "name", "description") },
+      { label: `og:description of ${page}`, text: metaContent(html, "property", "og:description") },
+      { label: `twitter:description of ${page}`, text: metaContent(html, "name", "twitter:description") },
+      ...strings(graphOf(html))
+        .filter((text) => text !== FOUNDER_PROFILE)
+        .map((text) => ({ label: `the structured data of ${page}`, text })),
+    );
+  }
   for (const { label, text } of texts) {
     for (const vendor of VENDORS) assert.ok(!text.toLowerCase().includes(vendor), `${label} names ${vendor}: "${text}"`);
   }

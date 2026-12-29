@@ -148,14 +148,19 @@ test("handle: markdown on www is fetched from www", async () => {
   assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
 });
 
-// The two legal pages: each is read from the path the asset router serves it
+const SERVICES = Object.entries(PAGES)
+  .filter(([path]) => path.startsWith("/services/"))
+  .map(([path, { asset, markdown }]) => ({ path, asset, markdown }));
+
+// The pages other than the homepage: each is read from the path the asset router serves it
 // at, and links only its own markdown alternate.
-const LEGAL = [
+const SUBPAGES = [
   { path: "/privacy.html", asset: "/privacy", markdown: "/privacy.md" },
   { path: "/terms.html", asset: "/terms", markdown: "/terms.md" },
-] as const;
+  ...SERVICES,
+];
 
-for (const { path, asset, markdown: markdownPath } of LEGAL) {
+for (const { path, asset, markdown: markdownPath } of SUBPAGES) {
   const links = formatLinks(PAGES[path].links);
 
   test(`handle: ${path} serves ${markdownPath} and links only its alternate`, async () => {
@@ -414,7 +419,7 @@ test("handle: an origin Vary of * is left as *", async () => {
 });
 
 test("handle: the markdown response is never storable, whatever the origin says", async () => {
-  for (const path of ["/", "/privacy.html", "/terms.html"]) {
+  for (const path of ["/", ...SUBPAGES.map((page) => page.path)]) {
     const file = PAGES[path].markdown;
     const origin = stubOrigin({ [`https://burrowsapps.com${file}`]: markdownFile() });
     const response = await handle(get(`https://burrowsapps.com${path}`, "text/markdown"), origin.fetch);

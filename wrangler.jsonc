@@ -35,22 +35,23 @@
     // The repository root is the site. .assetsignore is an allowlist of the
     // files that are published; nothing else is uploaded.
     "directory": ".",
-    // env.ASSETS.fetch(): how the Worker reads the three pages, their markdown
+    // env.ASSETS.fetch(): how the Worker reads the pages, their markdown
     // versions, and the 404 page.
     "binding": "ASSETS",
     // The default, written out because handler.ts depends on it: asked for
     // "/privacy.html" as a plain file, the asset router answers with a 307 to
     // "/privacy". The Worker runs first on that path and reads "/privacy";
-    // likewise "/terms.html" and "/terms".
+    // likewise for "/terms.html" and the service pages.
     "html_handling": "auto-trailing-slash",
     // A path with no file gets 404.html with status 404.
     "not_found_handling": "404-page",
     // The paths that need code. The query string is not part of the match, so
     // "/?sent=1" and "/?utm_source=x" run the Worker like "/".
-    //   /, /privacy.html, /terms.html
+    //   /, /privacy.html, /terms.html, /services/<name>.html
     //                      Link headers, and markdown for Accept: text/markdown
-    //   /index.html, /index, /privacy, /privacy/, /terms, /terms/
-    //                      a 301 to /, /privacy.html, or /terms.html, so each
+    //   /index.html, /index, and each page's path with no .html, or with a
+    //   slash in its place
+    //                      a 301 to the page's one address, so each
     //                      page has one address. The Worker reads the files at
     //                      /, /privacy, and /terms: a read through env.ASSETS
     //                      goes to the asset router and not through this list.
@@ -66,6 +67,9 @@
       "/", "/index.html", "/index",
       "/privacy.html", "/privacy", "/privacy/",
       "/terms.html", "/terms", "/terms/",
+      "/services/android-app-development.html", "/services/android-app-development", "/services/android-app-development/",
+      "/services/ios-app-development.html", "/services/ios-app-development", "/services/ios-app-development/",
+      "/services/kotlin-multiplatform.html", "/services/kotlin-multiplatform", "/services/kotlin-multiplatform/",
       "/security.txt",
       "/mcp", "/a2a", "/api/v1", "/api/v1/*"
     ]

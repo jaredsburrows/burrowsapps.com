@@ -16,6 +16,9 @@ const RUN_WORKER_FIRST = [
   "/", "/index.html", "/index",
   "/privacy.html", "/privacy", "/privacy/",
   "/terms.html", "/terms", "/terms/",
+  "/services/android-app-development.html", "/services/android-app-development", "/services/android-app-development/",
+  "/services/ios-app-development.html", "/services/ios-app-development", "/services/ios-app-development/",
+  "/services/kotlin-multiplatform.html", "/services/kotlin-multiplatform", "/services/kotlin-multiplatform/",
   "/security.txt",
   "/mcp", "/a2a", "/api/v1", "/api/v1/*",
 ];

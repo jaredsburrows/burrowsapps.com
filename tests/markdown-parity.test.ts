@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { collapse, decodeEntities, mainOf, stripTags } from "./support/html-text.ts";
+import { SERVICE_PAGES } from "./support/pages.ts";
 
 const REPO = new URL("../", import.meta.url);
 
@@ -32,8 +33,11 @@ const PAIRS: readonly Pair[] = [
       "- Email: [contact@burrowsapps.com](mailto:contact@burrowsapps.com)",
       "- LinkedIn: https://linkedin.com/company/burrows-applications",
       "- X / Twitter: https://x.com/burrowsapps",
-      // The footer links to the privacy policy and the terms of use.
+      // The footer links to the privacy policy and the terms of use, and the links on the service cards.
       "## More",
+      "- [How I build iOS apps](https://burrowsapps.com/services/ios-app-development.html)",
+      "- [How I build Android apps](https://burrowsapps.com/services/android-app-development.html)",
+      "- [What Kotlin Multiplatform shares](https://burrowsapps.com/services/kotlin-multiplatform.html)",
       "- [Privacy Policy](https://burrowsapps.com/privacy.html)",
       "- [Terms of Use](https://burrowsapps.com/terms.html)",
     ],
@@ -57,6 +61,8 @@ const PAIRS: readonly Pair[] = [
     // The HTML writes the revision line in capitals as a visual style.
     caseOnly: ["Last revised · November 30, 2026"],
   },
+  // The service pages: the copy is the page's text and nothing else.
+  ...SERVICE_PAGES.map((html) => ({ html, markdown: html.replace(/\.html$/, ".md"), mustContain: [], added: [], caseOnly: [] })),
 ];
 
 const normalize = (text: string): string => collapse(text).toLowerCase();
@@ -111,6 +117,9 @@ for (const pair of PAIRS) {
       } else if (href.startsWith("mailto:")) {
         const address = href.slice("mailto:".length).split("?")[0];
         assert.ok(source.includes(address), `${pair.markdown} is missing address ${address}`);
+      } else if (href.startsWith("/") && href !== "/") {
+        // A markdown file is read away from the site, so its links are absolute. "/" is the logo in the bar.
+        assert.ok(source.includes(`](https://burrowsapps.com${href})`), `${pair.markdown} is missing link ${href}`);
       }
     }
     for (const required of pair.mustContain) {

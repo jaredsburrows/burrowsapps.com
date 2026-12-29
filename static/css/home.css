@@ -399,6 +399,9 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 
 /* Same card as the contact form: page color on the panel, hairline border. */
 .service {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
   background: var(--bg);
   border: 1px solid rgba(22, 21, 15, 0.12);
@@ -428,6 +431,20 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   color: var(--muted);
   max-width: 560px;
   text-wrap: pretty;
+}
+
+/* On the cards of services with a page of their own: 44px tall, at the card's bottom edge. */
+.service-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: auto 0 -12px;
+  padding-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--accent);
 }
 
 /* How I work. role="list" in the HTML, as for the chips below. */
@@ -787,7 +804,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 .form-status.error { color: #a33b2e; }
 .form-status a { color: inherit; }
 
-/* ============ Subpages (privacy, 404) ============ */
+/* ============ Subpages (legal, services, 404) ============ */
 
 .page {
   padding: 24px clamp(20px, 4.5vw, 56px) 88px;
@@ -804,6 +821,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   font-size: clamp(34px, 4vw, 46px);
   font-weight: 600;
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .page .page-updated {
@@ -819,10 +837,12 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .page p,
-.page ul {
+.page ul,
+.page ol {
   margin: 14px 0 0;
   font-size: 16px;
   line-height: 1.65;
@@ -830,7 +850,8 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   text-wrap: pretty;
 }
 
-.page ul { padding-left: 22px; }
+.page ul,
+.page ol { padding-left: 22px; }
 
 .page li { margin-top: 8px; }
 
@@ -841,6 +862,40 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-color: var(--accent);
+}
+
+/* The service pages: a larger opening paragraph and headings than the legal texts. */
+.page .page-lede {
+  margin-top: 20px;
+  font-size: clamp(17px, 2vw, 19px);
+  line-height: 1.6;
+}
+
+.page-lede ~ h2,
+.page-cta h2 {
+  font-size: 24px;
+  letter-spacing: -0.015em;
+}
+
+.page strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.page-cta {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.page-cta h2 { margin-top: 0; }
+
+.page-cta .pill {
+  padding: 13px 26px;
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--bg);
+  text-decoration: none;
 }
 
 /* ============ Footer ============ */
