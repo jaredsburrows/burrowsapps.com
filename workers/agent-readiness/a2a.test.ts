@@ -246,7 +246,7 @@ test("SendMessage: text parts are joined before the rules run", async () => {
 
 test("SendMessage: the text part is rendered from the same facts as the data", async () => {
   const profile = await expectMessage(await send(say("company-profile")));
-  assert.equal(profile.parts[0].text, `${COMPANY.name}: ${COMPANY.description} Founded by ${COMPANY.founder}. Website: ${COMPANY.website}`);
+  assert.equal(profile.parts[0].text, `${COMPANY.name}: ${COMPANY.description} Founded by ${COMPANY.founder}. ${COMPANY.location} Website: ${COMPANY.website}`);
   const services = await expectMessage(await send(say("services")));
   for (const service of SERVICES) assert.ok(services.parts[0].text.includes(`- ${service.name}: ${service.description}`));
   const contact = await expectMessage(await send(say("contact-options")));

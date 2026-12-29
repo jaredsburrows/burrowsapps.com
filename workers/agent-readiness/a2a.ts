@@ -27,7 +27,7 @@ export const SKILLS: readonly Skill[] = [
   {
     id: "company-profile",
     name: "Company profile",
-    description: "What Burrows Applications is, what it specializes in, and who founded it. Chosen when the message asks who the company is or what it is about, or when metadata.skillId is company-profile. The reply is one text part and one JSON data part with the company profile.",
+    description: "What Burrows Applications is, what it specializes in, who founded it, and where it works. Chosen when the message asks who the company is or what it is about, or when metadata.skillId is company-profile. The reply is one text part and one JSON data part with the company profile.",
     tags: ["company", "profile", "software-development"],
     examples: ["Who is Burrows Applications?", "Tell me about the company"],
     inputModes: ["text/plain"],
@@ -73,7 +73,7 @@ export type Answer = { text: string; data: Record<string, unknown> };
 // The text is rendered from the same facts as the data.
 export const ANSWERS: Readonly<Record<string, () => Answer>> = {
   "company-profile": () => ({
-    text: `${COMPANY.name}: ${COMPANY.description} Founded by ${COMPANY.founder}. Website: ${COMPANY.website}`,
+    text: `${COMPANY.name}: ${COMPANY.description} Founded by ${COMPANY.founder}. ${COMPANY.location} Website: ${COMPANY.website}`,
     data: { ...COMPANY },
   }),
   services: () => ({

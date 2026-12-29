@@ -594,6 +594,16 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   text-wrap: pretty;
 }
 
+/* As the blurb above it, a step smaller. */
+.contact-location {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 420px;
+  text-wrap: pretty;
+}
+
 /* One link per line, 44px tall: the padding supplies the space between them. */
 .contact-alt {
   display: block;
