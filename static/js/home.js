@@ -1,11 +1,6 @@
 (() => {
   'use strict';
 
-  const nameInput = document.getElementById('cf-name');
-  if (nameInput) {
-    nameInput.placeholder = Math.random() < 0.5 ? 'John Doe' : 'Jane Doe';
-  }
-
   const form = document.getElementById('contact-form');
   if (!form) return;
 

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { ENDPOINT, TURNSTILE_TOKEN, createFakeDom, plain } from "./support/fake-dom.ts";
 import type { FakeDom } from "./support/fake-dom.ts";
 
@@ -41,7 +42,15 @@ test("without a modelContext the script runs and registers nothing", async () =>
   const dom = createFakeDom();
   assert.doesNotThrow(() => dom.run());
   assert.equal(dom.form.submitListeners.length, 1);
-  assert.ok(["John Doe", "Jane Doe"].includes(dom.fields.name.placeholder));
+});
+
+test("the name field keeps the one example in the page: the script does not change it", async () => {
+  const dom = createFakeDom();
+  dom.fields.name.placeholder = "from the page";
+  dom.run();
+  assert.equal(dom.fields.name.placeholder, "from the page");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /<input id="cf-name"[^>]*\splaceholder="John Doe"/);
 });
 
 type Tool = {
