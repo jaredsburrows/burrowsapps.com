@@ -37,22 +37,24 @@ export const PAGES: Readonly<Record<string, Page>> = {
   },
 };
 
-// A page's file is also served at its path without ".html" ("/privacy" for
-// privacy.html): that is where the Worker reads it through the binding. A
-// visitor who asks for that path is sent to the page's one public URL, so each
-// page has a single address. Derived from PAGES, so a page added there gets
-// its redirect with it.
+// The other paths a page's file answers to: "/privacy" and "/privacy/" for
+// privacy.html, "/index.html" and "/index" for the homepage. "/" is never one
+// of them: it is the homepage's own address.
+const otherPaths = ({ asset }: Page): string[] => (asset === "/" ? ["/index.html", "/index"] : [asset, `${asset}/`]);
+
+// A visitor who asks for one of those is sent straight to the page's one public
+// URL, so each page has a single address. The Worker itself reads the file at
+// page.asset through the binding, which does not come back through here.
+// Derived from PAGES, so a page added there gets its redirects with it.
 export const REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(PAGES)
-    .filter(([path, page]) => page.asset !== path)
-    .map(([path, page]) => [page.asset, path]),
+  Object.entries(PAGES).flatMap(([path, page]) => otherPaths(page).map((other) => [other, path])),
 );
 
 // A browser may keep a 301 that states no lifetime for good, and then it could
 // never be changed for that visitor. An hour keeps it cheap and changeable.
 const REDIRECT_CACHE = "public, max-age=3600";
 
-// The redirect for a GET or HEAD of a page's extensionless path, or null. The
+// The redirect for a GET or HEAD of a path in REDIRECTS, or null. The
 // Location is path-absolute, like the asset router's own redirects, so the
 // visitor stays on the host they asked. The query string is kept.
 export function redirectFor(request: Request): Response | null {

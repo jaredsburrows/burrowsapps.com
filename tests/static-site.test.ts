@@ -210,8 +210,8 @@ test("paths are case-sensitive", async () => {
 });
 
 test("the asset router's redirects keep the query string", async () => {
-  for (const [path, location] of [["/privacy/", "/privacy"], ["/terms/", "/terms"], ["/index.html?q=1", "/?q=1"], ["//", "/"], ["/404.html", "/404"]]) {
-    const response = await get(path);
+  for (const [path, location] of [["/privacy/", "/privacy"], ["/terms/", "/terms"], ["/index.html?q=1", "/?q=1"], ["/index?q=1", "/?q=1"], ["//?q=1", "/?q=1"], ["/404.html?q=1", "/404?q=1"]]) {
+    const response = await assetFetch(new Request(`${SITE}${path}`));
     assert.equal(response.status, 307, path);
     assert.equal(response.headers.get("Location"), location, path);
   }

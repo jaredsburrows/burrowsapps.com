@@ -1,6 +1,6 @@
 // Decides, for each request, whether the Worker answers it itself (an "owned"
-// path), decorates one of the three pages, redirects a page's extensionless
-// path to it, or hands it to the asset router.
+// path), decorates one of the three pages, redirects another spelling of a
+// page's path to it, or hands it to the asset router.
 //
 // The Worker is invoked only for the paths in assets.run_worker_first in
 // wrangler.jsonc and for requests that match no static file; the asset router
@@ -92,8 +92,9 @@ export async function route(request: Request, env: Env, deps: Deps): Promise<Res
   const url = new URL(request.url);
   if (url.hostname === SITE_HOST && isOwned(url.pathname)) return owned(request, env, deps, url);
 
-  // "/privacy" and "/terms": one hop to the page's public URL. The Worker's own
-  // read of those paths goes through the binding and never comes back here.
+  // "/index.html", "/privacy", "/privacy/", and the like: one hop to the page's
+  // public URL. The Worker's own read of a page goes through the binding and
+  // never comes back here.
   const redirect = redirectFor(request);
   if (redirect) return redirect;
 
