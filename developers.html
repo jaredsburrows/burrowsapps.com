@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D66SZ7FMWX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-D66SZ7FMWX', { cookie_flags: 'SameSite=Lax;Secure' });
+  </script>
+
+  <title>Public API, MCP Server, and A2A Agent | Burrows Applications</title>
+  <meta name="description"
+        content="The public API, MCP server, A2A agent, and WebMCP tool of burrowsapps.com, with examples to copy. No login, and the API, MCP, and A2A are read-only.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://burrowsapps.com/developers.html">
+  <link rel="alternate" type="text/markdown" href="/developers.md" title="Markdown version">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Burrows Applications">
+  <meta property="og:title" content="Public API, MCP Server, and A2A Agent | Burrows Applications">
+  <meta property="og:description"
+        content="The public API, MCP server, A2A agent, and WebMCP tool of burrowsapps.com, with examples to copy. No login, and the API, MCP, and A2A are read-only.">
+  <meta property="og:url" content="https://burrowsapps.com/developers.html">
+  <meta property="og:image" content="https://burrowsapps.com/static/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"
+        content="Burrows Applications homepage hero reading 'Android, iOS, and web apps for growing businesses.' under the tagline 'Software, built with care.'">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@burrowsapps">
+  <meta name="twitter:title" content="Public API, MCP Server, and A2A Agent | Burrows Applications">
+  <meta name="twitter:description"
+        content="The public API, MCP server, A2A agent, and WebMCP tool of burrowsapps.com, with examples to copy. No login, and the API, MCP, and A2A are read-only.">
+  <meta name="twitter:image" content="https://burrowsapps.com/static/img/og.jpg">
+  <meta name="twitter:image:alt"
+        content="Burrows Applications homepage hero reading 'Android, iOS, and web apps for growing businesses.' under the tagline 'Software, built with care.'">
+
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" type="image/x-icon">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="stylesheet" href="/static/css/home.css?v=c9ea0b33c6" type="text/css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://burrowsapps.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Developers",
+        "item": "https://burrowsapps.com/developers.html"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <nav class="nav" aria-label="Main">
+    <div class="shell nav-row">
+      <a class="brand" href="/">Burrows Apps.</a>
+      <div class="nav-links">
+        <a class="text-link nav-section" href="/#services">Services</a>
+        <a class="text-link nav-section" href="/#technologies">Technologies</a>
+        <a class="text-link" href="https://linkedin.com/company/burrows-applications"
+           target="_blank" rel="noopener">LinkedIn</a>
+        <a class="pill" href="/#contact">Get in touch</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="content" class="page">
+    <div class="page-inner">
+      <div class="eyebrow">DEVELOPERS</div>
+      <h1>Burrows Applications for developers and agents.</h1>
+      <p class="page-lede">Machine-readable ways to learn what Burrows Applications does and to
+        get in touch. Everything here is served from https://burrowsapps.com/.</p>
+      <p>I built these to put the protocols to work on a real site. For the same thing on your own
+        site, see <a href="/services/ai-integration.html">AI integration</a>.</p>
+
+      <h2>Public API (no authentication)</h2>
+      <p>Base URL: <code>https://burrowsapps.com/api/v1</code>. Read-only JSON, <code>GET</code>
+        and <code>HEAD</code> only, CORS enabled.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Endpoint</th><th scope="col">Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>GET /api/v1</code></td><td>An index of the endpoints below</td></tr>
+          <tr><td><code>GET /api/v1/company</code></td><td>Company profile, services, and contact options</td></tr>
+          <tr><td><code>GET /api/v1/services</code></td><td>The services the company offers, each with its category</td></tr>
+          <tr><td><code>GET /api/v1/status</code></td><td>Health check: <code>"status": "ok"</code> with the API version and the time</td></tr>
+          <tr><td><code>GET /api/v1/openapi.json</code></td><td>OpenAPI 3.1 description of this API</td></tr>
+        </tbody>
+      </table>
+      <p>From a terminal:</p>
+      <pre tabindex="0" role="group" aria-label="curl request to the API"><code>curl -s https://burrowsapps.com/api/v1/company</code></pre>
+      <p>From JavaScript, in a page on any site or on a server:</p>
+      <pre tabindex="0" role="group" aria-label="JavaScript request to the API"><code>const response = await fetch("https://burrowsapps.com/api/v1/services");
+const { services } = await response.json();
+
+for (const service of services) {
+  console.log(`${service.category}: ${service.name}`);
+}</code></pre>
+      <p>API catalog (RFC 9727):
+        <a href="/.well-known/api-catalog">https://burrowsapps.com/.well-known/api-catalog</a></p>
+
+      <h2>MCP server (no authentication)</h2>
+      <p>Endpoint: <code>https://burrowsapps.com/mcp</code>. Streamable HTTP, <code>POST</code>
+        only, JSON responses, stateless.</p>
+      <p>Protocol versions: <code>2026-07-28</code>, and <code>2025-11-25</code> and
+        <code>2025-06-18</code> through the <code>initialize</code> handshake.</p>
+      <p>Server card: <a href="/mcp/server-card">https://burrowsapps.com/mcp/server-card</a></p>
+      <p>Tools, all read-only and without arguments: <code>get_company_profile</code>,
+        <code>list_services</code>, <code>get_contact_options</code>.</p>
+      <p>An app that can add a remote MCP server needs only the endpoint. To call a tool by hand
+        with protocol version <code>2025-11-25</code>:</p>
+      <pre tabindex="0" role="group" aria-label="curl request that calls an MCP tool"><code>curl -s https://burrowsapps.com/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_services"}}'</code></pre>
+      <p>Version <code>2026-07-28</code> has no handshake. Each request names its version and
+        method in headers, and repeats the version in the body:</p>
+      <pre tabindex="0" role="group" aria-label="curl request with MCP version 2026-07-28"><code>curl -s https://burrowsapps.com/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: tools/list' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/list",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {}
+      }
+    }
+  }'</code></pre>
+
+      <h2>A2A agent (no authentication)</h2>
+      <p>Endpoint: <code>https://burrowsapps.com/a2a</code>. A2A protocol <code>1.0</code>,
+        JSON-RPC binding, <code>POST</code> only, stateless. Send the <code>A2A-Version:
+        1.0</code> header.</p>
+      <p>Agent Card:
+        <a href="/.well-known/agent-card.json">https://burrowsapps.com/.well-known/agent-card.json</a></p>
+      <p>Skills: <code>company-profile</code>, <code>services</code>,
+        <code>contact-options</code>. <code>SendMessage</code> answers with a message, never a
+        task; pick a skill with <code>metadata.skillId</code> or ask in plain words. No streaming,
+        no push notifications.</p>
+      <pre tabindex="0" role="group" aria-label="curl request that asks the A2A agent a question"><code>curl -s https://burrowsapps.com/a2a \
+  -H 'Content-Type: application/json' \
+  -H 'A2A-Version: 1.0' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "SendMessage",
+    "params": {
+      "message": {
+        "messageId": "m-1",
+        "role": "ROLE_USER",
+        "parts": [{ "text": "What does Burrows Applications build?" }]
+      }
+    }
+  }'</code></pre>
+      <p>The reply has two parts: the answer as text and the same facts as JSON. The agent picks
+        from fixed answers by keyword, so it does not generate text.</p>
+
+      <h2>WebMCP tool (in the browser)</h2>
+      <p>Agents in a browser: the homepage registers a WebMCP tool named
+        <code>send_contact_message</code>. It fills in the contact form and returns
+        <code>awaiting_confirmation</code>; the message is sent only when the person presses "Send
+        message".</p>
+      <p>It takes a name, an email address, and a message, and optionally the three choices the
+        form offers:</p>
+      <pre tabindex="0" role="group" aria-label="Input for the WebMCP tool"><code>{
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "message": "I would like an Android app for my shop.",
+  "projectType": "Mobile app",
+  "platform": "Android",
+  "timeline": "Within 3 months"
+}</code></pre>
+      <p>When something is wrong with the input, the status is <code>invalid</code> and
+        <code>errors</code> names each field to fix.</p>
+
+      <h2>No login</h2>
+      <p>Nothing here needs a credential, and none is offered. The contact form's endpoint,
+        <code>/api/contact</code>, is meant only for the form on burrowsapps.com and is protected
+        by bot checks and rate limits. To send a message, use the form or email.</p>
+
+      <h2>Limits</h2>
+      <p>Public API, MCP, and A2A: 60 requests a minute for each IP address. A <code>429</code>
+        response carries <code>Retry-After</code>.</p>
+
+      <h2>Other ways to get in touch</h2>
+      <ul>
+        <li>Contact form: <a href="/#contact">https://burrowsapps.com/#contact</a></li>
+        <li>Email: <a href="mailto:contact@burrowsapps.com">contact@burrowsapps.com</a></li>
+      </ul>
+      <p>Privacy policy: <a href="/privacy.html">https://burrowsapps.com/privacy.html</a></p>
+      <p>Terms of use: <a href="/terms.html">https://burrowsapps.com/terms.html</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-row">
+      <div class="footer-group">
+        <span>Burrows Applications © <span id="year">2026</span></span>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/developers.html">Developers</a>
+      </div>
+      <div class="footer-group">
+        <a href="https://x.com/burrowsapps" target="_blank" rel="noopener"
+           title="Burrows Applications on X / Twitter">X / Twitter</a>
+        <a href="mailto:contact@burrowsapps.com" title="Email Burrows Applications">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/year.js?v=222ad7b0a2" defer></script>
+</body>
+</html>

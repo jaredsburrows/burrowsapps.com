@@ -157,6 +157,7 @@ const SERVICES = Object.entries(PAGES)
 const SUBPAGES = [
   { path: "/privacy.html", asset: "/privacy", markdown: "/privacy.md" },
   { path: "/terms.html", asset: "/terms", markdown: "/terms.md" },
+  { path: "/developers.html", asset: "/developers", markdown: "/developers.md" },
   ...SERVICES,
 ];
 

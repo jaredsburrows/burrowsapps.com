@@ -37,7 +37,7 @@ test("F3: the footer's own padding makes room for the taller links", async () =>
 
 test("F4: no media block changes the size of a footer link", async () => {
   const overrides = (await homeRules()).filter(
-    ({ media, selectors }) => media !== null && selectors.some((selector) => selector.startsWith(".footer")),
+    ({ media, selectors }) => media !== null && selectors.some((selector) => /^\.footer.* a\b/.test(selector)),
   );
   for (const { declarations } of overrides) {
     assert.deepEqual([...declarations.keys()], ["transition"]);

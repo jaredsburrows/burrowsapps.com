@@ -60,6 +60,11 @@ export const PAGES: Readonly<Record<string, Page>> = {
     markdown: "/services/ai-integration.md",
     links: [{ href: "/services/ai-integration.md", rel: "alternate", type: "text/markdown" }],
   },
+  "/developers.html": {
+    asset: "/developers",
+    markdown: "/developers.md",
+    links: [{ href: "/developers.md", rel: "alternate", type: "text/markdown" }],
+  },
 };
 
 // The other paths a page's file answers to: "/privacy" and "/privacy/" for

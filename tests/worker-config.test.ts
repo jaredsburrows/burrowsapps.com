@@ -21,6 +21,7 @@ const RUN_WORKER_FIRST = [
   "/services/kotlin-multiplatform.html", "/services/kotlin-multiplatform", "/services/kotlin-multiplatform/",
   "/services/website-development.html", "/services/website-development", "/services/website-development/",
   "/services/ai-integration.html", "/services/ai-integration", "/services/ai-integration/",
+  "/developers.html", "/developers", "/developers/",
   "/security.txt",
   "/mcp", "/a2a", "/api/v1", "/api/v1/*",
 ];

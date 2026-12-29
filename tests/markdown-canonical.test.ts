@@ -6,7 +6,7 @@ import { PAGES, formatLinks } from "../workers/agent-readiness/handler.ts";
 import { publishedPaths, site } from "./support/static-site.ts";
 
 const SITE = "https://burrowsapps.com";
-const NO_HTML_PAGE = ["/auth.md", "/developers.md"];
+const NO_HTML_PAGE = ["/auth.md"];
 // Read by agents through the skills index; its bytes are pinned by a digest.
 const SKILL = "/.well-known/agent-skills/contact-burrows-applications/SKILL.md";
 
@@ -24,7 +24,7 @@ test("MC1: each page's markdown file names the page's own canonical URL in its L
   }
 });
 
-test("MC2: the markdown files with no HTML page are noindex and name no canonical", async () => {
+test("MC2: a markdown file with no HTML page is noindex and names no canonical", async () => {
   for (const path of NO_HTML_PAGE) {
     const file = await get(path);
     assert.equal(file.status, 200, path);

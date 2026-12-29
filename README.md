@@ -35,7 +35,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | `/services/*.md` | The same for the page of each service, `/services/<name>.html` | File, negotiated by the Worker | [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) |
 | `/.well-known/agent-skills/index.json` and the skill it lists | What Burrows Applications builds and how to get in touch | File | [Agent Skills Discovery v0.2.0](https://github.com/cloudflare/agent-skills-discovery-rfc) |
 | `/.well-known/ai-catalog.json`, `/.well-known/ard.json` | ARD manifest: the skill, the MCP server, the A2A agent, and the public API. Identical bytes at both paths | File | [ARD](https://github.com/ards-project/ard-spec) |
-| `/developers.md` | Documentation for the API, the MCP server, and the A2A agent | File | |
+| `/developers.html`, `/developers.md` | Documentation for the API, the MCP server, the A2A agent, and the WebMCP tool, with examples; the same text for people and for agents | File, negotiated by the Worker | |
 | `/api/v1`, `/api/v1/company`, `/api/v1/services`, `/api/v1/status` | Read-only JSON API with the company facts from `workers/agent-readiness/facts.ts` | Worker | |
 | `/api/v1/openapi.json` | OpenAPI 3.1 description of that API | Worker | [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0) |
 | `/.well-known/api-catalog` | API catalog listing the API, the MCP server, and the A2A agent | File, generated | [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727) |
@@ -56,11 +56,12 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 
 The tests fail when any of these drift:
 
-- Edit a page that has a markdown copy (`index.html`, `privacy.html`, `terms.html`, and every page in `services/`): make the same edit in the `.md` file of the same name.
+- Edit a page that has a markdown copy (`index.html`, `privacy.html`, `terms.html`, `developers.html`, and every page in `services/`): make the same edit in the `.md` file of the same name.
 - Edit a service page: its description is in four places, all in the page (the search description, the Open Graph and Twitter ones, and the `Service` structured data). No sentence may be shared with another service page, and the claims the homepage may not make (numbers, names, guarantees, vendors) are refused there too.
 - Edit the company facts in `workers/agent-readiness/facts.ts`: they must still appear in `index.md` or `SKILL.md`, and the form limits must equal the ones in `workers/contact/index.js`, except that the message limit is 200 lower: the form adds the optional choices to the message.
 - Edit the choices in the contact form (project type, platform, timeline): only in `index.html`. The WebMCP tool reads them from the page. A test fails if the longest ones no longer fit in those 200 characters.
-- Change `PUBLIC_LIMITER` in the root `wrangler.jsonc`: change the figure in `developers.md` too.
+- Change `PUBLIC_LIMITER` in the root `wrangler.jsonc`: change the figure in `developers.html` and `developers.md` too (the page also gives it in its descriptions).
+- Edit an example in `developers.html` or `developers.md`: change both. `tests/developers-page.test.ts` runs every example against the Worker.
 - Edit `CATALOG`, `CARD`, `AGENT_CARD`, or the OAuth documents: run `node workers/agent-readiness/tools/write-documents.ts` and commit the result.
 - Publish a new file: add it to `PUBLISHED_FILES` in `tests/support/published-files.ts`, run `node tests/support/write-assetsignore.ts`, and commit both. Nothing else is uploaded.
 - Edit `SKILL.md`: recompute its digest and put it in `index.json` as `sha256:<hash>`:
@@ -96,7 +97,7 @@ node --test "tests/*.test.ts" "workers/agent-readiness/*.test.ts"
 
 `wrangler.jsonc` at the repository root deploys this directory as static assets with the Worker in `workers/agent-readiness`. Cloudflare's asset router answers first. The Worker runs only for the paths in `assets.run_worker_first` and for requests that match no file:
 
-- `/`, `/privacy.html`, `/terms.html`, and the pages in `/services/`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, `/services/kotlin-multiplatform`, and so on, where the asset router serves the `.html` files.
+- `/`, `/privacy.html`, `/terms.html`, `/developers.html`, and the pages in `/services/`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, `/services/kotlin-multiplatform`, and so on, where the asset router serves the `.html` files.
 - `/index.html` and `/index`, `/privacy` and `/privacy/`, and the same two forms of every other page: the Worker answers one `301` to `/`, `/privacy.html`, or the other page's `.html` address, with the query string kept, so each page has one address. `REDIRECTS` in `workers/agent-readiness/handler.ts` derives them from `PAGES`. The form without `.html` is also the path it reads the file at; a read through the `ASSETS` binding goes to the asset router and does not run the Worker again.
 - `/security.txt`: the Worker answers one `301` to `/.well-known/security.txt`.
 - `/mcp`: the MCP server.
@@ -107,10 +108,10 @@ The paths the Worker answers itself never fall through to a file; an internal er
 
 Every other path is a file and costs no Worker request. A path with no file gets `404.html` with status `404`. `/404.html` redirects to `/404`.
 
-- `_headers` sets CORS and `nosniff` on every file, cache lifetimes for `static/` and the favicon, the markdown content type, a `Link: rel="canonical"` header on each markdown copy of a page, `X-Robots-Tag: noindex` on `auth.md` and `developers.md` (which have no HTML page), and the type, cache, and `Link` headers of the generated documents. Responses the Worker builds itself (the API, the MCP server, the A2A agent, the markdown variants) set their own headers in code, with `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` on every JSON body; the HTML pages, read through the binding, keep the headers `_headers` gives their files. `/` must never be given a cache lifetime: it has two representations, and a test fails if a rule for it is added.
+- `_headers` sets CORS and `nosniff` on every file, cache lifetimes for `static/` and the favicon, the markdown content type, a `Link: rel="canonical"` header on each markdown copy of a page, `X-Robots-Tag: noindex` on `auth.md` (which has no HTML page), and the type, cache, and `Link` headers of the generated documents. Responses the Worker builds itself (the API, the MCP server, the A2A agent, the markdown variants) set their own headers in code, with `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` on every JSON body; the HTML pages, read through the binding, keep the headers `_headers` gives their files. `/` must never be given a cache lifetime: it has two representations, and a test fails if a rule for it is added.
 - `.assetsignore` is an allowlist generated from `PUBLISHED_FILES` in `tests/support/published-files.ts`: it ignores everything, then re-includes each published folder and file. `wrangler deploy` uploads the working tree, not only committed files, so a denylist would publish any stray file (a `.env`, a `.dev.vars`, a backup). A test fails when `.assetsignore` differs from the list, when a listed file is missing, or when a file in a published folder is not listed.
 
-Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/terms.html`, the service pages, the paths that redirect to them, `/security.txt`, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
+Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/terms.html`, `/developers.html`, the service pages, the paths that redirect to them, `/security.txt`, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
 
 There is no origin behind the Worker: GitHub Pages is switched off, so an uncaught error is an error page, not a fallback copy of the site.
 

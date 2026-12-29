@@ -20,7 +20,7 @@ const limiter = async (name: string): Promise<{ limit: number; period: number }>
 };
 
 const siteUrls = (text: string): string[] =>
-  [...new Set((text.match(/https:\/\/burrowsapps\.com[^\s)`]*/g) ?? []).map((raw) => raw.replace(/[.,;:]+$/, "")))];
+  [...new Set((text.match(/https:\/\/burrowsapps\.com[^\s)`"\]]*/g) ?? []).map((raw) => raw.replace(/[.,;:]+$/, "")))];
 
 // Endpoint paths named inside code spans, such as `GET /api/v1/company`.
 const endpointPaths = (text: string): string[] => {

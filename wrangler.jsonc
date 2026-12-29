@@ -47,7 +47,7 @@
     "not_found_handling": "404-page",
     // The paths that need code. The query string is not part of the match, so
     // "/?sent=1" and "/?utm_source=x" run the Worker like "/".
-    //   /, /privacy.html, /terms.html, /services/<name>.html
+    //   /, /privacy.html, /terms.html, /developers.html, /services/<name>.html
     //                      Link headers, and markdown for Accept: text/markdown
     //   /index.html, /index, and each page's path with no .html, or with a
     //   slash in its place
@@ -72,6 +72,7 @@
       "/services/kotlin-multiplatform.html", "/services/kotlin-multiplatform", "/services/kotlin-multiplatform/",
       "/services/website-development.html", "/services/website-development", "/services/website-development/",
       "/services/ai-integration.html", "/services/ai-integration", "/services/ai-integration/",
+      "/developers.html", "/developers", "/developers/",
       "/security.txt",
       "/mcp", "/a2a", "/api/v1", "/api/v1/*"
     ]
