@@ -3,7 +3,7 @@
 // Message holding fixed company facts from facts.ts, chosen by simple rules.
 // Its Agent Card is a static file generated from AGENT_CARD (see documents.ts).
 
-import { COMPANY, CONTACT, SERVICES, contactOptions } from "./facts.ts";
+import { COMPANY, CONTACT, SERVICES, SERVICE_CATEGORIES, contactOptions } from "./facts.ts";
 import { allow, clientIp, isObject, json, preflight, readBody, validOrigin } from "./http.ts";
 import type { Env } from "./http.ts";
 
@@ -36,7 +36,7 @@ export const SKILLS: readonly Skill[] = [
   {
     id: "services",
     name: "Services",
-    description: "What Burrows Applications offers: iOS, Android, and Kotlin Multiplatform apps, app migration, websites end to end, SEO, AI integration, codebase modernization, and security analysis. Chosen when the message asks what the company builds or offers, or names a platform or one of these services, or when metadata.skillId is services. The reply is one text part and one JSON data part listing the services.",
+    description: "What Burrows Applications offers: iOS, Android, and Kotlin Multiplatform apps, app migration, websites end to end, SEO, AI integration, codebase modernization, and security analysis. Chosen when the message asks what the company builds or offers, or names a platform or one of these services, or when metadata.skillId is services. The reply is one text part and one JSON data part listing the services, each with its category.",
     tags: ["services", "android", "ios", "kotlin-multiplatform", "migration", "websites", "seo", "ai", "security", "modernization"],
     examples: ["What does Burrows Applications build?", "Do you build Kotlin Multiplatform apps?", "Can you migrate a Java app to Kotlin?"],
     inputModes: ["text/plain"],
@@ -77,7 +77,13 @@ export const ANSWERS: Readonly<Record<string, () => Answer>> = {
     data: { ...COMPANY },
   }),
   services: () => ({
-    text: [`${COMPANY.name} offers:`, ...SERVICES.map(({ name, description }) => `- ${name}: ${description}`)].join("\n"),
+    text: [
+      `${COMPANY.name} offers:`,
+      ...SERVICE_CATEGORIES.flatMap((category) => [
+        `${category}:`,
+        ...SERVICES.filter((service) => service.category === category).map(({ name, description }) => `- ${name}: ${description}`),
+      ]),
+    ].join("\n"),
     data: { services: SERVICES },
   }),
   "contact-options": () => {

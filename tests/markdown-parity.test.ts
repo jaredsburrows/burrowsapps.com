@@ -64,14 +64,14 @@ const normalize = (text: string): string => collapse(text).toLowerCase();
 // Headings, paragraphs, and list items, as plain text with case kept. A <noscript>
 // note is about the browser, not the page's content, so it has no markdown copy.
 const htmlBlockText = (main: string): string[] =>
-  [...main.replace(/<noscript>[\s\S]*?<\/noscript>/gi, " ").matchAll(/<(h1|h2|h3|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+  [...main.replace(/<noscript>[\s\S]*?<\/noscript>/gi, " ").matchAll(/<(h[1-4]|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map(([, , inner]) => collapse(decodeEntities(stripTags(inner))))
     .filter((block) => block !== "");
 
 const htmlBlocks = (main: string): string[] => htmlBlockText(main).map(normalize);
 
 const markdownLineText = (line: string): string =>
-  collapse(line.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replaceAll("**", "").replace(/^(#{1,6} |- |> )/, ""));
+  collapse(line.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replaceAll("**", "").replace(/^(#{1,6} |- |\d+\. |> )/, ""));
 
 const markdownText = (markdown: string): string => normalize(markdown.split("\n").map(markdownLineText).join("\n"));
 

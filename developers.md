@@ -10,7 +10,7 @@ Base URL: `https://burrowsapps.com/api/v1`. Read-only JSON, `GET` and `HEAD` onl
 |---|---|
 | `GET /api/v1` | An index of the endpoints below |
 | `GET /api/v1/company` | Company profile, services, and contact options |
-| `GET /api/v1/services` | The services the company offers |
+| `GET /api/v1/services` | The services the company offers, each with its category |
 | `GET /api/v1/status` | Health check: `"status": "ok"` with the API version and the time |
 | `GET /api/v1/openapi.json` | OpenAPI 3.1 description of this API |
 

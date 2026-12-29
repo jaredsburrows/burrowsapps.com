@@ -47,7 +47,7 @@
   <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
   <meta name="theme-color" content="#fbfaf7">
 
-  <link rel="stylesheet" href="/static/css/home.css?v=40a34a5f14" type="text/css">
+  <link rel="stylesheet" href="/static/css/home.css?v=e0d5b38583" type="text/css">
 
   <script type="application/ld+json">
   {
@@ -251,65 +251,97 @@
       <h2 id="services-heading">Mobile and web development services.</h2>
       <p class="section-lede">Start from what you have: an app on one platform, an aging codebase,
         an idea, or a site that needs building.</p>
-      <div class="service-grid">
-        <article class="service" id="service-ios">
-          <div class="service-kicker" aria-hidden="true">01</div>
-          <h3>iOS app development</h3>
-          <p>Native iOS apps in Swift and SwiftUI, from the first screen through App Store release
-            and the updates after it.</p>
-        </article>
-        <article class="service" id="service-android">
-          <div class="service-kicker" aria-hidden="true">02</div>
-          <h3>Android app development</h3>
-          <p>Native Android apps in Kotlin and Jetpack Compose, from the first screen through Google
-            Play release and the updates after it.</p>
-        </article>
-        <article class="service" id="service-kotlin-multiplatform">
-          <div class="service-kicker" aria-hidden="true">03</div>
-          <h3>Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase</h3>
-          <p>One Kotlin Multiplatform codebase for Android, iOS, and the web, sharing business logic,
-            networking, storage, and the UI where it fits.</p>
-        </article>
-        <article class="service" id="service-platform-migration">
-          <div class="service-kicker" aria-hidden="true">04</div>
-          <h3>iOS to Android and Android to iOS migration</h3>
-          <p>Bring an Android app to iOS, or an iOS app to Android, as a native app that keeps the
-            features and behavior its users already know.</p>
-        </article>
-        <article class="service" id="service-web">
-          <div class="service-kicker" aria-hidden="true">05</div>
-          <h3>Websites, end to end</h3>
-          <p>A fast, accessible website taken from a blank page to a live domain: design, build,
-            hosting, and launch.</p>
-        </article>
-        <article class="service" id="service-seo">
-          <div class="service-kicker" aria-hidden="true">06</div>
-          <h3>SEO for Google, Bing, and Yandex</h3>
-          <p>An audit and fixes for how a site is crawled, indexed, and shown by Google, Bing, and
-            Yandex: metadata, structured data, sitemaps, speed, and content.</p>
-        </article>
-        <article class="service" id="service-ai-integration">
-          <div class="service-kicker" aria-hidden="true">07</div>
-          <h3>AI integration for existing websites</h3>
-          <p>AI features such as chat, smarter search, and content tools, added to a website that
-            already exists without rebuilding it.</p>
-        </article>
-        <article class="service" id="service-code-modernization">
-          <div class="service-kicker" aria-hidden="true">08</div>
-          <h3>Codebase modernization and Java to Kotlin migration</h3>
-          <p>Bring an aging codebase up to date: Java to Kotlin, outdated libraries and build tooling
-            replaced, and tests added so the next change is safer.</p>
-        </article>
-        <article class="service" id="service-security-analysis">
-          <div class="service-kicker" aria-hidden="true">09</div>
-          <h3>Mobile app and website security analysis</h3>
-          <p>A review of a mobile app or website for security weaknesses, from how data is stored and
-            sent to dependencies and server headers, with a written list of findings and fixes.</p>
-        </article>
+      <div class="service-groups">
+        <div class="service-group">
+          <h3>Mobile apps</h3>
+          <div class="service-grid">
+            <article class="service" id="service-ios">
+              <div class="service-kicker" aria-hidden="true">01</div>
+              <h4>iOS app development</h4>
+              <p>Native iOS apps in Swift and SwiftUI, from the first screen through App Store release
+                and the updates after it.</p>
+            </article>
+            <article class="service" id="service-android">
+              <div class="service-kicker" aria-hidden="true">02</div>
+              <h4>Android app development</h4>
+              <p>Native Android apps in Kotlin and Jetpack Compose, from the first screen through Google
+                Play release and the updates after it.</p>
+            </article>
+            <article class="service" id="service-kotlin-multiplatform">
+              <div class="service-kicker" aria-hidden="true">03</div>
+              <h4>Kotlin Multiplatform (KMP): iOS, Android, and web from one codebase</h4>
+              <p>One Kotlin Multiplatform codebase for Android, iOS, and the web, sharing business logic,
+                networking, storage, and the UI where it fits.</p>
+            </article>
+            <article class="service" id="service-platform-migration">
+              <div class="service-kicker" aria-hidden="true">04</div>
+              <h4>iOS to Android and Android to iOS migration</h4>
+              <p>Bring an Android app to iOS, or an iOS app to Android, as a native app that keeps the
+                features and behavior its users already know.</p>
+            </article>
+          </div>
+        </div>
+        <div class="service-group">
+          <h3>Web and AI</h3>
+          <div class="service-grid">
+            <article class="service" id="service-web">
+              <div class="service-kicker" aria-hidden="true">05</div>
+              <h4>Websites, end to end</h4>
+              <p>A fast, accessible website taken from a blank page to a live domain: design, build,
+                hosting, and launch.</p>
+            </article>
+            <article class="service" id="service-seo">
+              <div class="service-kicker" aria-hidden="true">06</div>
+              <h4>SEO for Google, Bing, and Yandex</h4>
+              <p>An audit and fixes for how a site is crawled, indexed, and shown by Google, Bing, and
+                Yandex: metadata, structured data, sitemaps, speed, and content.</p>
+            </article>
+            <article class="service" id="service-ai-integration">
+              <div class="service-kicker" aria-hidden="true">07</div>
+              <h4>AI integration for existing websites</h4>
+              <p>AI features such as chat, smarter search, and content tools, added to a website that
+                already exists without rebuilding it.</p>
+            </article>
+          </div>
+        </div>
+        <div class="service-group">
+          <h3>Existing code</h3>
+          <div class="service-grid">
+            <article class="service" id="service-code-modernization">
+              <div class="service-kicker" aria-hidden="true">08</div>
+              <h4>Codebase modernization and Java to Kotlin migration</h4>
+              <p>Bring an aging codebase up to date: Java to Kotlin, outdated libraries and build tooling
+                replaced, and tests added so the next change is safer.</p>
+            </article>
+            <article class="service" id="service-security-analysis">
+              <div class="service-kicker" aria-hidden="true">09</div>
+              <h4>Mobile app and website security analysis</h4>
+              <p>A review of a mobile app or website for security weaknesses, from how data is stored and
+                sent to dependencies and server headers, with a written list of findings and fixes.</p>
+            </article>
+          </div>
+        </div>
       </div>
       <div class="section-cta">
         <p>Not sure which one fits? Describe what you have and where it needs to go.</p>
         <a class="pill" href="#contact">Start a project</a>
+      </div>
+      <div class="process" id="how-i-work">
+        <h3>How I work.</h3>
+        <ol class="steps" role="list">
+          <li><strong>Describe it.</strong>
+            Tell me what you have, what you need, and when you need it. A rough idea is enough to
+            start.</li>
+          <li><strong>Scope and quote.</strong>
+            I ask questions, write down what is in and what is not, and send you a quote before the
+            work starts.</li>
+          <li><strong>Build in the open.</strong>
+            You see progress along the way: I share working versions for you to try, so changes come
+            up early.</li>
+          <li><strong>Launch and hand over.</strong>
+            I help take it live, in the app stores or on your domain, then hand over the code and
+            what you need to run it.</li>
+        </ol>
       </div>
     </div>
   </section>

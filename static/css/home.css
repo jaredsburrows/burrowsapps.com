@@ -355,15 +355,42 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   padding: clamp(56px, 8vw, 84px) clamp(20px, 4.5vw, 56px);
 }
 
-.service-grid {
+.service-groups { margin-top: clamp(32px, 4vw, 48px); }
+
+/* The group's name beside its cards; above them once the row gets tight. */
+.service-group {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 3fr;
   gap: 16px;
-  margin-top: clamp(32px, 4vw, 48px);
 }
 
+.service-group + .service-group,
+.process {
+  margin-top: clamp(32px, 4vw, 44px);
+  padding-top: clamp(32px, 4vw, 44px);
+  border-top: 1px solid var(--line);
+}
+
+.service-group h3,
+.process h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+/* The last card of an odd group fills its row. */
+.service:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 @media (max-width: 980px) {
-  .service-grid { grid-template-columns: repeat(2, 1fr); }
+  .service-group { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {
@@ -386,11 +413,12 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   color: var(--faint);
 }
 
-.service h3 {
+.service h4 {
   margin: 14px 0 0;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .service p {
@@ -398,7 +426,55 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   font-size: 15px;
   line-height: 1.6;
   color: var(--muted);
+  max-width: 560px;
   text-wrap: pretty;
+}
+
+/* How I work. role="list" in the HTML, as for the chips below. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px clamp(20px, 2.6vw, 32px);
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+@media (max-width: 980px) {
+  .steps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .steps { grid-template-columns: 1fr; }
+}
+
+.steps li {
+  min-width: 0;
+  counter-increment: step;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 560px;
+  text-wrap: pretty;
+}
+
+.steps li::before {
+  content: 'STEP ' counter(step);
+  display: block;
+  font-family: var(--mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+}
+
+.steps strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
 }
 
 .section-cta {
