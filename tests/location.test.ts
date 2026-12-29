@@ -14,16 +14,19 @@ const read = async (path: string): Promise<string> => readFile(new URL(path, REP
 
 const LOCATION = "Based in the United States, working remotely with clients across the US.";
 
+// The founder's own site: a link for readers, not part of the structured data (L5).
+const FOUNDER_SITE = "https://jaredsburrows.com/";
+
 test("L1: the facts state the location and the service area", () => {
   assert.equal(COMPANY.location, LOCATION);
   assert.equal(COMPANY.areaServed, "United States");
 });
 
-test("L2: the contact section says it once, between the blurb and the address", async () => {
+test("L2: the contact section says it once, after the founder, between the blurb and the address", async () => {
   const section = (await read("index.html")).match(/<section id="contact"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
   const lines = [...section.matchAll(/<(p|a) class="(contact-[a-z]+)"[^>]*>([\s\S]*?)<\/\1>/g)];
   assert.deepEqual(lines.map(([, , name]) => name), ["contact-blurb", "contact-location", "contact-alt", "contact-alt"]);
-  assert.equal(textOf(lines[1][3]), LOCATION);
+  assert.equal(textOf(lines[1][3]), `Founded by ${COMPANY.founder}. ${LOCATION}`);
 });
 
 test("L3: index.md and the agent skill have the sentence", async () => {
@@ -56,4 +59,22 @@ test("L5: the Organization has a country, an area served, and a founder with one
     name: COMPANY.founder,
     sameAs: ["https://github.com/jaredsburrows"],
   });
+});
+
+test("L6: the founder's name is the one link to the founder's site, on the page, in its markdown copy, and in llms.txt", async () => {
+  const html = await read("index.html");
+  const paragraph = html.match(/<p class="contact-location">([\s\S]*?)<\/p>/)?.[1] ?? "";
+  const links = [...paragraph.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.equal(links.length, 1, "the founder sentence needs exactly one link");
+  const [[, attributes, name]] = links;
+  assert.equal(textOf(name), COMPANY.founder);
+  // As the page's other external links, and followed: no nofollow.
+  assert.equal(attributes.replace(/\s+/g, " ").trim(), `href="${FOUNDER_SITE}" target="_blank" rel="noopener"`);
+  assert.equal(html.split("jaredsburrows.com").length, 2, "index.html names the founder's site more than once");
+  for (const path of ["index.md", "llms.txt"]) {
+    const text = await read(path);
+    const sentence = `Founded by [${COMPANY.founder}](${FOUNDER_SITE}). ${LOCATION}`;
+    assert.equal(text.split("\n").filter((line) => line === sentence).length, 1, path);
+    assert.equal(text.split("jaredsburrows.com").length, 2, `${path} names the founder's site more than once`);
+  }
 });

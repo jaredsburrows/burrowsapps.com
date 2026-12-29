@@ -42,7 +42,7 @@ test("LT3: every link is answered, as markdown unless it is the OpenAPI document
 });
 
 test("LT4: what it says about the company is in the facts", () => {
-  assert.ok(text.includes(`Founded by ${COMPANY.founder}. ${COMPANY.location}`));
+  assert.ok(text.includes(`Founded by [${COMPANY.founder}](https://jaredsburrows.com/). ${COMPANY.location}`));
   assert.ok(text.includes(CONTACT.form) && text.includes(CONTACT.email));
   assert.equal(SERVICES.length, 9, "llms.txt says nine services");
 });

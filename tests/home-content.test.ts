@@ -448,7 +448,7 @@ test("G1: the pages load only the expected scripts, in order", async () => {
 const isAllowedResource = (url: string): boolean =>
   (url.startsWith("/") && !url.startsWith("//")) || (url.startsWith("https://") && ALLOWED_HOSTS.includes(new URL(url).hostname));
 
-test("G2: every loaded resource is same-origin or on an allowed host, and the homepage links out only to LinkedIn and X", async () => {
+test("G2: every loaded resource is same-origin or on an allowed host, and the homepage links out only to LinkedIn, X, and the founder's site", async () => {
   for (const page of PAGES) {
     const html = await read(page);
     const sources = [...html.matchAll(/\ssrc="([^"]+)"/gi)].map(([, src]) => src);
@@ -461,7 +461,8 @@ test("G2: every loaded resource is same-origin or on an allowed host, and the ho
   const outbound = [...(await read("index.html")).matchAll(/<a\b[^>]*\shref="(https:\/\/[^"]+)"/gi)].map(([, href]) => href);
   assert.ok(outbound.length > 0);
   for (const href of outbound) {
-    assert.ok(["linkedin.com", "x.com"].includes(new URL(href).hostname), `index.html links out to ${href}`);
+    // tests/location.test.ts holds the founder's link to one place.
+    assert.ok(href === "https://jaredsburrows.com/" || ["linkedin.com", "x.com"].includes(new URL(href).hostname), `index.html links out to ${href}`);
   }
 });
 
