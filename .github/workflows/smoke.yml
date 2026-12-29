@@ -1,0 +1,36 @@
+name: smoke
+
+# Asks the live site, read-only, whether it still answers as it should. It
+# needs no deploy and no secret. GitHub emails whoever last changed
+# the schedule when a run fails.
+on:
+  schedule:
+    # Off the hour, when GitHub's scheduler is busiest.
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check the live site
+        run: node tests/smoke/run.ts
