@@ -12,7 +12,7 @@ const fillValid = (dom: FakeDom): void => {
   dom.fields.message.value = VALID.message;
 };
 
-// The request the human submit path sends today. The tool must send the same.
+// The one request the submit path sends.
 const assertContactPost = (dom: FakeDom): void => {
   assert.equal(dom.fetchCalls.length, 1);
   const [call] = dom.fetchCalls;
@@ -79,10 +79,10 @@ test("document.modelContext gets exactly one well-formed tool", async () => {
   assert.equal(typeof tool.execute, "function");
 });
 
-// S1: the confirmation instruction must live in the tool itself, since an in-page
+// S1: that the user confirms must be said in the tool itself, since an in-page
 // agent may never load SKILL.md. Checked by meaning (a confirmation verb and every
 // required field), not by exact wording.
-test("the tool description tells the agent to confirm every required field with the user first", async () => {
+test("the tool description says that the user confirms every required field", async () => {
   const modelContext = fakeModelContext();
   createFakeDom({ documentModelContext: modelContext }).run();
   const [tool] = modelContext.tools;
@@ -150,26 +150,6 @@ const registeredTool = (): { dom: FakeDom; tool: Tool } => {
   assert.equal(modelContext.tools.length, 1);
   return { dom, tool: modelContext.tools[0] };
 };
-
-test("execute with valid input fills the form and sends what the human path sends", async () => {
-  const { dom, tool } = registeredTool();
-  const result = plain(await tool.execute({ ...VALID }));
-  assert.equal(result.status, "sent");
-  assertContactPost(dom);
-  assert.deepEqual(dom.fetchCalls[0].fields, VALID);
-  assert.equal(dom.status.innerHTML, SENT_STATUS);
-});
-
-for (const behavior of ["not-ok", "reject"] as const) {
-  test(`execute reports failed when fetch is ${behavior}`, async () => {
-    const { dom, tool } = registeredTool();
-    dom.fetchBehavior = behavior;
-    const result = plain(await tool.execute({ ...VALID }));
-    assert.equal(result.status, "failed");
-    assert.equal(dom.fetchCalls.length, 1);
-    assert.equal(dom.status.className, "form-status error");
-  });
-}
 
 const INVALID_INPUTS: ReadonlyArray<[string, unknown, string[]]> = [
   ["an invalid email", { ...VALID, email: "not-an-email" }, ["email"]],
@@ -245,30 +225,20 @@ test("the button is disabled and reads Sending… while a send is in flight", as
   assert.equal(dom.submit.textContent, "Send message");
 });
 
-for (const behavior of ["ok", "not-ok", "reject"] as const) {
-  test(`execute leaves the button enabled and labeled after fetch ${behavior}`, async () => {
-    const { dom, tool } = registeredTool();
-    dom.fetchBehavior = behavior;
-    await tool.execute({ ...VALID });
-    assert.equal(dom.submit.disabled, false);
-    assert.equal(dom.submit.textContent, "Send message");
-  });
-}
-
 test("execute replaces whatever a human had typed in the form", async () => {
   // Accepted behavior: the tool drives the visible form, so its values win.
   const { dom, tool } = registeredTool();
   dom.fields.name.value = "Typed by a person";
   dom.fields.message.value = "A half-written draft";
   await tool.execute({ ...VALID });
-  assert.equal(dom.fetchCalls[0].fields.name, VALID.name);
-  assert.equal(dom.fetchCalls[0].fields.message, VALID.message);
+  assert.equal(dom.fields.name.value, VALID.name);
+  assert.equal(dom.fields.message.value, VALID.message);
 });
 
 test("execute does not touch the honeypot field", async () => {
   const { dom, tool } = registeredTool();
   await tool.execute({ ...VALID, company: "Acme" });
-  assert.equal(JSON.parse(dom.fetchCalls[0].init.body).company, "");
+  assert.equal(dom.fields.company.value, "");
 });
 
 test("execute ignores non-string field values", async () => {
@@ -278,21 +248,6 @@ test("execute ignores non-string field values", async () => {
   assert.equal(dom.fetchCalls.length, 0);
 });
 
-// B2: the tool bypasses the disabled button, so a second call, or a call during a
-// human submit, posts a second message.
-test("execute while a send is in flight does not post a second message", async () => {
-  const { dom, tool } = registeredTool();
-  let release!: () => void;
-  dom.fetchGate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  const first = tool.execute({ ...VALID });
-  const second = tool.execute({ ...VALID });
-  release();
-  await Promise.all([first, second]);
-  assert.equal(dom.fetchCalls.length, 1);
-});
-
 const holdFetch = (dom: FakeDom): (() => void) => {
   let release!: () => void;
   dom.fetchGate = new Promise<void>((resolve) => {
@@ -300,29 +255,6 @@ const holdFetch = (dom: FakeDom): (() => void) => {
   });
   return () => release();
 };
-
-// Fields and the button are checked synchronously after each overlapping call,
-// before the held fetch is released, so a regression fails instead of hanging.
-test("a second execute during a tool send is busy and leaves the first message alone", async () => {
-  const { dom, tool } = registeredTool();
-  const release = holdFetch(dom);
-  const first = tool.execute({ ...VALID });
-  const second = tool.execute({ name: "Someone Else", email: "else@example.com", message: "Other text" });
-  try {
-    assert.equal(dom.fields.name.value, VALID.name);
-    assert.equal(dom.fields.message.value, VALID.message);
-    assert.equal(dom.submit.disabled, true);
-    assert.equal(dom.submit.textContent, "Sending…");
-  } finally {
-    release();
-  }
-  const [firstResult, secondResult] = (await Promise.all([first, second])).map(plain);
-  assert.equal(firstResult.status, "sent");
-  assert.equal(secondResult.status, "busy");
-  assert.ok(String(secondResult.message).length > 0);
-  assert.equal(dom.fetchCalls.length, 1);
-  assert.deepEqual(dom.fetchCalls[0].fields, VALID);
-});
 
 test("execute during a human submit is busy and sends nothing", async () => {
   const { dom, tool } = registeredTool();
@@ -341,27 +273,8 @@ test("execute during a human submit is busy and sends nothing", async () => {
   assert.equal(dom.status.innerHTML, SENT_STATUS);
 });
 
-test("a human submit during a tool send posts nothing more", async () => {
-  const { dom, tool } = registeredTool();
-  const release = holdFetch(dom);
-  const sent = tool.execute({ ...VALID });
-  const human = dom.submitForm();
-  release();
-  await Promise.all([sent, human]);
-  assert.equal(dom.fetchCalls.length, 1);
-});
-
-test("execute works again once the earlier send has finished", async () => {
-  const { dom, tool } = registeredTool();
-  dom.fetchBehavior = "not-ok";
-  assert.equal(plain(await tool.execute({ ...VALID })).status, "failed");
-  dom.fetchBehavior = "ok";
-  assert.equal(plain(await tool.execute({ ...VALID })).status, "sent");
-  assert.equal(dom.fetchCalls.length, 2);
-});
-
-// B3: whitespace-only values pass validity (valueMissing ignores spaces) and are
-// trimmed to empty by send(), so the server rejects them after the tool said nothing was wrong.
+// B3: whitespace-only values pass validity (valueMissing ignores spaces), so the
+// tool trims before it checks.
 test("execute with whitespace-only fields reports invalid and sends nothing", async () => {
   const { dom, tool } = registeredTool();
   const result = plain(await tool.execute({ name: "   ", email: VALID.email, message: "\n\n" }));
@@ -370,11 +283,11 @@ test("execute with whitespace-only fields reports invalid and sends nothing", as
   assert.deepEqual(Object.keys(result.errors as Record<string, string>).sort(), ["message", "name"]);
 });
 
-test("execute trims surrounding whitespace before sending", async () => {
+test("execute trims surrounding whitespace", async () => {
   const { dom, tool } = registeredTool();
   const result = plain(await tool.execute({ name: ` ${VALID.name} `, email: `${VALID.email}\n`, message: `\n${VALID.message}  ` }));
-  assert.equal(result.status, "sent");
-  assertContactPost(dom);
+  assert.equal(result.status, "awaiting_confirmation");
+  assert.deepEqual([dom.fields.name.value, dom.fields.email.value, dom.fields.message.value], Object.values(VALID));
 });
 
 // The human path trims before it checks, as the tool does, so the visitor sees
@@ -440,22 +353,6 @@ test("a human submit before the Turnstile check finishes waits, then sends nothi
   dom.turnstileField.value = TURNSTILE_TOKEN;
   await dom.submitForm();
   assertContactPost(dom);
-});
-
-test("execute before the Turnstile check finishes waits, then reports failed and sends nothing", async () => {
-  const modelContext = fakeModelContext();
-  const dom = createFakeDom({ documentModelContext: modelContext, fakeTimers: true });
-  dom.run();
-  const [tool] = modelContext.tools;
-  dom.turnstileField.value = "";
-  const pending = tool.execute({ ...VALID });
-  await dom.advance(15000);
-  const result = plain(await pending);
-  assert.equal(result.status, "failed");
-  assert.match(String(result.message), /security check/);
-  assert.equal(dom.fetchCalls.length, 0);
-  dom.turnstileField.value = TURNSTILE_TOKEN;
-  assert.equal(plain(await tool.execute({ ...VALID })).status, "sent");
 });
 
 test("a send works when window.turnstile is missing and does not throw on reset", async () => {

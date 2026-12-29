@@ -189,21 +189,16 @@ const lazyTool = (): { dom: FakeDom; tool: Tool } => {
 };
 
 // Filling the fields from script fires none of the form's events, so the call
-// itself has to start the load, or a retry would fail the same way forever.
-test("a tool call on a page that has just loaded starts the check, so a later call sends", async () => {
+// itself has to start the load, or the visitor's click would have to wait for it.
+test("a tool call on a page that has just loaded starts the check, so the visitor's click sends at once", async () => {
   const { dom, tool } = lazyTool();
-  const first = tool.execute({ ...VALID });
+  assert.equal((await ended(dom, tool.execute({ ...VALID }))).status, "awaiting_confirmation");
   assert.equal(dom.scriptsAppended, 1);
   dom.finishScriptLoad();
-  await dom.advance(15000);
-  assert.deepEqual(plain(await first), {
-    status: "failed",
-    message: "The security check on the page has not finished. Wait a few seconds, then try again.",
-  });
-  assert.equal(dom.fetchCalls.length, 0);
   dom.solveTurnstile();
-  assert.equal((await tool.execute({ ...VALID })).status, "sent");
-  assert.equal(dom.fetchCalls.length, 1);
+  assert.equal(dom.fetchCalls.length, 0, "the tool call sent the message");
+  await dom.submitForm();
+  assert.deepEqual(tokensSent(dom), [TURNSTILE_TOKEN]);
   assert.equal(dom.scriptsAppended, 1);
 });
 
@@ -271,16 +266,6 @@ test("Z11: a submit with no token loads the check, waits for it, then posts", as
   assert.equal(dom.submit.disabled, false);
 });
 
-test("Z12: the tool waits for the check too, then sends", async () => {
-  const { dom, tool } = lazyTool();
-  const pending = tool.execute({ ...VALID });
-  assertWaiting(dom);
-  dom.finishScriptLoad();
-  dom.solveTurnstile();
-  assert.equal((await ended(dom, pending)).status, "sent");
-  assert.deepEqual(tokensSent(dom), [TURNSTILE_TOKEN]);
-});
-
 test("Z13: a waiting send uses the token the callback passed, whatever the field holds", async () => {
   const dom = lazyPage();
   fillValid(dom);
@@ -316,17 +301,6 @@ test("Z14: a submit whose check cannot load says so at once, and a later submit 
   assert.deepEqual(tokensSent(dom), [TURNSTILE_TOKEN]);
 });
 
-test("Z14: the tool reports that the check could not load", async () => {
-  const { dom, tool } = lazyTool();
-  const pending = tool.execute({ ...VALID });
-  dom.failScriptLoad();
-  assert.deepEqual(plain(await ended(dom, pending)), {
-    status: "failed",
-    message: "The security check on the page could not load. Email contact@burrowsapps.com instead.",
-  });
-  assertRefused(dom, "security check could not load");
-});
-
 test("Z15: a submit gives up on an unfinished check after 15 seconds, and a later submit works", async () => {
   const dom = lazyPage();
   fillValid(dom);
@@ -340,20 +314,6 @@ test("Z15: a submit gives up on an unfinished check after 15 seconds, and a late
   dom.solveTurnstile();
   await dom.submitForm();
   assert.deepEqual(tokensSent(dom), [TURNSTILE_TOKEN]);
-});
-
-test("Z16: the tool reports an unfinished check after 15 seconds", async () => {
-  const { dom, tool } = lazyTool();
-  const pending = tool.execute({ ...VALID });
-  dom.finishScriptLoad();
-  await dom.advance(14999);
-  assertWaiting(dom);
-  await dom.advance(1);
-  assertRefused(dom, "has not finished");
-  assert.deepEqual(plain(await ended(dom, pending)), {
-    status: "failed",
-    message: "The security check on the page has not finished. Wait a few seconds, then try again.",
-  });
 });
 
 test("Z17: while a send waits, a second submit and a tool call send nothing more", async () => {
@@ -397,18 +357,7 @@ test("edits made while a submit waits are not sent", async () => {
   assert.deepEqual(postedFields(dom), { ...VALID, company: "" });
 });
 
-test("edits made while a tool call waits are not sent in place of its input", async () => {
-  const { dom, tool } = lazyTool();
-  const pending = tool.execute({ ...VALID });
-  assertWaiting(dom);
-  typeDuringWait(dom);
-  dom.finishScriptLoad();
-  dom.solveTurnstile();
-  assert.equal((await ended(dom, pending)).status, "sent");
-  assert.deepEqual(postedFields(dom), { ...VALID, company: "" });
-});
-
-test("clearing a field while a submit waits still sends the confirmed message", async () => {
+test("clearing a field while a submit waits still sends the submitted message", async () => {
   const dom = lazyPage();
   fillValid(dom);
   const pending = dom.submitForm();
