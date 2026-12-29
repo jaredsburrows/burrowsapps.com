@@ -2,7 +2,7 @@
 
 > Burrows Applications specializes in mobile-first development: native apps for Android and iOS, Kotlin Multiplatform for cross-platform, and modern websites when a product needs a home on the web.
 
-Founded by Jared Burrows. Based in the United States, working remotely with clients across the US.
+Founded by [Jared Burrows](https://jaredsburrows.com/). Based in the United States, working remotely with clients across the US.
 
 To start a project, use the contact form at https://burrowsapps.com/#contact or email contact@burrowsapps.com. The usual reply time is one business day. Each file below is the markdown copy of a page on the site, unless its note says otherwise.
 
