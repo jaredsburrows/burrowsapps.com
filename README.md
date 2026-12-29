@@ -44,6 +44,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | `/.well-known/agent-card.json` | A2A Agent Card for `/a2a` | File, generated | [A2A](https://a2a-protocol.org/latest/specification/) |
 | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource` | OAuth metadata that says `"status": "not_offered"`: no authorization server runs here | File, generated | [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414), [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) |
 | `/auth.md` | Says that no authentication is required, offered, or possible, and that `/api/contact` is meant only for the contact form | File | [auth.md](https://workos.com/auth-md/docs/auth-md) |
+| `/.well-known/security.txt` | Where to report a security problem; `/security.txt` redirects to it. Move `Expires` forward before it passes | File | [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) |
 | `static/js/home.js` | Runs the contact form: checks the fields, loads Cloudflare Turnstile when the visitor nears or touches the form, sends the message, and registers the WebMCP tool `send_contact_message` in browsers that support it; the tool fills in the form and leaves sending to the visitor | File | [WebMCP](https://webmachinelearning.github.io/webmcp/) |
 | `static/js/year.js` | Keeps the footer's copyright year current | File | |
 | `_index._agents.burrowsapps.com` | DNS-AID record (see below) | DNS | DNS-AID draft |
@@ -91,6 +92,7 @@ node --test "tests/*.test.ts" "workers/agent-readiness/*.test.ts"
 
 - `/`, `/privacy.html`, and `/terms.html`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, and `/terms`, where the asset router serves `index.html`, `privacy.html`, and `terms.html`.
 - `/index.html` and `/index`, `/privacy` and `/privacy/`, `/terms` and `/terms/`: the Worker answers one `301` to `/`, `/privacy.html`, or `/terms.html`, with the query string kept, so each page has one address. `REDIRECTS` in `workers/agent-readiness/handler.ts` derives them from `PAGES`. `/privacy` and `/terms` are also the paths it reads the two files at; a read through the `ASSETS` binding goes to the asset router and does not run the Worker again.
+- `/security.txt`: the Worker answers one `301` to `/.well-known/security.txt`.
 - `/mcp`: the MCP server.
 - `/a2a`: the A2A agent. Its card is a file.
 - `/api/v1` and `/api/v1/*` (which covers `/api/v1/`): the JSON API, rate limited by `PUBLIC_LIMITER`, with a clock in `/status`.
@@ -102,7 +104,7 @@ Every other path is a file and costs no Worker request. A path with no file gets
 - `_headers` sets CORS and `nosniff` on every file, cache lifetimes for `static/` and the favicon, the markdown content type, and the type, cache, and `Link` headers of the generated documents. Responses the Worker builds itself (the API, the MCP server, the A2A agent, the markdown variants) set their own headers in code, with `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` on every JSON body; the three HTML pages, read through the binding, keep the headers `_headers` gives their files. `/` must never be given a cache lifetime: it has two representations, and a test fails if a rule for it is added.
 - `.assetsignore` is an allowlist generated from `PUBLISHED_FILES` in `tests/support/published-files.ts`: it ignores everything, then re-includes each published folder and file. `wrangler deploy` uploads the working tree, not only committed files, so a denylist would publish any stray file (a `.env`, a `.dev.vars`, a backup). A test fails when `.assetsignore` differs from the list, when a listed file is missing, or when a file in a published folder is not listed.
 
-Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/terms.html`, the paths that redirect to them, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
+Workers Free allows 100,000 Worker requests a day per account, shared with the contact Worker. Files do not count. Over the limit, files are still served, and `/`, `/privacy.html`, `/terms.html`, the paths that redirect to them, `/security.txt`, `/mcp`, `/a2a`, and `/api/v1` answer `429` until the daily reset.
 
 There is no origin behind the Worker: GitHub Pages is switched off, so an uncaught error is an error page, not a fallback copy of the site.
 
@@ -171,10 +173,10 @@ curl -s https://burrowsapps.com/.well-known/agent-skills/contact-burrows-applica
 for p in README.md LICENSE CNAME wrangler.jsonc _headers .assetsignore .gitignore tests/robots.test.ts workers/contact/index.js workers/agent-readiness/facts.ts .github/workflows/build.yml; do curl -s -o /dev/null -w "%{http_code} /$p\n" "https://burrowsapps.com/$p"; done
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' 'https://www.burrowsapps.com/privacy.html?x=1'
 curl -s -D - -o /dev/null -H 'Accept: text/markdown' https://burrowsapps.com/terms.html | grep -i '^content-type:'
-for p in privacy privacy/ terms terms/ index.html index; do curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://burrowsapps.com/$p?x=1"; done
+for p in privacy privacy/ terms terms/ index.html index security.txt; do curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://burrowsapps.com/$p?x=1"; done
 ```
 
-Expected, in order: a `Link` line that includes `rel="api-catalog"`; a markdown content type, `private, no-store`, a `vary` that includes `Accept`, and a token count; a markdown content type; `text/html`; `application/linkset+json`; `{"status":"ok",...}`; `application/json`; `application/json`; a JSON-RPC result with `"resultType":"complete"`; the digest from `.well-known/agent-skills/index.json`; `404` for every repository file; `301 https://burrowsapps.com/privacy.html?x=1`; a markdown content type; `301` to `/privacy.html?x=1` twice, to `/terms.html?x=1` twice, and to `/?x=1` twice.
+Expected, in order: a `Link` line that includes `rel="api-catalog"`; a markdown content type, `private, no-store`, a `vary` that includes `Accept`, and a token count; a markdown content type; `text/html`; `application/linkset+json`; `{"status":"ok",...}`; `application/json`; `application/json`; a JSON-RPC result with `"resultType":"complete"`; the digest from `.well-known/agent-skills/index.json`; `404` for every repository file; `301 https://burrowsapps.com/privacy.html?x=1`; a markdown content type; `301` to `/privacy.html?x=1` twice, to `/terms.html?x=1` twice, to `/?x=1` twice, and to `/.well-known/security.txt?x=1`.
 
 #### The markdown probe log
 
