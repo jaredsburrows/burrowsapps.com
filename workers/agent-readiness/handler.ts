@@ -18,7 +18,7 @@ export const PAGES: Readonly<Record<string, Page>> = {
       { href: "/index.md", rel: "alternate", type: "text/markdown" },
       { href: "/.well-known/api-catalog", rel: "api-catalog", type: "application/linkset+json" },
       { href: "/api/v1/openapi.json", rel: "service-desc", type: "application/vnd.oai.openapi+json" },
-      { href: "/developers.md", rel: "service-doc", type: "text/markdown" },
+      { href: "/auth.md", rel: "service-doc", type: "text/markdown" },
       { href: "/.well-known/agent-skills/index.json", rel: "describedby", type: "application/json" },
       { href: "/.well-known/ai-catalog.json", rel: "describedby", type: "application/json" },
       { href: "/privacy.html", rel: "privacy-policy" },
@@ -60,11 +60,6 @@ export const PAGES: Readonly<Record<string, Page>> = {
     markdown: "/services/ai-integration.md",
     links: [{ href: "/services/ai-integration.md", rel: "alternate", type: "text/markdown" }],
   },
-  "/developers.html": {
-    asset: "/developers",
-    markdown: "/developers.md",
-    links: [{ href: "/developers.md", rel: "alternate", type: "text/markdown" }],
-  },
 };
 
 // The other paths a page's file answers to: "/privacy" and "/privacy/" for
@@ -80,10 +75,20 @@ const PAGE_REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(PAGES).flatMap(([path, page]) => otherPaths(page).map((other) => [other, path])),
 );
 
+// A page that was removed: old links to it still lead somewhere. auth.md
+// describes the endpoints that developers.md documented.
+const REMOVED_PAGES: Readonly<Record<string, string>> = {
+  "/developers.html": "/",
+  "/developers": "/",
+  "/developers/": "/",
+  "/developers.md": "/auth.md",
+};
+
 // "/security.txt" is where RFC 9116 lets older readers look; the file is at the
 // well-known path only.
 export const REDIRECTS: Readonly<Record<string, string>> = {
   ...PAGE_REDIRECTS,
+  ...REMOVED_PAGES,
   "/security.txt": "/.well-known/security.txt",
 };
 

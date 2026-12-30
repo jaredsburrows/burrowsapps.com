@@ -46,7 +46,7 @@ test("formatLinks renders the homepage links exactly", async () => {
     '</index.md>; rel="alternate"; type="text/markdown", '
       + '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", '
       + '</api/v1/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", '
-      + '</developers.md>; rel="service-doc"; type="text/markdown", '
+      + '</auth.md>; rel="service-doc"; type="text/markdown", '
       + '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json", '
       + '</.well-known/ai-catalog.json>; rel="describedby"; type="application/json", '
       + '</privacy.html>; rel="privacy-policy", '
@@ -157,7 +157,6 @@ const SERVICES = Object.entries(PAGES)
 const SUBPAGES = [
   { path: "/privacy.html", asset: "/privacy", markdown: "/privacy.md" },
   { path: "/terms.html", asset: "/terms", markdown: "/terms.md" },
-  { path: "/developers.html", asset: "/developers", markdown: "/developers.md" },
   ...SERVICES,
 ];
 

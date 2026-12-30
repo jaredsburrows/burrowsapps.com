@@ -59,7 +59,7 @@ export const AGENT_CARD: Record<string, unknown> = {
   supportedInterfaces: [{ url: ENDPOINT_URL, protocolBinding: "JSONRPC", protocolVersion: A2A_VERSION }],
   provider: { organization: "Burrows Applications", url: "https://burrowsapps.com/" },
   iconUrl: "https://burrowsapps.com/static/img/apple-touch-icon.png",
-  documentationUrl: "https://burrowsapps.com/developers.md",
+  documentationUrl: "https://burrowsapps.com/auth.md",
   version: "1.0.0",
   capabilities: { streaming: false, pushNotifications: false, extendedAgentCard: false },
   defaultInputModes: ["text/plain"],

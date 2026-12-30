@@ -13,7 +13,6 @@ const PAGES = [
   { path: "/", html: "/", markdown: "/index.md" },
   { path: "/privacy.html", html: "/privacy", markdown: "/privacy.md" },
   { path: "/terms.html", html: "/terms", markdown: "/terms.md" },
-  { path: "/developers.html", html: "/developers", markdown: "/developers.md" },
   ...Object.entries(WORKER_PAGES)
     .filter(([path]) => path.startsWith("/services/"))
     .map(([path, { asset, markdown }]) => ({ path, html: asset, markdown })),

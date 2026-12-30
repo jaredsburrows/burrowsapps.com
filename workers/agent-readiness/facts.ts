@@ -37,7 +37,7 @@ export const CONTACT = {
   email: "contact@burrowsapps.com",
   linkedin: "https://linkedin.com/company/burrows-applications",
   x: "https://x.com/burrowsapps",
-  developers: "https://burrowsapps.com/developers.md",
+  developers: "https://burrowsapps.com/auth.md",
 } as const;
 
 export function contactOptions(): Record<string, unknown> {

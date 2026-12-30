@@ -29,34 +29,20 @@ const endpointPaths = (text: string): string[] => {
   return [...new Set(paths)];
 };
 
-const developers = await read("developers.md");
-
-for (const url of siteUrls(developers)) {
-  test(`developers.md: ${url} resolves`, async () => {
-    assert.notEqual(resolveSiteUrl(url), null, `${url} does not resolve`);
-  });
-}
-
 // A path the Worker answers, or a file the asset router serves.
 const servedPath = (path: string): boolean => isOwned(path) || publishedFile(path) !== null;
-
-test("developers.md names only paths that the Worker owns or that are published files", async () => {
-  const paths = endpointPaths(developers);
-  assert.ok(paths.includes("/api/v1/company"), paths.join(" "));
-  for (const path of paths) assert.ok(servedPath(path), `${path} is neither owned by the Worker nor a published file`);
-});
-
-test("developers.md states the public limit that PUBLIC_LIMITER enforces", async () => {
-  const { limit, period } = await limiter("PUBLIC_LIMITER");
-  assert.equal(period, 60);
-  assert.ok(developers.includes(`${limit} requests a minute for each IP address`));
-});
 
 const authMd = await read("auth.md");
 const contactWorker = await read("workers/contact/index.js");
 
 // [text](target) links, resolved against the site root as a browser would.
 const linkTargets = (text: string): string[] => [...text.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)].map(([, target]) => target);
+
+test("auth.md states the public limit that PUBLIC_LIMITER enforces", async () => {
+  const { limit, period } = await limiter("PUBLIC_LIMITER");
+  assert.equal(period, 60);
+  assert.ok(authMd.includes(`${limit} requests a minute for each IP address`));
+});
 
 test("auth.md opens with its only H1, which contains auth.md", async () => {
   const h1s = authMd.match(/^# .+$/gm) ?? [];
@@ -112,7 +98,7 @@ test("auth.md's statements about the contact endpoint are in the contact Worker"
 
 test("the docs do not describe how the contact endpoint's checks respond", async () => {
   const skill = await read(".well-known/agent-skills/contact-burrows-applications/SKILL.md");
-  for (const [name, text] of [["auth.md", authMd], ["developers.md", developers], ["SKILL.md", skill]] as const) {
+  for (const [name, text] of [["auth.md", authMd], ["SKILL.md", skill]] as const) {
     for (const phrase of [/\b403\b/, /not callable/i, /no program/i, /only from the form/i, /rejects every other/i, /Origin` header/, /refusals? (is|are)/i]) {
       assert.ok(!phrase.test(text), `${name} matches ${phrase}`);
     }

@@ -1,11 +1,11 @@
-// The Open Graph and Twitter tags of the legal, service, and developers pages: the same set as on the
+// The Open Graph and Twitter tags of the legal and service pages: the same set as on the
 // homepage, repeating the page's own title, description, and canonical URL.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { decodeEntities } from "./support/html-text.ts";
-import { LEGAL_PAGES, CONTENT_PAGES } from "./support/pages.ts";
+import { LEGAL_PAGES, SERVICE_PAGES } from "./support/pages.ts";
 import { resolveSiteUrl } from "./support/site-map.ts";
 
 const REPO = new URL("../", import.meta.url);
@@ -46,7 +46,7 @@ const SHARED_KEYS = [
   "twitter:image:alt",
 ];
 
-for (const page of [...LEGAL_PAGES, ...CONTENT_PAGES]) {
+for (const page of [...LEGAL_PAGES, ...SERVICE_PAGES]) {
   test(`S1: ${page} has the social tags of index.html, each once`, async () => {
     const expected = socialTags(await read("index.html")).map(({ key }) => key);
     assert.ok(expected.length > 0, "index.html has no social tags");

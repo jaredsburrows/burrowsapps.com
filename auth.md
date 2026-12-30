@@ -30,13 +30,13 @@ Agents should not call it. If a person is present, send them to [the contact for
 
 ## The endpoints built for agents
 
-`/api/v1` is a read-only JSON API with the company profile, its services, and a status endpoint. It is anonymous: send no credential, from any origin. It is described by [`/api/v1/openapi.json`](/api/v1/openapi.json), which is advertised as `service-desc` in [`/.well-known/api-catalog`](/.well-known/api-catalog). Its documentation is [`/developers.md`](/developers.md).
+`/api/v1` is a read-only JSON API with the company profile, its services, and a status endpoint. It is anonymous: send no credential, from any origin. It is described by [`/api/v1/openapi.json`](/api/v1/openapi.json), which is advertised as `service-desc` in [`/.well-known/api-catalog`](/.well-known/api-catalog).
 
 `/mcp` is a Model Context Protocol server over Streamable HTTP, with three read-only tools that return the same facts. It is anonymous in the same way. Its server card is at [`/mcp/server-card`](/mcp/server-card) and [`/.well-known/mcp/server-card.json`](/.well-known/mcp/server-card.json).
 
 `/a2a` is an A2A agent (protocol 1.0, JSON-RPC) with three read-only skills that return the same facts. It is anonymous in the same way. Its Agent Card is at [`/.well-known/agent-card.json`](/.well-known/agent-card.json).
 
-All three are rate limited for each IP address. None can send a message.
+All three share one limit: 60 requests a minute for each IP address. A `429` response carries `Retry-After`. None can send a message.
 
 ## The OAuth documents say no
 

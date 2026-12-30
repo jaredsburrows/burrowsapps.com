@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { HTML_PAGES, LEGAL_PAGES, CONTENT_PAGES } from "./support/pages.ts";
+import { HTML_PAGES, LEGAL_PAGES, SERVICE_PAGES } from "./support/pages.ts";
 import { assetsIgnore, PUBLISHED_FILES, publishedFolders } from "./support/published-files.ts";
 import {
   assetFetch,
@@ -20,7 +20,7 @@ import {
 const REPO = new URL("../", import.meta.url);
 const SITE = "https://burrowsapps.com";
 const get = (path: string, init?: RequestInit): Promise<Response> => site(new Request(`${SITE}${path}`, init));
-const SUBPAGES = [...LEGAL_PAGES, ...CONTENT_PAGES];
+const SUBPAGES = [...LEGAL_PAGES, ...SERVICE_PAGES];
 const NOT_FOUND_PAGE = readFileSync(new URL("404.html", REPO), "utf8");
 
 const TO_PUBLISH = "to publish a file, add it to PUBLISHED_FILES in tests/support/published-files.ts and run node tests/support/write-assetsignore.ts";
@@ -119,7 +119,7 @@ test("the pages get no cache lifetime, Link, or Vary from _headers", async () =>
 });
 
 test("the markdown files are served as text/markdown with UTF-8 and CORS", async () => {
-  for (const path of ["/index.md", ...SUBPAGES.map((page) => `/${page.replace(/\.html$/, ".md")}`), "/auth.md", "/developers.md", "/.well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
+  for (const path of ["/index.md", ...SUBPAGES.map((page) => `/${page.replace(/\.html$/, ".md")}`), "/auth.md", "/.well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8", path);

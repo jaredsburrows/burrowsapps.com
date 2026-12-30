@@ -36,7 +36,6 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | `/llms.txt` | A short guide for language models: what the company does, with a link to every markdown file | File | [llms.txt](https://llmstxt.org/) |
 | `/.well-known/agent-skills/index.json` and the skill it lists | What Burrows Applications builds and how to get in touch | File | [Agent Skills Discovery v0.2.0](https://github.com/cloudflare/agent-skills-discovery-rfc) |
 | `/.well-known/ai-catalog.json`, `/.well-known/ard.json` | ARD manifest: the skill, the MCP server, the A2A agent, and the public API. Identical bytes at both paths | File | [ARD](https://github.com/ards-project/ard-spec) |
-| `/developers.html`, `/developers.md` | Documentation for the API, the MCP server, the A2A agent, and the WebMCP tool, with examples; the same text for people and for agents | File, negotiated by the Worker | |
 | `/api/v1`, `/api/v1/company`, `/api/v1/services`, `/api/v1/status` | Read-only JSON API with the company facts from `workers/agent-readiness/facts.ts` | Worker | |
 | `/api/v1/openapi.json` | OpenAPI 3.1 description of that API | Worker | [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0) |
 | `/.well-known/api-catalog` | API catalog listing the API, the MCP server, and the A2A agent | File, generated | [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727) |
@@ -45,7 +44,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 | `/a2a` | Stateless, read-only A2A agent (protocol 1.0, JSON-RPC) with three skills; answers every `SendMessage` with a message, never a task | Worker | [A2A](https://a2a-protocol.org/latest/specification/) |
 | `/.well-known/agent-card.json` | A2A Agent Card for `/a2a` | File, generated | [A2A](https://a2a-protocol.org/latest/specification/) |
 | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource` | OAuth metadata that says `"status": "not_offered"`: no authorization server runs here | File, generated | [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414), [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) |
-| `/auth.md` | Says that no authentication is required, offered, or possible, and that `/api/contact` is meant only for the contact form | File | [auth.md](https://workos.com/auth-md/docs/auth-md) |
+| `/auth.md` | The documentation of `/api/v1`, `/mcp`, and `/a2a`: says that no authentication is required, offered, or possible, and that `/api/contact` is meant only for the contact form | File | [auth.md](https://workos.com/auth-md/docs/auth-md) |
 | `/.well-known/security.txt` | Where to report a security problem; `/security.txt` redirects to it. Move `Expires` forward before it passes | File | [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) |
 | `static/js/home.js` | Runs the contact form: checks the fields, loads Cloudflare Turnstile when the visitor nears or touches the form, sends the message with any chosen project type, platform, and timeline at its top, reports how a form posted before it ran went (`/?sent=1`, `/?error=1`), and registers the WebMCP tool `send_contact_message` in browsers that support it; the tool fills in the form and leaves sending to the visitor | File | [WebMCP](https://webmachinelearning.github.io/webmcp/) |
 | `static/js/year.js` | Keeps the footer's copyright year current | File | |
@@ -57,12 +56,11 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 
 The tests fail when any of these drift:
 
-- Edit a page that has a markdown copy (`index.html`, `privacy.html`, `terms.html`, `developers.html`, and every page in `services/`): make the same edit in the `.md` file of the same name.
+- Edit a page that has a markdown copy (`index.html`, `privacy.html`, `terms.html`, and every page in `services/`): make the same edit in the `.md` file of the same name.
 - Edit a service page: its description is in four places, all in the page (the search description, the Open Graph and Twitter ones, and the `Service` structured data). No sentence may be shared with another service page, and the claims the homepage may not make (numbers, names, guarantees, vendors) are refused there too.
 - Edit the company facts in `workers/agent-readiness/facts.ts`: they must still appear in `index.md` or `SKILL.md`, and the form limits must equal the ones in `workers/contact/index.js`, except that the message limit is 200 lower: the form adds the optional choices to the message.
 - Edit the choices in the contact form (project type, platform, timeline): only in `index.html`. The WebMCP tool reads them from the page. A test fails if the longest ones no longer fit in those 200 characters.
-- Change `PUBLIC_LIMITER` in the root `wrangler.jsonc`: change the figure in `developers.html` and `developers.md` too (the page also gives it in its descriptions).
-- Edit an example in `developers.html` or `developers.md`: change both. `tests/developers-page.test.ts` runs every example against the Worker.
+- Change `PUBLIC_LIMITER` in the root `wrangler.jsonc`: change the figure in `auth.md` too.
 - Edit `CATALOG`, `CARD`, `AGENT_CARD`, or the OAuth documents: run `node workers/agent-readiness/tools/write-documents.ts` and commit the result.
 - Publish a new file: add it to `PUBLISHED_FILES` in `tests/support/published-files.ts`, run `node tests/support/write-assetsignore.ts`, and commit both. Nothing else is uploaded. A file that is not an HTML page, outside `static/` and `.well-known/`, also needs a `!` entry in `run_worker_first` in `wrangler.jsonc`, or every request for it runs the Worker.
 - Edit `SKILL.md`: recompute its digest and put it in `index.json` as `sha256:<hash>`:
@@ -98,9 +96,10 @@ node --test "tests/*.test.ts" "workers/agent-readiness/*.test.ts"
 
 `wrangler.jsonc` at the repository root deploys this directory as static assets with the Worker in `workers/agent-readiness`. `assets.run_worker_first` sends every path to the Worker (`/*`) except the files that are not HTML pages (the `!` entries), which the asset router serves. The Worker answers:
 
-- `/`, `/privacy.html`, `/terms.html`, `/developers.html`, and the pages in `/services/`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, `/services/kotlin-multiplatform`, and so on, where the asset router serves the `.html` files.
+- `/`, `/privacy.html`, `/terms.html`, and the pages in `/services/`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, `/services/kotlin-multiplatform`, and so on, where the asset router serves the `.html` files.
 - `/index.html` and `/index`, `/privacy` and `/privacy/`, and the same two forms of every other page: the Worker answers one `301` to `/`, `/privacy.html`, or the other page's `.html` address, with the query string kept, so each page has one address. `REDIRECTS` in `workers/agent-readiness/handler.ts` derives them from `PAGES`. The form without `.html` is also the path it reads the file at; a read through the `ASSETS` binding goes to the asset router and does not run the Worker again.
 - `/security.txt`: the Worker answers one `301` to `/.well-known/security.txt`.
+- `/developers.html`, `/developers`, and `/developers/`, a page that was removed: one `301` to `/`. `/developers.md`: one `301` to `/auth.md`, which describes the same endpoints.
 - `/mcp`: the MCP server.
 - `/a2a`: the A2A agent. Its card is a file.
 - `/api/v1` and `/api/v1/*` (which covers `/api/v1/`): the JSON API, rate limited by `PUBLIC_LIMITER`, with a clock in `/status`.

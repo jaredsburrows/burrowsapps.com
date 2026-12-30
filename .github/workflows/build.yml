@@ -49,7 +49,7 @@ jobs:
         run: npm install --no-save vnu-jar
 
       - name: Validate HTML
-        run: java -jar node_modules/vnu-jar/build/dist/vnu.jar index.html 404.html privacy.html services/android-app-development.html services/ios-app-development.html services/kotlin-multiplatform.html services/website-development.html services/ai-integration.html developers.html terms.html
+        run: java -jar node_modules/vnu-jar/build/dist/vnu.jar index.html 404.html privacy.html services/android-app-development.html services/ios-app-development.html services/kotlin-multiplatform.html services/website-development.html services/ai-integration.html terms.html
 
       - name: Check JavaScript syntax
         run: for f in static/js/*.js workers/contact/*.js; do node --check "$f"; done

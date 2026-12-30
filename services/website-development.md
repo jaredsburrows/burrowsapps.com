@@ -13,7 +13,7 @@ I design, build, and launch websites. You deal with one person for the pages, th
 
 ## How much machinery you need
 
-A site that explains what you do can be a set of plain files. It loads quickly, it has no database to back up, and there is little to keep patched. This site is made that way: static pages, one stylesheet, small scripts, and a little server code for the contact form and the [public API](https://burrowsapps.com/developers.html).
+A site that explains what you do can be a set of plain files. It loads quickly, it has no database to back up, and there is little to keep patched. This site is made that way: static pages, one stylesheet, small scripts, and a little server code for the contact form and the [public API](https://burrowsapps.com/api/v1).
 
 Accounts, bookings, or orders need more: an application on a server, somewhere to store data, and someone to look after both. If you want to edit pages yourself, that calls for a content system. I ask about these before the quote, because they change the work more than the number of pages does.
 
