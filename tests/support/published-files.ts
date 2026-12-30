@@ -20,8 +20,6 @@ export const PUBLISHED_FILES: readonly string[] = [
   ".well-known/security.txt",
   "404.html",
   "auth.md",
-  "developers.html",
-  "developers.md",
   "favicon.ico",
   "index.html",
   "index.md",

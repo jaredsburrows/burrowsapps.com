@@ -85,7 +85,7 @@ test("L4: each clause that was asked for is in its own section", async () => {
 
   const agents = await section(5);
   for (const phrase of ["read-only", "rate limited", "Sections 8 and 9"]) assert.ok(agents.text.includes(phrase), `5 lacks "${phrase}"`);
-  assert.ok(hrefsOf(agents.html).includes("https://burrowsapps.com/developers.md"), "5 links developers.md");
+  assert.ok(hrefsOf(agents.html).includes("https://burrowsapps.com/auth.md"), "5 links auth.md");
 
   const platforms = (await section(7)).text;
   for (const name of ["Google Play", "LinkedIn", "X / Twitter"]) assert.ok(platforms.includes(name), `7 does not name ${name}`);

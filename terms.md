@@ -1,6 +1,6 @@
 # Terms of Use.
 
-Last revised · November 30, 2026
+Last revised · December 30, 2026
 
 ## 1. Acceptance of these Terms
 
@@ -24,7 +24,7 @@ The Site's contact form exists so that you can send us a genuine inquiry about o
 
 ## 5. Public API and agent interfaces
 
-The Site publishes machine-readable interfaces intended for software agents, including a public API, a Model Context Protocol (MCP) server, and an Agent2Agent (A2A) agent, as documented at [burrowsapps.com/developers.md](https://burrowsapps.com/developers.md) (collectively, the "Agent Interfaces"). The Agent Interfaces are read-only, require no account or credential, and return general information about Burrows Applications. They are rate limited. You agree to respect those limits and any instruction to wait before retrying, and not to circumvent them or to use the Agent Interfaces in a manner that degrades or disrupts the Services. The Agent Interfaces are provided without charge and without any commitment as to availability, accuracy, response time, or continuity, and we may change, restrict, or withdraw them at any time without notice. The disclaimers and limitations in Sections 8 and 9 apply to the Agent Interfaces and to any output obtained from them.
+The Site publishes machine-readable interfaces intended for software agents, including a public API, a Model Context Protocol (MCP) server, and an Agent2Agent (A2A) agent, as documented at [burrowsapps.com/auth.md](https://burrowsapps.com/auth.md) (collectively, the "Agent Interfaces"). The Agent Interfaces are read-only, require no account or credential, and return general information about Burrows Applications. They are rate limited. You agree to respect those limits and any instruction to wait before retrying, and not to circumvent them or to use the Agent Interfaces in a manner that degrades or disrupts the Services. The Agent Interfaces are provided without charge and without any commitment as to availability, accuracy, response time, or continuity, and we may change, restrict, or withdraw them at any time without notice. The disclaimers and limitations in Sections 8 and 9 apply to the Agent Interfaces and to any output obtained from them.
 
 ## 6. Intellectual property
 

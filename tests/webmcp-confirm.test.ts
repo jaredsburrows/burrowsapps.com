@@ -161,7 +161,7 @@ test("the tool says that it does not send, and every document that describes it 
   const { tool } = pageWithTool();
   assert.match(tool.description, /does not send/);
   assert.doesNotMatch(tool.title, /\bsend\b/i);
-  for (const path of ["auth.md", "developers.md", "README.md", ".well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
+  for (const path of ["auth.md", "README.md", ".well-known/agent-skills/contact-burrows-applications/SKILL.md"]) {
     const line = (await readFile(new URL(path, REPO), "utf8")).split("\n").find((text) => text.includes("`send_contact_message`"));
     assert.ok(line, `${path} does not name the tool`);
     assert.match(line, /\bfills in\b/, path);

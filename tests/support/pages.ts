@@ -9,6 +9,4 @@ export const SERVICE_PAGES = [
   "services/website-development.html",
   "services/ai-integration.html",
 ] as const;
-// The pages held to the homepage's rules on claims, spelling, and vendor names.
-export const CONTENT_PAGES = [...SERVICE_PAGES, "developers.html"] as const;
-export const HTML_PAGES = ["index.html", ...CONTENT_PAGES, ...LEGAL_PAGES, "404.html"] as const;
+export const HTML_PAGES = ["index.html", ...SERVICE_PAGES, ...LEGAL_PAGES, "404.html"] as const;

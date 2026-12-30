@@ -9,7 +9,7 @@ export const OPENAPI_TYPE = "application/vnd.oai.openapi+json";
 export const CATALOG_TYPE = "application/linkset+json";
 const BASE = "https://burrowsapps.com/api/v1";
 const JSON_TYPE = "application/json";
-const DOCS = "https://burrowsapps.com/developers.md";
+const DOCS = "https://burrowsapps.com/auth.md";
 
 const INDEX = {
   name: "Burrows Applications public API",

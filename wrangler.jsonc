@@ -52,9 +52,10 @@
     //   file, and /404     not one of the paths that need code: with such a
     //                      list the asset router answers every other path
     //                      itself, 404 page included, and no flag changes that
-    //   other spellings of a page's path, and /security.txt
-    //                      a 301 to the page's one address, or to the file at
-    //                      /.well-known/security.txt. The Worker reads the
+    //   other spellings of a page's path, /security.txt, and removed pages
+    //                      a 301 to the page's one address, to the file at
+    //                      /.well-known/security.txt, or to what replaced
+    //                      the page. The Worker reads the
     //                      pages at /, /privacy, and so on: a read through
     //                      env.ASSETS goes to the asset router and not through
     //                      this list.
@@ -70,7 +71,6 @@
       "!/.well-known/*",
       "!/static/*",
       "!/auth.md",
-      "!/developers.md",
       "!/favicon.ico",
       "!/index.md",
       "!/llms.txt",

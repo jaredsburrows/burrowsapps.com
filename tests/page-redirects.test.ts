@@ -17,12 +17,20 @@ const SPELLINGS: Readonly<Record<string, string>> = {
   "/privacy/": "/privacy.html",
   "/terms/": "/terms.html",
 };
+// The developers page was removed: its addresses lead to the homepage, and its
+// markdown copy to the file that describes the same endpoints.
+const REMOVED: Readonly<Record<string, string>> = {
+  "/developers.html": "/",
+  "/developers": "/",
+  "/developers/": "/",
+  "/developers.md": "/auth.md",
+};
 
 const ask = (path: string, init: RequestInit = {}): Request =>
   new Request(`${SITE}${path}`, { ...init, headers: { Accept: BROWSER_ACCEPT, "Sec-Fetch-Mode": "navigate", ...init.headers } });
 
 test("PR1: each spelling is one 301 to a page that answers 200, with the query string kept", async () => {
-  for (const [from, to] of Object.entries(SPELLINGS)) {
+  for (const [from, to] of Object.entries({ ...SPELLINGS, ...REMOVED })) {
     for (const method of ["GET", "HEAD"]) {
       for (const query of ["", "?utm_source=x&a=1", "?next=//example.com"]) {
         const label = `${method} ${from}${query}`;
@@ -37,7 +45,7 @@ test("PR1: each spelling is one 301 to a page that answers 200, with the query s
 });
 
 test("PR2: a client that asks for markdown is redirected too, then gets markdown", async () => {
-  for (const [from, to] of Object.entries(SPELLINGS)) {
+  for (const [from, to] of Object.entries({ ...SPELLINGS, ...REMOVED })) {
     const headers = { Accept: "text/markdown" };
     assert.equal((await site(ask(from, { headers }))).headers.get("Location"), to, from);
     assert.match((await site(ask(to, { headers }))).headers.get("Content-Type") ?? "", /^text\/markdown/, from);
@@ -75,6 +83,7 @@ test("PR5: other methods are still refused, and paths that only look alike are n
       assert.equal((await site(ask(path, { method }))).status, 405, `${method} ${path}`);
     }
   }
+  for (const path of Object.keys(REMOVED)) assert.equal((await site(ask(path, { method: "POST" }))).status, 404, `POST ${path}`);
   for (const path of ["/INDEX.html", "/index.htm", "/indexes", "/privacy/x", "/terms/index.html", "/Terms/"]) {
     const response = await site(ask(path));
     assert.equal(response.status, 404, path);

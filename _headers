@@ -78,9 +78,6 @@
 /services/ai-integration
   Content-Type: text/html; charset=utf-8
 
-/developers
-  Content-Type: text/html; charset=utf-8
-
 /404
   Content-Type: text/html; charset=utf-8
 
@@ -144,10 +141,6 @@
 /services/ai-integration.md
   Content-Type: text/markdown; charset=utf-8
   Link: <https://burrowsapps.com/services/ai-integration.html>; rel="canonical"
-
-/developers.md
-  Content-Type: text/markdown; charset=utf-8
-  Link: <https://burrowsapps.com/developers.html>; rel="canonical"
 
 /auth.md
   Content-Type: text/markdown; charset=utf-8

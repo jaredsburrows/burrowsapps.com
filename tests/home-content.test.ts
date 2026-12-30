@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { COMPANY, SERVICES, SERVICE_CATEGORIES } from "../workers/agent-readiness/facts.ts";
 import { decodeEntities, mainOf, textOf } from "./support/html-text.ts";
-import { CONTENT_PAGES, HTML_PAGES, SERVICE_PAGES } from "./support/pages.ts";
+import { HTML_PAGES, SERVICE_PAGES } from "./support/pages.ts";
 import { isPublished, site } from "./support/static-site.ts";
 
 const REPO = new URL("../", import.meta.url);
@@ -478,7 +478,7 @@ const pageTexts = async (): Promise<{ label: string; text: string }[]> => [
   { label: "the <main> of index.html", text: textOf(mainOf(await read("index.html"))) },
   { label: "index.md", text: await read("index.md") },
   ...(await Promise.all(
-    CONTENT_PAGES.map(async (page) => [
+    SERVICE_PAGES.map(async (page) => [
       { label: `the <main> of ${page}`, text: textOf(mainOf(await read(page))) },
       { label: `the markdown copy of ${page}`, text: await read(page.replace(/\.html$/, ".md")) },
     ]),
@@ -504,7 +504,7 @@ const CLAIMS: readonly RegExp[] = [
 // The one sentence that says "clients" (tests/location.test.ts): it names none.
 const withoutLocation = (text: string): string => text.replace(COMPANY.location, "");
 
-test("G4: the homepage, the service pages, and the developers page make no numeric claim, name no client, and boast of nothing", async () => {
+test("G4: the homepage and the service pages make no numeric claim, name no client, and boast of nothing", async () => {
   for (const { label, text } of await pageTexts()) {
     for (const claim of CLAIMS) assert.doesNotMatch(withoutLocation(text), claim, `${label} matches ${claim}`);
   }
@@ -512,7 +512,7 @@ test("G4: the homepage, the service pages, and the developers page make no numer
 
 const BRITISH = ["modernis", "organis", "optimis", "specialis", "behaviour", "colour", "centre", "licence"];
 
-test("G5: the homepage, the service pages, and the developers page are written in American English", async () => {
+test("G5: the homepage and the service pages are written in American English", async () => {
   for (const { label, text } of await pageTexts()) {
     for (const spelling of BRITISH) assert.ok(!text.toLowerCase().includes(spelling), `${label} has "${spelling}"`);
   }
@@ -523,9 +523,9 @@ const FOUNDER_PROFILE = "https://github.com/jaredsburrows";
 
 const VENDORS = ["cloudflare", "fastly", "github", "gradle", "koin"];
 
-test("G6: no host or CI vendor is named in the text, head, or structured data of the homepage, the service pages, and the developers page", async () => {
+test("G6: no host or CI vendor is named in the text, head, or structured data of the homepage and the service pages", async () => {
   const texts = await pageTexts();
-  for (const page of ["index.html", ...CONTENT_PAGES]) {
+  for (const page of ["index.html", ...SERVICE_PAGES]) {
     const html = await read(page);
     texts.push(
       { label: `the title of ${page}`, text: titleOf(html) },
