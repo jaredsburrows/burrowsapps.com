@@ -30,7 +30,7 @@ Files and endpoints that tell AI agents and crawlers what this site is and how t
 
 | Path | Purpose | Served by | Spec |
 |---|---|---|---|
-| `/robots.txt` | Crawl policy, with explicit groups for AI crawlers and a `Content-Signal` line in every group | File | [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309), [Content Signals](https://contentsignals.org/) |
+| `/robots.txt` | Crawl policy: one group for every crawler with a `Content-Signal` line, the sitemap, and an `Agentmap` line that names the ARD manifest | File | [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309), [Content Signals](https://contentsignals.org/) |
 | `/index.md`, `/privacy.md`, `/terms.md` | Markdown versions of `/`, `/privacy.html`, and `/terms.html`; also served from those URLs to `Accept: text/markdown` | File, negotiated by the Worker | [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) |
 | `/services/*.md` | The same for the page of each service, `/services/<name>.html` | File, negotiated by the Worker | [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) |
 | `/llms.txt` | A short guide for language models: what the company does, with a link to every markdown file | File | [llms.txt](https://llmstxt.org/) |
@@ -213,7 +213,7 @@ Fallbacks, for the owner to choose from: the zone's "Markdown for Agents" settin
 
 #### AI crawler policy
 
-The policy lives only in `robots.txt`: every crawler may fetch everything, and `Content-Signal: search=yes, ai-input=yes, ai-train=yes` permits search, answer-time use, and training. To opt out of AI training, change the "AI training crawlers" group to `Disallow: /` and set `ai-train=no` on every `Content-Signal` line. The robots test expects the current policy, so update `tests/robots.test.ts` with it.
+The policy lives only in `robots.txt`: every crawler may fetch everything, and `Content-Signal: search=yes, ai-input=yes, ai-train=yes` permits search, answer-time use, and training. To opt out of AI training, set `ai-train=no` on the `Content-Signal` line, and add a group with `Disallow: /` for each training crawler to block. The robots test expects the exact file, so update `tests/robots.test.ts` with it, and `auth.md`, which repeats the signals.
 
 License
 =======
