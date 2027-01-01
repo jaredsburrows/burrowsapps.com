@@ -158,6 +158,10 @@ export async function runChecks(client: Client, now: number = Date.now()): Promi
       assert.match(first.headers.get("Cache-Control") ?? "", /\bno-(?:cache|store)\b/, "may be cached");
       assert.equal(first.headers.get("ETag"), null, "has an ETag");
     });
+    await check(`${name}: the footer shows the current year`, async () => {
+      const year = /<span id="year">(\d{4})<\/span>/.exec(first.text)?.[1];
+      assert.equal(year, String(new Date(now).getUTCFullYear()), `shows ${year}`);
+    });
     if (missing) continue;
     await check(`${name}: markdown for agents`, async () => {
       const alternate = /<([^>]+)>; rel="alternate"; type="text\/markdown"/.exec(first.headers.get("Link") ?? "")?.[1];

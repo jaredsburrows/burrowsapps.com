@@ -15,11 +15,12 @@ import { site } from "./support/static-site.ts";
 
 const BASE = new URL("https://burrowsapps.com");
 const NOW = Date.UTC(2026, 11, 28);
-const emulated: Transport = (url, init) => site(new Request(url, init));
+const emulatedAt = (now: number): Transport => (url, init) => site(new Request(url, init), undefined, now);
+const emulated = emulatedAt(NOW);
 
 type Change = (path: string, response: Response) => Response | Promise<Response>;
 const run = (change: Change = (_path, response) => response, now = NOW): Promise<Result[]> =>
-  runChecks(makeClient(BASE, { retryDelayMs: 0, transport: async (url, init) => change(url.pathname, await emulated(url, init)) }), now);
+  runChecks(makeClient(BASE, { retryDelayMs: 0, transport: async (url, init) => change(url.pathname, await emulatedAt(now)(url, init)) }), now);
 const failures = (results: Result[]): Result[] => results.filter(({ error }) => error !== null);
 
 const setHeader = (response: Response, name: string, value: string): Response => {
@@ -86,6 +87,7 @@ const BROKEN: [string, Change, RegExp, RegExp][] = [
   ["an injected script with an old nonce", (_p, r) => editHtml(r, (html) => html.replace("</body>", '<script nonce="old">edge()</script></body>')), /allows every script/, /another nonce/],
   ["a script from a host the policy leaves out", (_p, r) => editHtml(r, (html) => html.replace("</body>", '<script src="https://cdn.example/x.js"></script></body>')), /allows every script/, /the policy blocks https/],
   ["a nonce that never changes", (_p, r) => STATIC_NONCE(r), /a new nonce every time/, /share a nonce/],
+  ["a footer with an old year", (_p, r) => editHtml(r, (html) => html.replace(/(id="year">)\d{4}/, "$12001")), /^\/: the footer/, /shows 2001/],
   ["a page that may be cached", (p, r) => (p === "/" ? setHeader(r, "Cache-Control", "public, max-age=60") : r), /^\/: a new nonce/, /may be cached/],
   ["a page that is down", (p, r) => (p === "/privacy.html" ? new Response("x", { status: 503 }) : r), /^\/privacy\.html: served/, /answered 503/],
   ["a lost security header", (p, r) => (p === "/" ? setHeader(r, "X-Frame-Options", "SAMEORIGIN") : r), /^\/: served/, /X-Frame-Options/],
