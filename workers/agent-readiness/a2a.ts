@@ -1,7 +1,5 @@
-// A stateless, read-only A2A agent at /a2a: protocol 1.0, JSON-RPC binding.
-// It never creates a task. Every SendMessage is answered with one direct
-// Message holding fixed company facts from facts.ts, chosen by simple rules.
-// Its Agent Card is a static file generated from AGENT_CARD (see documents.ts).
+// Stateless, read-only A2A agent (protocol 1.0, JSON-RPC). Answers every message
+// with fixed company facts and never creates a task.
 
 import { COMPANY, CONTACT, SERVICES, SERVICE_CATEGORIES, contactOptions } from "./facts.ts";
 import { allow, clientIp, isObject, json, preflight, readBody, validOrigin } from "./http.ts";
@@ -69,8 +67,7 @@ export const AGENT_CARD: Record<string, unknown> = {
 
 export type Answer = { text: string; data: Record<string, unknown> };
 
-// The dispatch table: what SendMessage answers for each skill on the card.
-// The text is rendered from the same facts as the data.
+// The answer for each skill on the card.
 export const ANSWERS: Readonly<Record<string, () => Answer>> = {
   "company-profile": () => ({
     text: `${COMPANY.name}: ${COMPANY.description} Founded by ${COMPANY.founder}. ${COMPANY.location} Website: ${COMPANY.website}`,
@@ -114,15 +111,14 @@ export function helpAnswer(): Answer {
 const MAX_BODY = 65536;
 const MAX_ID_LENGTH = 128;
 const VERSION_PATTERN = /^(\d+)\.(\d+)(?:\.\d+)?$/;
-// What an empty or missing A2A-Version means, per the specification.
+// The specification's default when A2A-Version is missing.
 const DEFAULT_VERSION = "0.3";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 type Id = string | number;
 type RpcRequest = { jsonrpc: "2.0"; method: string; id?: Id; params?: unknown };
 
-// The A2A errors, each with the ErrorInfo reason its data array carries.
-// Standard JSON-RPC errors carry no data.
+// A2A errors and their ErrorInfo reasons.
 const REASONS: Readonly<Record<number, string>> = {
   [-32001]: "TASK_NOT_FOUND",
   [-32003]: "PUSH_NOTIFICATION_NOT_SUPPORTED",
@@ -143,8 +139,7 @@ function rpcResult(id: Id, result: unknown): Response {
   return json(200, { jsonrpc: "2.0", id, result }, NO_STORE);
 }
 
-// id undefined: omitted (the body was never read). id null: the body was read
-// but no usable id was found in it.
+// id is undefined when the body was not read, and null when it had no usable id.
 function rpcError(
   id: Id | null | undefined,
   code: number,
@@ -169,8 +164,6 @@ function acceptedContentType(header: string | null): boolean {
   return type.startsWith("application/json") || type.startsWith("application/a2a+json");
 }
 
-// The A2A-Version header, else the query parameter. The value is compared as
-// Major.Minor and never echoed.
 function supportedVersion(request: Request): boolean {
   const header = request.headers.get("A2A-Version")?.trim() ?? "";
   const query = new URL(request.url).searchParams.get("A2A-Version")?.trim() ?? "";
@@ -178,9 +171,7 @@ function supportedVersion(request: Request): boolean {
   return match !== null && `${match[1]}.${match[2]}` === A2A_VERSION;
 }
 
-// The SendMessageResponse: always a direct message, never a task. Only the
-// parts whose media type the client accepts; null when none is left.
-// "*/*" and "type/*" are read as HTTP Accept reads them.
+// Keeps only the parts the client accepts; null when none are left.
 const accepts = (modes: readonly string[], type: string): boolean =>
   modes.some((mode) => mode === type || mode === "*/*" || (mode.endsWith("/*") && type.startsWith(mode.slice(0, -1))));
 
@@ -199,11 +190,8 @@ const PART_KINDS = ["text", "raw", "url", "data"] as const;
 const MAX_PARTS = 16;
 const CONTEXT_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 
-// Checked in order; the first match wins. The text has its whitespace
-// collapsed to single spaces and curly apostrophes made straight. Contact
-// words are phrases ("reach you", "get in touch") so that "reach more users"
-// or "are you hiring?" (a question about jobs) is not taken as a request to
-// get in touch.
+// The first match wins. Contact rules match phrases, so "reach more users" and
+// "are you hiring?" are not read as contact requests.
 const KEYWORDS: readonly (readonly [string, RegExp])[] = [
   ["contact-options", /\b(contact|email|e-mail|get in touch|in touch with|reach (you|out|burrows)|hire|inquiry|inquire|quote)\b/],
   ["services", /\b(services?|builds?|building|offers?|platforms?|android|ios|kotlin|multiplatform|kmp|websites?|apps?|makes?|making|develops?|developing|security|migrat(?:e|es|ed|ing|ion|ions)|moderniz(?:e|es|ed|ing|ation)|legacy|java|swift|port(?:ing)?|seo|search engines?|google|bing|yandex|ai|artificial intelligence|chat ?bots?|llms?)\b/],
@@ -216,8 +204,7 @@ function metadataSkill(metadata: unknown): unknown {
   return isObject(metadata) ? metadata.skillId : undefined;
 }
 
-// metadata.skillId on the message, then on the request; then the text equal
-// to a skill id; then the keyword rules; otherwise the help reply.
+// Tries metadata.skillId, then a skill id as the text, then the keywords.
 function chooseSkill(message: Record<string, unknown>, params: Record<string, unknown>, text: string): string {
   for (const candidate of [metadataSkill(message.metadata), metadataSkill(params.metadata)]) {
     if (knownSkill(candidate)) return candidate;
@@ -257,7 +244,7 @@ function sendMessage(id: Id, params: Record<string, unknown>): Response {
     if (parts.some((part) => part.text !== undefined && typeof part.text !== "string")) return rpcError(id, -32602, "Invalid params");
     return rpcError(id, -32005, "Content type not supported");
   }
-  // ProtoJSON reads a null field as absent.
+  // ProtoJSON treats null as absent.
   if (message.taskId !== undefined && message.taskId !== null) return rpcError(id, -32001, "Task not found");
   const requestedContext = message.contextId ?? undefined;
   if (requestedContext !== undefined && (typeof requestedContext !== "string" || !CONTEXT_ID.test(requestedContext))) {
@@ -281,7 +268,6 @@ function sendMessage(id: Id, params: Record<string, unknown>): Response {
   return rpcResult(id, reply);
 }
 
-// No task is ever created, so no task id names one.
 function taskById(id: Id, params: Record<string, unknown>): Response {
   if (typeof params.id !== "string" || params.id === "") return rpcError(id, -32602, "Invalid params");
   return rpcError(id, -32001, "Task not found");
@@ -317,8 +303,7 @@ export async function endpoint(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") {
     return rpcError(undefined, -32600, "Method not allowed. Send JSON-RPC over POST.", 405, { Allow: "POST, OPTIONS" });
   }
-  // The agent holds no credentials and no private data, so any web origin may
-  // call it; the check rejects only malformed origins.
+  // Any site may call this; only malformed origins are refused.
   if (!validOrigin(request.headers.get("Origin"))) return rpcError(undefined, -32600, "Origin not allowed", 403);
   if (!(await allow(env.PUBLIC_LIMITER, clientIp(request), "open"))) {
     return rpcError(undefined, 429, "Too many requests", 429, { "Retry-After": "60" });
@@ -344,7 +329,7 @@ export async function endpoint(request: Request, env: Env): Promise<Response> {
     return rpcError(null, -32600, "Invalid Request");
   }
   const message = parsed as RpcRequest;
-  // A notification: A2A defines none, so nothing is processed.
+  // A2A defines no notifications.
   if (message.id === undefined) return accepted();
   const id = message.id;
   if (!supportedVersion(request)) return rpcError(id, -32009, "Version not supported");

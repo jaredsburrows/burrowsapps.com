@@ -1,6 +1,5 @@
-// The company facts, one source for the public API and the MCP tools. The same
-// facts are written out in index.md and the agent skill; facts.test.ts ties
-// them together.
+// Company facts for the API and the MCP and A2A endpoints. index.md and SKILL.md
+// repeat them; facts.test.ts compares them.
 
 export const COMPANY = {
   name: "Burrows Applications",
@@ -13,9 +12,7 @@ export const COMPANY = {
   privacyPolicy: "https://burrowsapps.com/privacy.html",
 } as const;
 
-// Each name is the heading of its card on the homepage, and each description
-// is the card's paragraph, so the API and the page say the same thing. Each
-// category is the heading of the card's group; a group's services are adjacent.
+// The same names, descriptions, and groups as the homepage cards.
 export const SERVICES = [
   { id: "ios", category: "Mobile apps", name: "iOS app development", description: "Native iOS apps in Swift and SwiftUI, from the first screen through App Store release and the updates after it." },
   { id: "android", category: "Mobile apps", name: "Android app development", description: "Native Android apps in Kotlin and Jetpack Compose, from the first screen through Google Play release and the updates after it." },
@@ -28,7 +25,6 @@ export const SERVICES = [
   { id: "security-analysis", category: "Existing code", name: "Mobile app and website security analysis", description: "A review of a mobile app or website for security weaknesses, from how data is stored and sent to dependencies and server headers, with a written list of findings and fixes." },
 ] as const;
 
-// The categories in page order, each once.
 export const SERVICE_CATEGORIES: readonly string[] = [...new Set(SERVICES.map(({ category }) => category))];
 
 export const CONTACT = {

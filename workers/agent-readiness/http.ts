@@ -1,4 +1,4 @@
-// Shared types and small response helpers for every path the Worker owns.
+// Types and response helpers shared by the endpoints.
 
 import type { OriginFetch } from "./handler.ts";
 
@@ -22,9 +22,7 @@ export type Deps = {
 export const ORIGIN = "https://burrowsapps.com";
 export const CORS: Readonly<Record<string, string>> = { "Access-Control-Allow-Origin": "*" };
 
-// On every JSON body the Worker builds. It is data, so a browser that opens it
-// may load nothing for it and no site may frame it. _headers does not apply to
-// these responses.
+// For JSON: load nothing and allow no framing. _headers does not apply here.
 const DATA_ONLY: Readonly<Record<string, string>> = {
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
@@ -33,8 +31,7 @@ const DATA_ONLY: Readonly<Record<string, string>> = {
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-// True for a missing Origin or one with an http or https scheme. Endpoints
-// that any web origin may call use it to refuse only malformed origins.
+// True when Origin is missing or is an http(s) origin.
 export function validOrigin(origin: string | null): boolean {
   if (origin === null) return true;
   try {
@@ -58,7 +55,7 @@ export function json(status: number, body: unknown, headers?: Record<string, str
   });
 }
 
-// For documents that are constants: GET, HEAD, and a CORS preflight.
+// For constant documents.
 export function staticDoc(request: Request, body: string, contentType: string, headers?: Record<string, string>): Response {
   if (request.method === "OPTIONS") return preflight("GET, HEAD, OPTIONS", "Content-Type, If-None-Match");
   if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD, OPTIONS");
@@ -90,8 +87,7 @@ export function methodNotAllowed(allowed: string): Response {
   return json(405, { error: "method_not_allowed" }, { Allow: allowed });
 }
 
-// Reads at most maxBytes of the body. Returns null when the declared length or
-// the bytes that actually arrive exceed the cap; never buffers more than that.
+// Null when the body is larger than maxBytes.
 export async function readBody(request: Request, maxBytes: number): Promise<string | null> {
   const declared = request.headers.get("Content-Length");
   if (declared !== null && Number(declared) > maxBytes) return null;
@@ -118,8 +114,7 @@ export async function readBody(request: Request, maxBytes: number): Promise<stri
   return new TextDecoder().decode(bytes);
 }
 
-// A missing binding or a throwing limiter is treated per onError: "open"
-// allows the request, "closed" refuses it.
+// onError decides what happens when the limiter fails.
 export async function allow(limiter: RateLimiter | undefined, key: string, onError: "open" | "closed"): Promise<boolean> {
   if (!limiter) return onError === "open";
   try {

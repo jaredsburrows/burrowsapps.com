@@ -1,15 +1,6 @@
-// Decides, for each request, whether the Worker answers it itself (an "owned"
-// path), decorates one of the pages, answers a path in
-// REDIRECTS with a redirect, or hands the request to the asset router.
-//
-// assets.run_worker_first in wrangler.jsonc sends every request here except the
-// ones for files that are not pages; the asset router answers those without
-// running this code. A path with no file comes here too, so the 404 page gets
-// its nonce like every other page.
-//
-// Owned paths never fall through to the static files: an internal failure is
-// a 500 from here, and passThroughOnException is not armed for them. For
-// everything else, failing open means serving the plain file.
+// Routes every request that reaches the Worker. API paths are answered here and
+// never fall through to files. Everything else falls back to the plain file if
+// the Worker fails.
 
 import { endpoint as a2a } from "./a2a.ts";
 import { handle as api } from "./api.ts";
@@ -42,8 +33,7 @@ const ROUTES: Readonly<Record<string, Handler>> = {
 export const OWNED_EXACT: readonly string[] = Object.keys(ROUTES);
 export const OWNED_PREFIXES: readonly string[] = ["/api/v1/", "/mcp/"];
 
-// Static files that live under an owned prefix. The asset router serves
-// them; if a request for one reaches the Worker it is handed back.
+// Files under an owned prefix.
 export const STATIC_UNDER_OWNED: readonly string[] = [CARD_PATH];
 
 export function isOwned(pathname: string): boolean {
@@ -58,9 +48,8 @@ function served(response: Response): "markdown" | "html" | "other" {
   return "other";
 }
 
-// One line for any request that asks for markdown or comes from Browser
-// Rendering, so the scanner's probe can be seen in Workers Logs. It records
-// request shape only: no IP, user agent, cookie, referrer, or query value.
+// Logs requests for markdown and from Browser Rendering. Never log an IP address,
+// user agent, cookie, referrer, or query value.
 export function logProbe(request: Request, url: URL, response: Response, deps: Deps): void {
   const accept = request.headers.get("Accept") ?? "";
   const brapi = request.headers.has("cf-brapi-devtools");
@@ -95,23 +84,16 @@ export async function route(request: Request, env: Env, deps: Deps): Promise<Res
   const url = new URL(request.url);
   if (url.hostname === SITE_HOST && isOwned(url.pathname)) return owned(request, env, deps, url);
 
-  // "/index.html", "/privacy", "/privacy/", and the like: one hop to the page's
-  // public URL. The Worker's own read of a page goes through the binding and
-  // never comes back here.
   const redirect = redirectFor(request);
   if (redirect) return redirect;
 
-  // Last line of defense for pages the Worker only decorates or passes through.
   deps.passThrough();
   let response: Response;
   try {
     const page = await handle(unconditional(request), deps.originFetch);
     response = withNonce(await withYear(request, page, deps.now()));
   } catch (error) {
-    // Fail open: serve the plain file, undecorated and with the policy from
-    // _headers, which allows all but the script added at the edge. Read it from
-    // the path the asset router serves it at ("/privacy", not the redirect at
-    // "/privacy.html").
+    // Serve the plain file, with the policy from _headers.
     console.error("agent-readiness failed open:", String(error));
     response = await deps.originFetch(assetRequest(request));
   }

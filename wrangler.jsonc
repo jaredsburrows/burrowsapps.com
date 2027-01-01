@@ -1,71 +1,29 @@
 {
-  // Schema is fetched over the network: there is no package manifest at the
-  // root and no install step, so there is no local wrangler to point at.
+  // No local wrangler install, so the schema comes from the network.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  // burrowsapps.com: a static site plus a small Worker. Cloudflare serves the
-  // files in this directory from its edge. The Worker in
-  // workers/agent-readiness runs for the paths in assets.run_worker_first: the
-  // pages, the endpoints, and every path with no file. Requests for any other
-  // file are answered by the asset router without running any code, and are not
-  // counted as Worker requests.
+  // The site and its Worker. Pushes to gh-pages deploy it.
   //
-  // Deployed by .github/workflows/build.yml on every push to gh-pages.
-  // Preview with production routing, headers, and the 404 page:
-  //   npx wrangler dev
-  //
-  // There is deliberately no "routes" key. The Worker is attached to
-  // burrowsapps.com/* in the Cloudflare dashboard (Workers Routes), and a
-  // deploy from here leaves that alone. That is what lets the deploy token
-  // carry a single permission, and it means no commit can detach the site
-  // from its domain. Adding "routes" here would make every deploy rewrite
-  // them and would need a token that may edit the zone's routes.
+  // Do not add "routes": the domain is attached in the Cloudflare dashboard, so a
+  // deploy cannot detach it and the deploy token needs only one permission.
   "name": "burrowsapps-com",
-  // Same account as workers/contact: it owns the burrowsapps.com zone.
+  // Owns the burrowsapps.com zone.
   "account_id": "23fd1f78e6c723b48b52bd073092907a",
   "main": "workers/agent-readiness/index.ts",
-  // Same date as workers/contact.
   "compatibility_date": "2026-07-01",
   "observability": { "enabled": true },
-  // The site answers only on burrowsapps.com: no workers.dev copy of it.
+  // No workers.dev copy of the site.
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
-    // The repository root is the site. .assetsignore is an allowlist of the
-    // files that are published; nothing else is uploaded.
+    // .assetsignore lists the files that are published.
     "directory": ".",
-    // env.ASSETS.fetch(): how the Worker reads the pages, their markdown
-    // versions, and the 404 page.
     "binding": "ASSETS",
-    // The default, written out because handler.ts depends on it: asked for
-    // "/privacy.html" as a plain file, the asset router answers with a 307 to
-    // "/privacy". The Worker runs first on that path and reads "/privacy";
-    // likewise for "/terms.html" and the service pages.
+    // The default. handler.ts depends on it: "/privacy" serves privacy.html.
     "html_handling": "auto-trailing-slash",
-    // A path with no file gets 404.html with status 404.
     "not_found_handling": "404-page",
-    // Everything runs the Worker except the files that are not pages: those
-    // cost no Worker request. A "!" entry wins over "/*". The query string is
-    // not part of the match. What the Worker does:
-    //   every page         Link headers, markdown for Accept: text/markdown,
-    //                      and a new CSP nonce for every HTML response
-    //   a path with no     404.html, with the nonce. This is why the list is
-    //   file, and /404     not one of the paths that need code: with such a
-    //                      list the asset router answers every other path
-    //                      itself, 404 page included, and no flag changes that
-    //   other spellings of a page's path, /security.txt, and removed pages
-    //                      a 301 to the page's one address, to the file at
-    //                      /.well-known/security.txt, or to what replaced
-    //                      the page. The Worker reads the
-    //                      pages at /, /privacy, and so on: a read through
-    //                      env.ASSETS goes to the asset router and not through
-    //                      this list.
-    //   /mcp, /a2a         the MCP server and the A2A agent; their cards are
-    //                      files
-    //   /api/v1 ...        the JSON API: rate limited, and /status needs a clock
-    // Every published file that is not an HTML page needs a "!" entry of its
-    // own, unless it is in one of the two folders that hold no page; a test
-    // fails without it. Wrangler allows 100 entries and refuses one that
-    // another entry covers, so nothing else can be listed next to "/*".
+    // Everything runs the Worker except the "!" entries. Keep "/*": with a list of
+    // paths instead, Cloudflare answers missing pages itself, without the CSP nonce.
+    // A published file that is not a page needs a "!" entry. The limit is 100.
     "run_worker_first": [
       "/*",
       "!/.well-known/*",
@@ -86,8 +44,7 @@
       "!/terms.md"
     ]
   },
-  // Per Cloudflare location and approximate, like the contact Worker's limits.
-  //   PUBLIC_LIMITER   60/min per IP: /api/v1, POST /mcp, and POST /a2a
+  // Requests per minute for each IP address: /api/v1, POST /mcp, and POST /a2a.
   "ratelimits": [
     { "name": "PUBLIC_LIMITER", "namespace_id": "2001", "simple": { "limit": 60, "period": 60 } }
   ]

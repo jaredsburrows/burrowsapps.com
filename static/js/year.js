@@ -1,7 +1,5 @@
-// Keeps the copyright year in the footer current. The year written in the HTML
-// is what shows without JavaScript; this moves it forward once the calendar
-// has, so no page needs a yearly edit. It never moves the year backward: a
-// device whose clock has reset keeps the year the page was written with.
+// Updates the footer year if the page was served without the Worker, which
+// normally writes it. Never moves the year back.
 (() => {
   'use strict';
 

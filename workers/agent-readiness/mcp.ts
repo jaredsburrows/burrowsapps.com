@@ -1,7 +1,5 @@
-// A stateless, read-only MCP server at /mcp. It speaks the 2026-07-28
-// revision, where every request carries its protocol version, and answers the
-// initialize handshake of 2025-06-18 and 2025-11-25 for older clients. JSON
-// responses only: no sessions, no SSE stream, nothing kept between requests.
+// Stateless, read-only MCP server. Speaks 2026-07-28, and the initialize handshake
+// for 2025-06-18 and 2025-11-25 clients.
 
 import { COMPANY, SERVICES, contactOptions } from "./facts.ts";
 import { allow, clientIp, isObject, json, preflight, readBody, validOrigin } from "./http.ts";
@@ -9,7 +7,7 @@ import type { Env } from "./http.ts";
 
 export const SERVER = { name: "com.burrowsapps/site", title: "Burrows Applications", version: "1.0.0" } as const;
 export const MODERN_VERSION = "2026-07-28";
-// 2025-03-26 is not claimed: it allows JSON-RPC batches, which this server rejects.
+// Not 2025-03-26: it allows JSON-RPC batches, which this server rejects.
 export const LEGACY_VERSIONS = ["2025-11-25", "2025-06-18"] as const;
 export const SUPPORTED_VERSIONS: readonly string[] = [MODERN_VERSION, ...LEGACY_VERSIONS];
 export const INSTRUCTIONS = "Read-only facts about Burrows Applications, a software company that offers iOS, Android, and Kotlin Multiplatform apps, app migration, websites end to end, SEO, AI integration, codebase modernization, and security analysis. Call get_contact_options to learn how to send an inquiry; this server cannot send one.";
@@ -73,11 +71,7 @@ const ENDPOINT_PATH = "/mcp";
 export const CARD_PATH = "/mcp/server-card";
 export const CARD_WELL_KNOWN_PATH = "/.well-known/mcp/server-card.json";
 
-// Published as a static file at CARD_PATH and CARD_WELL_KNOWN_PATH (see
-// documents.ts), with its headers in _headers.
-// One document for both locations: the current server card format ($schema,
-// name, version, description, remotes) plus the SEP-1649 fields that older
-// readers look for (serverInfo, protocolVersion, transport, capabilities).
+// The server card, with the SEP-1649 fields that older readers expect.
 export const CARD: Record<string, unknown> = {
   $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   name: SERVER.name,
@@ -124,7 +118,7 @@ function accepted(): Response {
   return new Response(null, { status: 202, headers: { "Access-Control-Allow-Origin": "*", ...NO_STORE } });
 }
 
-// Mcp-Name may be sent as "=?base64?<b64>?=" for names that are not plain ASCII.
+// Names that are not plain ASCII arrive as "=?base64?<b64>?=".
 function decodeName(header: string | null): string | null {
   if (header === null) return null;
   if (!header.startsWith("=?base64?") || !header.endsWith("?=")) return header;
@@ -142,7 +136,7 @@ function hasNoArguments(params: Record<string, unknown>): boolean {
   return isObject(params.arguments) && Object.keys(params.arguments).length === 0;
 }
 
-// The tools/call result for a known tool, or null for an unknown one.
+// Null for an unknown tool.
 function callTool(params: Record<string, unknown>): Record<string, unknown> | null {
   const data = toolData(params.name);
   if (data === null) return null;
@@ -201,8 +195,7 @@ function modern(request: Request, message: Message, params: Record<string, unkno
   }
 }
 
-// 2025-06-18 and 2025-11-25: JSON-RPC errors travel with HTTP 200. No state is
-// kept, so a client that skips initialize is still served.
+// Older protocol versions: errors are sent with HTTP 200.
 function legacy(message: Message, params: Record<string, unknown>): Response {
   if (message.id === undefined) return accepted();
   const id = message.id;
@@ -235,8 +228,7 @@ export async function endpoint(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") {
     return rpcError(undefined, -32600, "Method not allowed. Send JSON-RPC over POST.", 405, undefined, { Allow: "POST, OPTIONS" });
   }
-  // The server holds no credentials and no private data, so any web origin may
-  // call it; the check rejects only malformed origins.
+  // Any site may call this; only malformed origins are refused.
   if (!validOrigin(request.headers.get("Origin"))) return rpcError(undefined, -32600, "Origin not allowed", 403);
   if (!(await allow(env.PUBLIC_LIMITER, clientIp(request), "open"))) {
     return rpcError(undefined, 429, "Too many requests", 429, undefined, { "Retry-After": "60" });
@@ -264,8 +256,7 @@ export async function endpoint(request: Request, env: Env): Promise<Response> {
   const params = isObject(message.params) ? message.params : {};
   const metaVersion = isObject(params._meta) ? params._meta[META_VERSION] : undefined;
   const header = request.headers.get("MCP-Protocol-Version");
-  // A version header this server does not speak, or one that is not a version
-  // at all, gets the unsupported-version error whatever else the body says.
+  // A bad version header wins over any other error.
   if (header !== null && !SUPPORTED_VERSIONS.includes(header)) {
     return rpcError(message.id, -32022, "Unsupported protocol version", 400, { supported: SUPPORTED_VERSIONS, requested: header.slice(0, 64) });
   }
