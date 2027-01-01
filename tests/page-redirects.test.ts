@@ -17,12 +17,9 @@ const SPELLINGS: Readonly<Record<string, string>> = {
   "/privacy/": "/privacy.html",
   "/terms/": "/terms.html",
 };
-// The developers page was removed: its addresses lead to the homepage, and its
-// markdown copy to the file that describes the same endpoints.
+// The markdown copy of the removed developers page leads to the file that
+// describes the same endpoints. The page's own addresses are gone (PR6).
 const REMOVED: Readonly<Record<string, string>> = {
-  "/developers.html": "/",
-  "/developers": "/",
-  "/developers/": "/",
   "/developers.md": "/auth.md",
 };
 
@@ -88,5 +85,15 @@ test("PR5: other methods are still refused, and paths that only look alike are n
     const response = await site(ask(path));
     assert.equal(response.status, 404, path);
     assert.equal(response.headers.get("Location"), null, path);
+  }
+});
+
+test("PR6: the removed developers page is a 404 at each of its addresses, not a redirect", async () => {
+  for (const path of ["/developers", "/developers/", "/developers.html"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = await site(ask(path, { method }));
+      assert.equal(response.status, 404, `${method} ${path}`);
+      assert.equal(response.headers.get("Location"), null, `${method} ${path}`);
+    }
   }
 });

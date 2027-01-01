@@ -75,12 +75,9 @@ const PAGE_REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(PAGES).flatMap(([path, page]) => otherPaths(page).map((other) => [other, path])),
 );
 
-// A page that was removed: old links to it still lead somewhere. auth.md
-// describes the endpoints that developers.md documented.
-const REMOVED_PAGES: Readonly<Record<string, string>> = {
-  "/developers.html": "/",
-  "/developers": "/",
-  "/developers/": "/",
+// A markdown file that was removed: auth.md describes the same endpoints. The
+// page itself, /developers.html, has no replacement, so it is a 404.
+const REMOVED_FILES: Readonly<Record<string, string>> = {
   "/developers.md": "/auth.md",
 };
 
@@ -88,7 +85,7 @@ const REMOVED_PAGES: Readonly<Record<string, string>> = {
 // well-known path only.
 export const REDIRECTS: Readonly<Record<string, string>> = {
   ...PAGE_REDIRECTS,
-  ...REMOVED_PAGES,
+  ...REMOVED_FILES,
   "/security.txt": "/.well-known/security.txt",
 };
 
