@@ -99,7 +99,7 @@ node --test "tests/*.test.ts" "workers/agent-readiness/*.test.ts"
 - `/`, `/privacy.html`, `/terms.html`, and the pages in `/services/`: the Worker adds `Link` headers and answers `Accept: text/markdown` with the markdown file (`Cache-Control: private, no-store`, `Vary: Accept`); browsers still get HTML. The query string is not part of the match, so `/?utm_source=x` runs the Worker too. The Worker reads the pages through the `ASSETS` binding: `/`, `/privacy`, `/services/kotlin-multiplatform`, and so on, where the asset router serves the `.html` files.
 - `/index.html` and `/index`, `/privacy` and `/privacy/`, and the same two forms of every other page: the Worker answers one `301` to `/`, `/privacy.html`, or the other page's `.html` address, with the query string kept, so each page has one address. `REDIRECTS` in `workers/agent-readiness/handler.ts` derives them from `PAGES`. The form without `.html` is also the path it reads the file at; a read through the `ASSETS` binding goes to the asset router and does not run the Worker again.
 - `/security.txt`: the Worker answers one `301` to `/.well-known/security.txt`.
-- `/developers.html`, `/developers`, and `/developers/`, a page that was removed: one `301` to `/`. `/developers.md`: one `301` to `/auth.md`, which describes the same endpoints.
+- `/developers.md`, a file that was removed: one `301` to `/auth.md`, which describes the same endpoints. The page it belonged to, `/developers.html`, was removed too and is a `404`.
 - `/mcp`: the MCP server.
 - `/a2a`: the A2A agent. Its card is a file.
 - `/api/v1` and `/api/v1/*` (which covers `/api/v1/`): the JSON API, rate limited by `PUBLIC_LIMITER`, with a clock in `/status`.
