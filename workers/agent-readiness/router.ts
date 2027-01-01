@@ -17,6 +17,7 @@ import { assetRequest, handle, redirectFor } from "./handler.ts";
 import { CARD_PATH, endpoint as mcp } from "./mcp.ts";
 import { unconditional, withNonce } from "./nonce.ts";
 import { json } from "./http.ts";
+import { withYear } from "./year.ts";
 import type { Deps, Env } from "./http.ts";
 
 const SITE_HOST = "burrowsapps.com";
@@ -104,7 +105,8 @@ export async function route(request: Request, env: Env, deps: Deps): Promise<Res
   deps.passThrough();
   let response: Response;
   try {
-    response = withNonce(await handle(unconditional(request), deps.originFetch));
+    const page = await handle(unconditional(request), deps.originFetch);
+    response = withNonce(await withYear(request, page, deps.now()));
   } catch (error) {
     // Fail open: serve the plain file, undecorated and with the policy from
     // _headers, which allows all but the script added at the edge. Read it from

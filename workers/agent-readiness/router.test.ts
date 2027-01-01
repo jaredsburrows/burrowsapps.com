@@ -91,7 +91,10 @@ test("8. an owned path on www is passed through, not owned", async () => {
   const response = await route(request, makeBaseEnv(), deps);
   assert.equal(deps.passThroughCalls, 1);
   assert.equal(deps.originCalls[0], request);
-  assert.equal(response, origin);
+  // HTML is rebuilt to write the year, so compare what the visitor gets.
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("Content-Type"), "text/html");
+  assert.equal(await response.text(), "not found");
 });
 
 test("10. a markdown request writes one probe line", async () => {

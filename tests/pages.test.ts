@@ -97,9 +97,9 @@ test("P4: every legal page shows its revision date, and the sitemap repeats it",
 
 // H: the footer.
 
-// The year written in the HTML: what shows without JavaScript. It is a
-// constant on purpose and is never compared with today's date, because
-// static/js/year.js moves it forward and a test that failed every January
+// The year written in the HTML files. It is a constant on purpose and is never
+// compared with today's date, because the Worker (workers/agent-readiness/year.ts)
+// and static/js/year.js move it forward and a test that failed every January
 // would be the yearly edit the script exists to avoid.
 const FALLBACK_YEAR = "2026";
 const COPYRIGHT = `<span>Burrows Applications © <span id="year">${FALLBACK_YEAR}</span></span>`;

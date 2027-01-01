@@ -248,9 +248,10 @@ async function encode(request: Request, response: Response): Promise<Response> {
 //     missing path too, whatever Sec-Fetch-Mode or the compatibility flag
 //     assets_navigation_has_no_effect says (measured under wrangler dev,
 //     2026-12-28).
-export async function site(request: Request, env: TestEnv = makeBaseEnv()): Promise<Response> {
+export async function site(request: Request, env: TestEnv = makeBaseEnv(), now?: number): Promise<Response> {
   const { pathname } = new URL(request.url);
   const deps = makeDeps();
+  if (now !== undefined) deps.clock.ms = now;
   deps.setOrigin(assetFetch);
   const response = runsWorkerFirst(pathname) ? await route(request, env, deps) : await assetFetch(request);
   return encode(request, response);
