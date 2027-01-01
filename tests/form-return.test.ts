@@ -1,5 +1,4 @@
-// A form posted before home.js ran: the contact Worker answers with a redirect
-// to /?sent=1#contact or /?error=1#contact, and home.js says how it went.
+// The result of a form posted without JavaScript.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createFakeDom, plain } from "./support/fake-dom.ts";

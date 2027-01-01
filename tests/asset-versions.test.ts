@@ -1,6 +1,4 @@
-// K: every style and script URL in the pages carries the hash of the file it
-// names, so a browser may keep the file for as long as _headers allows and
-// still load the new one as soon as a page names it.
+// Styles and scripts are loaded by hash, so an update always reaches browsers.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -154,8 +152,7 @@ test("K9: every page writes each same-origin style and script URL the way the ve
   }
 });
 
-// References that could leave browsers on an old file for a year. The version
-// script does not recognize most of these forms, so it would never update them.
+// URL forms the version script would miss.
 const YEAR_URL = versionedUrl("static/js/year.js");
 const UNSAFE_REFERENCES: [form: string, tag: string, reference: string][] = [
   ["single-quoted", "<script src='/static/js/year.js'></script>", "src='/static/js/year.js'"],

@@ -1,8 +1,5 @@
-// Writes ?v=<hash> onto every style and script URL in the HTML pages. Run it
-// after changing a file in static/css or static/js, and commit the pages:
-//   node tests/support/write-asset-versions.ts
-// It is also how a merge conflict on one of those lines is settled: take either
-// side, then run this. Running it again changes nothing.
+// Updates ?v=<hash> in every page. Run it after changing static/css or static/js,
+// or to settle a merge conflict on those lines.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { stampAssetVersions } from "./asset-versions.ts";

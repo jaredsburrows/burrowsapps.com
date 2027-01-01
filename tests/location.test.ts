@@ -1,5 +1,4 @@
-// Where the company is and whom it works for: one sentence, the same on the
-// page, in its markdown copy, and in every interface that serves the facts.
+// The location sentence is the same everywhere.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

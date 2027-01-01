@@ -1,5 +1,4 @@
-// The contact form's optional selects: what they add to the message, that the
-// result always fits what the contact Worker accepts, and the WebMCP fields.
+// The form's optional selects.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

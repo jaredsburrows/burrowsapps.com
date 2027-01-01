@@ -1,6 +1,4 @@
-// Writes .assetsignore from PUBLISHED_FILES. Run it after changing the list
-// and commit the result:
-//   node tests/support/write-assetsignore.ts
+// Run this after changing PUBLISHED_FILES.
 
 import { writeFile } from "node:fs/promises";
 import { assetsIgnore } from "./published-files.ts";

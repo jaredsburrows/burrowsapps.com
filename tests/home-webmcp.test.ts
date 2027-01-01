@@ -88,9 +88,8 @@ test("document.modelContext gets exactly one well-formed tool", async () => {
   assert.equal(typeof tool.execute, "function");
 });
 
-// S1: that the user confirms must be said in the tool itself, since an in-page
-// agent may never load SKILL.md. Checked by meaning (a confirmation verb and every
-// required field), not by exact wording.
+// S1: an agent may never read SKILL.md, so the tool itself must say that the user
+// confirms.
 test("the tool description says that the user confirms every required field", async () => {
   const modelContext = fakeModelContext();
   createFakeDom({ documentModelContext: modelContext }).run();
@@ -182,7 +181,7 @@ for (const [label, input, badFields] of INVALID_INPUTS) {
   });
 }
 
-// ---- QA additions: exit paths, button state, and overlapping sends ----
+// Exit paths, button state, and overlapping sends
 
 const FAILED_STATUS_START = "Something went wrong. Email ";
 
@@ -282,8 +281,7 @@ test("execute during a human submit is busy and sends nothing", async () => {
   assert.equal(dom.status.innerHTML, SENT_STATUS);
 });
 
-// B3: whitespace-only values pass validity (valueMissing ignores spaces), so the
-// tool trims before it checks.
+// B3: values of only spaces.
 test("execute with whitespace-only fields reports invalid and sends nothing", async () => {
   const { dom, tool } = registeredTool();
   const result = plain(await tool.execute({ name: "   ", email: VALID.email, message: "\n\n" }));
@@ -299,8 +297,7 @@ test("execute trims surrounding whitespace", async () => {
   assert.deepEqual([dom.fields.name.value, dom.fields.email.value, dom.fields.message.value], Object.values(VALID));
 });
 
-// The human path trims before it checks, as the tool does, so the visitor sees
-// which field is empty instead of the server's rejection.
+// The form trims too, so the visitor sees which field is empty.
 test("a human submit of whitespace-only fields posts nothing", async () => {
   const dom = createFakeDom();
   dom.run();
@@ -311,8 +308,7 @@ test("a human submit of whitespace-only fields posts nothing", async () => {
   assert.equal(dom.fetchCalls.length, 0);
 });
 
-// Cloudflare Turnstile. Tokens are single-use, so every send carries the
-// widget's current token and every send attempt resets the widget.
+// Turnstile tokens are single-use, so every send resets the widget.
 const tokenSent = (dom: FakeDom, index: number): unknown =>
   JSON.parse(dom.fetchCalls[index].init.body)["cf-turnstile-response"];
 

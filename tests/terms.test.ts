@@ -1,7 +1,4 @@
-// What the Terms of Use say, and that it stays true of the site. The text is a
-// legal draft the owner signed off on; these tests pin its structure, the
-// clauses that were asked for, the definitions it shares with the privacy
-// policy, and every statement it makes about how the site behaves.
+// Checks the Terms against what the site does.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

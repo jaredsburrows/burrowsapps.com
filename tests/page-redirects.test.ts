@@ -1,7 +1,4 @@
-// Every other spelling of a page's address, answered by the Worker with one
-// 301 to the page's public URL. The asset router alone answers "/index.html"
-// and "/index" with a temporary redirect, and "/privacy/" with one to
-// "/privacy", which was a second hop.
+// Other spellings of a page's address are one 301 to the page.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -17,8 +14,6 @@ const SPELLINGS: Readonly<Record<string, string>> = {
   "/privacy/": "/privacy.html",
   "/terms/": "/terms.html",
 };
-// The markdown copy of the removed developers page leads to the file that
-// describes the same endpoints. The page's own addresses are gone (PR6).
 const REMOVED: Readonly<Record<string, string>> = {
   "/developers.md": "/auth.md",
 };

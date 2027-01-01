@@ -1,5 +1,4 @@
-// The per-request nonce in script-src, which lets the inline script Cloudflare
-// adds at the edge run without 'unsafe-inline'.
+// The nonce that allows the script Cloudflare adds.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

@@ -10,10 +10,9 @@ type Pair = {
   html: string;
   markdown: string;
   mustContain: readonly string[];
-  // Exact markdown lines that have no heading, paragraph, or list item in the
-  // <main> of the HTML page. Every other line must match one, word for word.
+  // Lines in the markdown that have no match in <main>.
   added: readonly string[];
-  // Exact markdown lines that match an HTML block except for letter case.
+  // Lines that match except for letter case.
   caseOnly: readonly string[];
 };
 
@@ -67,17 +66,14 @@ const PAIRS: readonly Pair[] = [
   ...SERVICE_PAGES.map((html) => ({ html, markdown: html.replace(/\.html$/, ".md"), mustContain: [], added: [], caseOnly: [] })),
 ];
 
-// The fence around a code block and the rule under a table's header hold no text.
 const MARKUP_ONLY = /^(?:```[a-z]*|\|(?:-+\|)+)$/;
 
 const normalize = (text: string): string => collapse(text).toLowerCase();
 
-// The lines of every code block, without the backticks that are also dropped from the markdown.
 const codeLines = (main: string): string[] =>
   [...main.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi)].flatMap(([, inner]) => decodeEntities(stripTags(inner)).replaceAll("`", "").split("\n"));
 
-// Headings, paragraphs, list items, table rows, and lines of code, as plain text with case kept. A <noscript>
-// note is about the browser, not the page's content, so it has no markdown copy.
+// Text blocks in order, without <noscript> notes.
 const htmlBlockText = (main: string): string[] =>
   [...main
     .replace(/<noscript>[\s\S]*?<\/noscript>/gi, " ")

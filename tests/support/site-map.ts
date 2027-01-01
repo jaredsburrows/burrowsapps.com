@@ -1,6 +1,4 @@
-// The truthfulness check that every list of published URLs goes through: a URL
-// on the site is real when it names a published file (one on the list that
-// .assetsignore is generated from) or a path the Worker owns.
+// Checks that a URL on the site is a published file or a Worker path.
 
 import { isOwned } from "../../workers/agent-readiness/router.ts";
 import { isPublished } from "./static-site.ts";

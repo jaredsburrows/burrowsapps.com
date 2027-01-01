@@ -1,6 +1,4 @@
-// Edge cases for the router and the MCP endpoint that the per-module tests
-// leave out: odd paths, other hosts, every method on every owned path, and
-// malformed JSON-RPC.
+// Edge cases for the router and the MCP server.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

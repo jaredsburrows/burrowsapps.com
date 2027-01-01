@@ -1,5 +1,4 @@
-// The Open Graph and Twitter tags of the legal and service pages: the same set as on the
-// homepage, repeating the page's own title, description, and canonical URL.
+// Open Graph and Twitter tags.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,8 +12,7 @@ const read = async (path: string): Promise<string> => readFile(new URL(path, REP
 
 type Tag = { key: string; value: string };
 
-// Open Graph keys go in `property` and Twitter keys in `name`; a tag that uses
-// the wrong attribute is not found, so its key is reported as missing.
+// Open Graph uses `property` and Twitter uses `name`.
 const socialTags = (html: string): Tag[] =>
   [...html.matchAll(/<meta\s+(?:property="(og:[^"]+)"|name="(twitter:[^"]+)")\s+content="([^"]*)">/g)].map(
     ([, og, twitter, value]) => ({ key: og ?? twitter, value: decodeEntities(value) }),

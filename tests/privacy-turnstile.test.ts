@@ -1,5 +1,4 @@
-// The Privacy Policy's disclosure of the contact form's Turnstile check: it is
-// there, it links to Cloudflare's policies, and it matches what the site does.
+// What the Privacy Policy says about Turnstile.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,8 +8,7 @@ import { mainOf, textOf } from "./support/html-text.ts";
 const REPO = new URL("../", import.meta.url);
 const read = async (path: string): Promise<string> => readFile(new URL(path, REPO), "utf8");
 
-// The inner HTML of each list item of Section 2: the part of <main> between
-// its <h2> and the next one.
+// The list items of Section 2.
 const siteItems = async (): Promise<string[]> => {
   const section = mainOf(await read("privacy.html")).match(/<h2>2\. [^<]*<\/h2>([\s\S]*?)<h2>/);
   assert.ok(section, "privacy.html has no Section 2");
@@ -40,8 +38,7 @@ test("V2: the item names the service, its provider, and the signals it collects"
   ]) {
     assert.ok(text.includes(phrase), `the item does not say "${phrase}"`);
   }
-  // Cloudflare does not say whether Turnstile sets cookies, so neither does the
-  // policy, and the item stands alone rather than pointing at another section.
+  // Cloudflare does not say whether Turnstile sets cookies, so the policy does not.
   for (const word of ["cookie", "Section"]) assert.ok(!text.includes(word), `the item says "${word}"`);
 });
 

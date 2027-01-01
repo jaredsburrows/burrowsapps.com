@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { publishedFile } from "./support/static-site.ts";
 
-// One group for every crawler. An empty Disallow allows everything (RFC 9309),
-// and Agentmap names the ARD manifest.
+// An empty Disallow allows everything.
 const EXPECTED = `User-agent: *
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Disallow:

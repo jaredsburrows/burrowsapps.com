@@ -1,5 +1,4 @@
-// /llms.txt: a short guide to the site for language models, in the form that
-// https://llmstxt.org/ describes, linking the markdown copy of every page.
+// /llms.txt follows https://llmstxt.org/ and links every markdown copy.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

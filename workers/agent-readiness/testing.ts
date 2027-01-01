@@ -4,8 +4,7 @@ import type { Deps, Env, RateLimiter } from "./http.ts";
 
 export type FakeLimiter = RateLimiter & { counts: Map<string, number>; keys: string[]; throws: boolean };
 
-// Counts per key and refuses once a key is past its limit. Set throws to make
-// every call reject, as an unavailable binding would.
+// Refuses a key past its limit. Set throws to make every call fail.
 export function fakeLimiter(limit: number): FakeLimiter {
   const counts = new Map<string, number>();
   const keys: string[] = [];
@@ -78,8 +77,7 @@ export function makeDeps(overrides: Partial<Deps> = {}): TestDeps {
 
 export type TestEnv = Env & { PUBLIC_LIMITER: FakeLimiter };
 
-// The limit matches PUBLIC_LIMITER in the root wrangler.jsonc. Tests read
-// files through deps.originFetch, so reaching the binding directly fails.
+// The same limit as wrangler.jsonc.
 export function makeBaseEnv(): TestEnv {
   return {
     ASSETS: {

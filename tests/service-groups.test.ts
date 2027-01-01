@@ -20,7 +20,6 @@ const GROUPS: readonly { category: string; ids: readonly string[] }[] = [
 
 const STEPS = ["Describe it.", "Scope and quote.", "Build in the open.", "Launch and hand over."];
 
-// The heading or label lines that open a group in a text, and the names under each.
 const groupsIn = (text: string, category: (line: string) => string | null, name: (line: string) => string | null) => {
   const groups: { category: string; names: string[] }[] = [];
   for (const line of text.split("\n")) {

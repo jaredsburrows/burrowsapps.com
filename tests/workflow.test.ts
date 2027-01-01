@@ -86,8 +86,7 @@ test("the deploy job has one third-party action, and no checkout keeps credentia
   for (const checkout of checkouts) assert.match(checkout.split("\n\n")[0], /persist-credentials: false/);
 });
 
-// Both jobs run one exact wrangler, so a new release changes nothing until a
-// reviewed commit moves both pins together.
+// Both jobs must use the same wrangler version.
 test("the dry run and the deploy use the same exact wrangler version", async () => {
   const dryRun = job("checks").match(/npx --yes wrangler@(\d+\.\d+\.\d+) deploy --dry-run/)?.[1];
   const deploy = job("deploy").match(/^ {10}wranglerVersion: "(\d+\.\d+\.\d+)"$/m)?.[1];

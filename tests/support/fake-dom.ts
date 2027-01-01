@@ -1,23 +1,19 @@
-// Hand-rolled stand-in for the parts of the DOM that static/js/home.js uses,
-// so the browser script can run under node:vm without a dependency.
+// A small fake DOM, so static/js/home.js can run in node:vm.
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 export const HOME_JS = readFileSync(new URL("../../static/js/home.js", import.meta.url), "utf8");
 export const ENDPOINT = "https://burrowsapps.com/api/contact";
-// What the fake Turnstile widget puts in its hidden field until a test changes it.
 export const TURNSTILE_TOKEN = "fake-turnstile-token";
 export const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-// What the fake #cf-turnstile element carries in its data attributes.
 export const TURNSTILE_DATA = { sitekey: "fake-sitekey", action: "contact", size: "flexible", appearance: "interaction-only" };
 
-// The pattern attribute on #cf-email in index.html. Browsers anchor it and
-// match the whole value.
+// The pattern on #cf-email in index.html.
 const EMAIL_PATTERN = new RegExp("^(?:[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,})$", "v");
-// A loose stand-in for the browser's type=email check.
+// A rough version of the browser's type=email check.
 const EMAIL_TYPE = /^[^@\s]+@[^@\s]+$/;
 
-// The contact form's selects and message limit, as index.html has them.
+// As in index.html.
 const INDEX_HTML = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const SELECTS = Object.fromEntries(
   [...INDEX_HTML.matchAll(/<select id="[^"]+" name="([^"]+)">([\s\S]*?)<\/select>/g)].map(([, name, body]) => [
@@ -343,8 +339,7 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
   }
 
   const turnstile = {
-    // A reset throws the used token away and the managed widget solves a
-    // new one straight after; the fake does both at once.
+    // A reset drops the used token and gets a new one.
     reset(container: unknown) {
       dom.turnstileResets.push(container);
       turnstileField.value = `${TURNSTILE_TOKEN}-${dom.turnstileResets.length}`;
@@ -478,6 +473,5 @@ export function createFakeDom(options: FakeDomOptions = {}): FakeDom {
   return dom;
 }
 
-// Values from the vm context carry another realm's prototypes; a JSON round
-// trip makes them comparable with assert.deepEqual.
+// vm values have other prototypes, so copy them through JSON before deepEqual.
 export const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value));

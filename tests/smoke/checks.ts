@@ -1,5 +1,4 @@
-// What the deployed site must answer. Pages come from its own sitemap, so a
-// new page is checked without a change here.
+// Checks for the live site. Pages come from its sitemap.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -8,8 +7,7 @@ import type { Answer, Client } from "./client.ts";
 export type Result = { name: string; error: string | null; note: string };
 type Page = { path: string; answer: Answer };
 
-// The address the site names in its own documents, whatever address it is
-// tested at (a local preview, for example).
+// The public address, even when a preview is tested.
 const PUBLIC_ORIGIN = "https://burrowsapps.com";
 const NAVIGATE = {
   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -45,8 +43,7 @@ export function nonceOf(answer: Answer): string {
 const attribute = (tag: string, name: string): string | undefined =>
   new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i").exec(tag)?.slice(1).find((value) => value !== undefined);
 
-// Checks every script a browser would run against the policy, and returns how
-// many inline ones only the nonce allows: those Cloudflare added.
+// Returns how many inline scripts Cloudflare added.
 export function checkScripts(answer: Answer): number {
   const sources = scriptSources(answer);
   const nonce = nonceOf(answer);
@@ -72,8 +69,7 @@ export function checkScripts(answer: Answer): number {
   return added;
 }
 
-// The path, query, and fragment of an address on the site, or null for any
-// other address and for what Cloudflare itself adds to the page.
+// Null for other sites and for what Cloudflare adds.
 function onSite(raw: string, from: URL): URL | null {
   const url = new URL(raw.replaceAll("&amp;", "&"), from);
   if (url.origin !== PUBLIC_ORIGIN && url.origin !== from.origin) return null;

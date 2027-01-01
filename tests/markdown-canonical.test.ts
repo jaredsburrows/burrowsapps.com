@@ -1,5 +1,4 @@
-// Search engines and the markdown files: a copy of a page names that page as
-// canonical, and a markdown file with no HTML page stays out of the index.
+// Markdown copies name their page as canonical; the rest stay out of the index.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PAGES, formatLinks } from "../workers/agent-readiness/handler.ts";

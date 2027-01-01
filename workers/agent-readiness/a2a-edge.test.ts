@@ -1,6 +1,4 @@
-// QA, iteration 5: inputs the main A2A tests skip. Each test drives the
-// endpoint through route() (or the emulated site for routing) and pins what
-// ARCHITECTURE I5.5 and I5.6 say it must answer.
+// Edge cases for the A2A agent.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

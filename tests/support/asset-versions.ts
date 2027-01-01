@@ -1,7 +1,5 @@
-// How the pages name their styles and scripts: /static/css/home.css?v=<version>.
-// _headers caches these folders for a year as immutable, so a URL must never
-// serve different bytes twice. The version is taken from the file's bytes, so
-// it changes exactly when the file does.
+// Pages load styles and scripts as /static/css/home.css?v=<hash of the file>,
+// because browsers keep those files for a year.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -12,16 +10,13 @@ const SITE_ORIGIN = "https://burrowsapps.com";
 export const VERSION_LENGTH = 10;
 export const VERSIONED_FOLDERS = ["/static/css/", "/static/js/"] as const;
 
-// An href or src into one of VERSIONED_FOLDERS: the attribute, the path, the
-// query without its "?", and the fragment with its "#".
+// Matches the attribute, path, query, and fragment.
 const REFERENCE = /\b(href|src)="(\/static\/(?:css|js)\/[^"?#]+)(?:\?([^"#]*))?(#[^"]*)?"/g;
 
-// The first VERSION_LENGTH hexadecimal characters of the SHA-256 of the bytes.
 export function versionOf(bytes: Uint8Array | string): string {
   return createHash("sha256").update(bytes).digest("hex").slice(0, VERSION_LENGTH);
 }
 
-// The version of a file in the repository, by its path from the root: "static/js/home.js".
 export function assetVersion(file: string): string {
   return versionOf(readFileSync(new URL(file, REPO)));
 }
@@ -33,7 +28,6 @@ export function versionedUrl(file: string): string {
 
 export type AssetReference = { attribute: "href" | "src"; path: string; query: string | null };
 
-// Every href="…" or src="…" in the page whose value starts with a versioned folder.
 export function assetReferences(html: string): AssetReference[] {
   return [...html.matchAll(REFERENCE)].map(([, attribute, path, query]) => ({
     attribute: attribute as AssetReference["attribute"],
@@ -42,9 +36,7 @@ export function assetReferences(html: string): AssetReference[] {
   }));
 }
 
-// The page with each of those URLs given ?v=<version of the file it names>.
-// Pure. The value already there is ignored, so the result depends only on the
-// asset files, and stamping twice gives the same text as stamping once.
+// Writes the current version into each URL.
 export function stampAssetVersions(html: string): string {
   return html.replace(REFERENCE, (_match, attribute: string, path: string, _query, fragment: string | undefined) => {
     const file = path.slice(1);
@@ -55,13 +47,10 @@ export function stampAssetVersions(html: string): string {
 
 type Attribute = { source: string; name: string; value: string };
 
-// The opening tags of the elements that load styles and scripts, up to their
-// first attribute, and one attribute: double-quoted, single-quoted, unquoted,
-// or without a value.
+// A script or link tag, and one attribute in any quoting style.
 const LOADING_TAG = /<(script|link)(?=[\s/>])/gi;
 const ATTRIBUTE = /[\s/]*(([^\s=>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?)/y;
 
-// The attributes of the opening tag whose name ends at `from`, as written.
 function attributesAt(html: string, from: number): Attribute[] {
   const attributes: Attribute[] = [];
   ATTRIBUTE.lastIndex = from;
@@ -72,12 +61,7 @@ function attributesAt(html: string, from: number): Attribute[] {
   return attributes;
 }
 
-// What is wrong with the style and script URLs of a page, one line for each. It
-// reads every <script src> and <link href> as a browser does, whatever the
-// quoting, and wants each one on this site to be written exactly as
-// stampAssetVersions writes it: any other form would never get a new version.
-// A <link> counts when it is a stylesheet or, like a preload, names a file in
-// VERSIONED_FOLDERS. URLs on other hosts are not checked.
+// Lists the style and script URLs that the version script would not update.
 export function assetReferenceProblems(page: string, html: string): string[] {
   const problems: string[] = [];
   for (const tag of html.matchAll(LOADING_TAG)) {

@@ -1,5 +1,4 @@
-// The hero's specialties line on phones: too long for one row there, so it
-// stacks, and the dots that separate the items go away with the row.
+// The specialties stack on phones, without dots.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

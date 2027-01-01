@@ -1,6 +1,4 @@
-// static/js/year.js, run as the browser runs it against a minimal document and
-// a clock the test sets. The script moves the footer year forward and never
-// backward, and does nothing on a page without the element.
+// Runs static/js/year.js with a fake page and clock.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,12 +9,9 @@ const YEAR_JS_URL = new URL("../static/js/year.js", import.meta.url);
 
 type Run = { element: { textContent: string } | null; lookups: string[]; writes: string[] };
 
-// Runs year.js once. `written` is the text in #year, or null for a page that
-// has no such element; `clock` is the year the device reports.
+// written is null for a page without #year.
 async function run(written: string | null, clock: number): Promise<Run> {
   const source = await readFile(YEAR_JS_URL, "utf8");
-  // Records every assignment, so "changes nothing" means "writes nothing",
-  // even when the value written would be the same.
   const writes: string[] = [];
   let text = written ?? "";
   const element =

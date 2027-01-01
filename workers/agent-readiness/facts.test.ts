@@ -81,8 +81,7 @@ test("every service has a name and a description", async () => {
   }
 });
 
-// The same sentence is shown on the page and returned by the API, so it must
-// read correctly in both: a period at the end, short, and no person speaking.
+// Shown on the page and in the API, so it must read well in both.
 test("every service description is one short impersonal sentence", async () => {
   for (const { id, description } of SERVICES) {
     assert.ok(description.endsWith("."), `${id}: the description does not end with a period`);

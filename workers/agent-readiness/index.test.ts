@@ -32,8 +32,7 @@ const assets = (handler: (request: Request, call: number) => Promise<Response> |
   };
 };
 
-// Site content must never come from the global fetch: it throws, and each
-// test checks that it was never called.
+// The Worker must never use the global fetch for site content.
 const forbidGlobalFetch = (t: TestContext): (() => number) => {
   const mock = t.mock.method(globalThis, "fetch", async () => {
     throw new Error("the global fetch must not be called");

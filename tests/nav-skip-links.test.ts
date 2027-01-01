@@ -1,6 +1,4 @@
-// The skip link and the bar: every page can skip its bar, the skip link does
-// not cover the brand, and the bar's links are the same on every page and tall
-// enough to hit. Rendered boxes are checked in a browser.
+// The skip link and the top bar.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -71,7 +69,6 @@ test("B1: every page's bar has the same links", async () => {
   for (const page of HTML_PAGES) assert.deepEqual(linksOf(await read(page), page), home, page);
 });
 
-// The room padding adds to a link is taken back by an equal negative margin.
 const assertSameBarHeight = (rule: Map<string, string>, padding: string): void => {
   assert.equal(rule.get("padding-block"), padding);
   assert.equal(rule.get("margin-block"), padding.replace(/\d+px/g, "-$&"));
