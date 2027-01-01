@@ -1,41 +1,16 @@
-# Read by Cloudflare at deploy time and not served. It applies to static
-# files, including the pages the Worker reads through its ASSETS binding (they
-# get the /* rule and their Content-Type rule). Responses the Worker builds itself
-# (/mcp, /a2a, /api/v1, the markdown variants) set their own headers in code.
+# Applies to static files and the pages. The Worker's own responses set their
+# headers in code.
 #
-# When several rules match one URL, their values for the same header are joined
-# with a comma. So a header set under /* must not be set again further down,
-# and no two rules below may match the same URL.
+# When two rules match a path, Cloudflare joins their values with a comma, so
+# never set the same header in both.
 
-# What GitHub Pages sent on every file, plus nosniff and the browser security
-# headers. Every file gets them, so a page served from any path has them.
-#   Referrer-Policy     only the origin goes to other sites, never the path
-#   X-Frame-Options     no site may frame these pages (clickjacking)
-#   Permissions-Policy  the pages use none of these features; Turnstile needs
-#                       none of them either
-#   COOP                a window this site opens, or that opens it, gets no
-#                       handle to it. Nothing here uses window.opener.
-# Cross-Origin-Embedder-Policy is deliberately not set: require-corp would
-# block Google Analytics and the Turnstile iframe, which send no CORP header.
+# No Cross-Origin-Embedder-Policy: it would block Analytics and Turnstile.
 #
-# Content-Security-Policy, one line because _headers has no continuation:
-#   script-src   this site; the inline gtag.js setup in <head>, by hash
-#                (identical in index.html, privacy.html, terms.html and
-#                404.html; tests/csp.test.ts fails if one changes and its hash
-#                here does not); gtag.js; Turnstile's api.js; and Cloudflare
-#                Web Analytics, whose beacon Cloudflare adds to the HTML at the
-#                edge for browsers only (curl does not see it)
-#   style-src    this site's stylesheet; no inline style is allowed
-#   img-src,     where Google Analytics sends hits, including the Google
-#   connect-src  signals endpoints, per Google's CSP guide for GA4; and
-#                connect-src also where the Cloudflare beacon reports
-#   frame-src    the Turnstile widget
-#   frame-ancestors 'none' is the modern form of X-Frame-Options: DENY.
-# On every HTML response the Worker adds a nonce to script-src, new each time,
-# and Cloudflare copies it onto the inline script it adds at the edge
-# (workers/agent-readiness/nonce.ts). Never write a nonce here: a fixed one
-# allows any inline script. The Worker needs exactly one script-src in this
-# line, and this line is what a page keeps if the Worker fails.
+# In the Content-Security-Policy:
+# - The hash is for the inline gtag.js setup in every page.
+# - cloudflareinsights.com is for Web Analytics, which Cloudflare adds to pages.
+# - Never write a nonce here: a fixed one allows any inline script. The Worker
+#   adds a new one to each response, and needs exactly one script-src.
 /*
   Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
@@ -45,15 +20,8 @@
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-wE5ak/o5clyNPgjbJaCV6X5vYvzKH1IqXQF6FxONBdY=' https://www.googletagmanager.com https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
-# The pages. In production the asset router sends a bare "text/html" (and
-# "text/css", "text/javascript"): no charset, so the browser falls back to the
-# <meta charset> in each file. Stated here so the header carries it too.
-# "/", "/privacy", and "/terms" are what the Worker reads through its binding
-# for "/", "/privacy.html", and "/terms.html", and the same goes for the service
-# pages, so these rules reach every page. A visitor's own request for "/privacy", "/privacy/", or "/index.html"
-# does not reach them: the Worker answers it with a redirect to the page's URL.
-# A path with no file gets 404.html under its own path, which no exact rule can
-# name; that page has its <meta charset> in its first line of <head>.
+# The pages, at the paths the Worker reads them from. Cloudflare sends no charset
+# by default.
 /
   Content-Type: text/html; charset=utf-8
 
@@ -81,15 +49,8 @@
 /404
   Content-Type: text/html; charset=utf-8
 
-# Styles and scripts are kept for a year and never revalidated ("immutable"),
-# so a URL must never serve different bytes twice. Every page therefore loads
-# them as ?v=<hash of the file>: change a file, run
+# Cached for a year, so pages load these as ?v=<hash>. After a change, run
 #   node tests/support/write-asset-versions.ts
-# and the pages name a new URL. tests/asset-versions.test.ts fails while a hash
-# is stale or a page loads one of these files without ?v=. A rule here matches
-# the path only, so the same file asked for without ?v= gets the same lifetime;
-# no page may link it that way. Images are not versioned and get a month. The
-# files contain non-ASCII characters, so the charset is stated as well.
 /static/css/*
   Content-Type: text/css; charset=utf-8
   Cache-Control: public, max-age=31536000, immutable
@@ -104,12 +65,8 @@
 /favicon.ico
   Cache-Control: public, max-age=2592000
 
-# Markdown. Cloudflare infers the type without a charset; stated here because
-# the files contain non-ASCII punctuation.
-# A file that copies a page names the page as canonical, so a search engine
-# lists only the page. auth.md, which has no HTML page, is kept out of the index.
-# Markdown negotiated at a page's own URL gets neither header: the Worker
-# builds that response and copies nothing from here but the CORS header.
+# Markdown. Copies name their page as canonical, and auth.md has no page, so it is
+# not indexed.
 /index.md
   Content-Type: text/markdown; charset=utf-8
   Link: <https://burrowsapps.com/>; rel="canonical"
@@ -149,13 +106,11 @@
 /.well-known/agent-skills/contact-burrows-applications/SKILL.md
   Content-Type: text/markdown; charset=utf-8
 
-# The guide for language models. As above, the type is stated for its charset.
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
-# Documents written by workers/agent-readiness/tools/write-documents.ts.
-# The first four have no file extension, so no type is inferred for them: the
-# Content-Type lines here are what make them usable.
+# Generated by workers/agent-readiness/tools/write-documents.ts. Files without an
+# extension need their type set here.
 /.well-known/api-catalog
   Content-Type: application/linkset+json
   Cache-Control: public, max-age=300

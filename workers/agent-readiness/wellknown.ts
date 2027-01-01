@@ -1,12 +1,5 @@
-// The two OAuth metadata documents. They exist to say that this site has no
-// login: no authorization server runs here and nothing takes a credential.
-// The standard fields are there because readers of the format expect them,
-// and every endpoint field points at /auth.md, which says the same thing.
-// There is deliberately no jwks_uri: there are no keys.
-//
-// They are committed as static files generated from these constants (see
-// documents.ts), and _headers gives the two extensionless files the
-// application/json type.
+// OAuth metadata that says this site has no login. The endpoint fields all point
+// at /auth.md, and there is no jwks_uri because there are no keys.
 
 const SITE = "https://burrowsapps.com";
 const AUTH_MD = `${SITE}/auth.md`;

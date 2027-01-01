@@ -50,7 +50,7 @@ a { color: inherit; }
   border-radius: 4px;
 }
 
-/* Centered content column — backgrounds stay full-bleed, content stays centered. */
+/* Centered content column. */
 .shell {
   width: 100%;
   max-width: 1200px;
@@ -70,7 +70,7 @@ a { color: inherit; }
   z-index: 20;
 }
 
-/* In the page's flow while it has focus: it pushes the bar down instead of covering the brand. */
+/* Pushes the bar down instead of covering the brand. */
 .skip-link:focus {
   position: static;
   display: block;
@@ -78,7 +78,7 @@ a { color: inherit; }
   margin: 8px 8px 0;
 }
 
-/* Firefox measures the jump before that row goes away, and would stop the row's height too low. */
+/* Firefox scrolls too far without this. */
 html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 
 .pill {
@@ -146,7 +146,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   justify-content: space-between;
 }
 
-/* The brand and the text links get a 44px hit area; the negative margins keep the bar's height. */
+/* 44px hit area; the negative margins keep the bar's height. */
 .brand {
   padding-block: 12px;
   margin-block: -12px;
@@ -177,8 +177,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   padding: 9px 18px;
 }
 
-/* Phones: the brand on one row, then the section links and the pill on a second. LinkedIn
-   leaves the bar; it is in the hero and the contact section. */
+/* Phones: brand on one row, links and pill on the next, no LinkedIn. */
 @media (max-width: 599px) {
   .nav { padding-block: 16px; }
 
@@ -187,7 +186,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
     row-gap: 12px;
   }
 
-  /* Stops short of the links below, and of the screen's edge, where its focus ring would be cut off. */
+  /* Stops short of the links and the screen edge, which would cut off the focus ring. */
   .brand {
     padding-block: 11px 5px;
     margin-block: -11px -5px;
@@ -205,7 +204,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
     margin-left: auto;
   }
 
-  /* Extends the pill's hit area to 44px without making the pill look taller. */
+  /* 44px hit area without a taller pill. */
   .nav-links .pill::after {
     content: '';
     position: absolute;
@@ -233,7 +232,6 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   padding: 40px clamp(20px, 4.5vw, 56px) 60px;
 }
 
-/* The tagline. Written in sentence case in the HTML; capitals are a style. */
 .hero .eyebrow {
   margin: 0;
   text-transform: uppercase;
@@ -274,7 +272,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 
 .ticker .dot { color: var(--accent); }
 
-/* Too long for one row on phones: one item per line, with no dots to separate. */
+/* One item per line on phones. */
 @media (max-width: 480px) {
   .ticker {
     flex-direction: column;
@@ -357,7 +355,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
 
 .service-groups { margin-top: clamp(32px, 4vw, 48px); }
 
-/* The group's name beside its cards; above them once the row gets tight. */
+/* The group name sits beside its cards, or above them on narrow screens. */
 .service-group {
   display: grid;
   grid-template-columns: 1fr 3fr;
@@ -397,7 +395,6 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   .service-grid { grid-template-columns: 1fr; }
 }
 
-/* Same card as the contact form: page color on the panel, hairline border. */
 .service {
   display: flex;
   flex-direction: column;
@@ -433,7 +430,6 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   text-wrap: pretty;
 }
 
-/* On the cards of services with a page of their own: 44px tall, at the card's bottom edge. */
 .service-link {
   display: inline-flex;
   align-items: center;
@@ -447,7 +443,6 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   text-decoration-color: var(--accent);
 }
 
-/* How I work. role="list" in the HTML, as for the chips below. */
 .steps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -538,7 +533,6 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   border-top: 1px solid var(--line);
 }
 
-/* Written in sentence case in the HTML; capitals are a style. */
 .tech-group h3 {
   margin: 0;
   font-family: var(--mono), monospace;
@@ -549,7 +543,7 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   color: var(--faint);
 }
 
-/* role="list" in the HTML keeps list semantics that list-style: none removes in WebKit. */
+/* The HTML has role="list" because WebKit drops list semantics without markers. */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -611,7 +605,6 @@ html:has(.skip-link:focus) { scroll-padding-top: 45px; }
   text-wrap: pretty;
 }
 
-/* As the blurb above it, a step smaller. */
 .contact-location {
   margin: 14px 0 0;
   font-size: 15px;

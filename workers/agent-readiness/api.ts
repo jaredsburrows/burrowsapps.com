@@ -38,12 +38,7 @@ const getOperation = (operationId: string, summary: string, schema: string, cont
 const STRING = { type: "string" } as const;
 const URI = { type: "string", format: "uri" } as const;
 
-// The OpenAPI 3.1 description of this API. Every operation is a read-only GET
-// that needs no credential.
-//
-// The index is "/": a path key must start with a slash, so "" is not valid,
-// and a client appends the key to the server URL. That makes it /api/v1/, which
-// the Worker answers with the same body as /api/v1 and without a redirect.
+// The index is "/" because OpenAPI paths must start with a slash.
 export function openapi(): Record<string, unknown> {
   const paths: Record<string, unknown> = {
     "/": getOperation("getIndex", "An index of the endpoints, also served without the trailing slash", "Index"),
@@ -120,9 +115,7 @@ export function openapi(): Record<string, unknown> {
   };
 }
 
-// RFC 9727 API catalog in the RFC 9264 linkset format, published as the
-// static file .well-known/api-catalog (see documents.ts).
-// The first entry is the catalog itself, listing each API as an item.
+// RFC 9727 API catalog. Its first entry is the catalog itself.
 export const CATALOG: Record<string, unknown> = {
   linkset: [
     {

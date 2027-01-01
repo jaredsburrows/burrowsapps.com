@@ -1,15 +1,11 @@
-// Request logic for the agent-readiness Worker, kept apart from the entry
-// module so tests can import it and so the entry module exports nothing but
-// the default handler.
+// Serves the pages: Link headers, markdown for clients that ask, and redirects.
 
 export type OriginFetch = (request: Request) => Promise<Response>;
 
 export type PageLink = { href: string; rel: string; type?: string };
-// asset: the path the asset router serves the page's HTML file at.
+// asset: the path Cloudflare serves the HTML file at.
 export type Page = { asset: string; markdown: string; links: readonly PageLink[] };
 
-// Only IANA-registered relations, each pointing at a published file or a
-// path this Worker serves. Targets are path-absolute.
 export const PAGES: Readonly<Record<string, Page>> = {
   "/": {
     asset: "/",
@@ -62,40 +58,29 @@ export const PAGES: Readonly<Record<string, Page>> = {
   },
 };
 
-// The other paths a page's file answers to: "/privacy" and "/privacy/" for
-// privacy.html, "/index.html" and "/index" for the homepage. "/" is never one
-// of them: it is the homepage's own address.
+// Other spellings of a page's address: "/privacy" and "/privacy/", "/index".
 const otherPaths = ({ asset }: Page): string[] => (asset === "/" ? ["/index.html", "/index"] : [asset, `${asset}/`]);
 
-// A visitor who asks for one of those is sent straight to the page's one public
-// URL, so each page has a single address. The Worker itself reads the file at
-// page.asset through the binding, which does not come back through here.
-// Derived from PAGES, so a page added there gets its redirects with it.
 const PAGE_REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(PAGES).flatMap(([path, page]) => otherPaths(page).map((other) => [other, path])),
 );
 
-// A markdown file that was removed: auth.md describes the same endpoints. The
-// page itself, /developers.html, has no replacement, so it is a 404.
+// auth.md describes the same endpoints. /developers.html is a 404.
 const REMOVED_FILES: Readonly<Record<string, string>> = {
   "/developers.md": "/auth.md",
 };
 
-// "/security.txt" is where RFC 9116 lets older readers look; the file is at the
-// well-known path only.
+// RFC 9116 lets older readers look here.
 export const REDIRECTS: Readonly<Record<string, string>> = {
   ...PAGE_REDIRECTS,
   ...REMOVED_FILES,
   "/security.txt": "/.well-known/security.txt",
 };
 
-// A browser may keep a 301 that states no lifetime for good, and then it could
-// never be changed for that visitor. An hour keeps it cheap and changeable.
+// Browsers can keep a 301 forever without a lifetime.
 const REDIRECT_CACHE = "public, max-age=3600";
 
-// The redirect for a GET or HEAD of a path in REDIRECTS, or null. The
-// Location is path-absolute, like the asset router's own redirects, so the
-// visitor stays on the host they asked. The query string is kept.
+// The Location has no host, so a visitor to www stays on www.
 export function redirectFor(request: Request): Response | null {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
@@ -116,9 +101,8 @@ export function formatLinks(links: readonly PageLink[]): string {
     .join(", ");
 }
 
-// Markdown wins only when text/markdown is listed explicitly with q > 0 and
-// its q is at least that of HTML. Wildcards count for neither side, so a
-// browser's "*/*" never turns into markdown.
+// True only when text/markdown is named and ranks at least as high as HTML.
+// A browser's "*/*" does not count.
 export function prefersMarkdown(accept: string | null): boolean {
   if (!accept) return false;
   let md = 0;
@@ -140,16 +124,13 @@ export function prefersMarkdown(accept: string | null): boolean {
   return md > 0 && md >= html;
 }
 
-// Same estimate Cloudflare's Markdown for Agents documents: bytes / 4, floored.
+// The estimate Cloudflare documents: bytes / 4.
 export function estimateTokens(markdown: string): number {
   return Math.floor(new TextEncoder().encode(markdown).length / 4);
 }
 
-// Fetches the page's markdown file from the static files. Returns null
-// whenever the result is not usable markdown, so the caller can fall back to
-// HTML.
+// Null when there is no usable markdown; the caller then serves HTML.
 async function markdownResponse(request: Request, page: Page, originFetch: OriginFetch): Promise<Response | null> {
-  // Built from request.url so a request to www stays on www.
   const subrequest = new Request(new URL(page.markdown, request.url), {
     method: "GET",
     headers: { Accept: "text/markdown" },
@@ -161,8 +142,7 @@ async function markdownResponse(request: Request, page: Page, originFetch: Origi
   const markdown = await origin.text();
   if (markdown.trim() === "") return null;
 
-  // Not storable anywhere: Cloudflare's cache does not vary on Accept, so a
-  // cached markdown copy under the page URL could be handed to a browser.
+  // Cloudflare's cache ignores Vary: Accept, so a cached copy could reach browsers.
   const headers = new Headers({
     "Content-Type": "text/markdown; charset=utf-8",
     "Cache-Control": "private, no-store",
@@ -175,16 +155,12 @@ async function markdownResponse(request: Request, page: Page, originFetch: Origi
   return new Response(request.method === "HEAD" ? null : markdown, { status: 200, headers });
 }
 
-// True when the file's Vary already covers Accept, either by naming it or
-// with "*", which must stand alone and already means "varies on everything".
 function varyCoversAccept(vary: string | null): boolean {
   return (vary ?? "").split(",").some((token) => ["accept", "*"].includes(token.trim().toLowerCase()));
 }
 
-// The request to send the asset router for a page's HTML. It serves
-// privacy.html at "/privacy" (and terms.html at "/terms") and answers a
-// request for "/privacy.html" with a redirect there, so a GET or HEAD for a page asks for the path it serves,
-// with the visitor's own method and headers. Any other request is unchanged.
+// Cloudflare serves privacy.html at "/privacy" and redirects "/privacy.html"
+// there, so read the page at the first address.
 export function assetRequest(request: Request): Request {
   if (request.method !== "GET" && request.method !== "HEAD") return request;
   const url = new URL(request.url);
@@ -195,7 +171,6 @@ export function assetRequest(request: Request): Request {
 
 export async function handle(request: Request, originFetch: OriginFetch): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return originFetch(request);
-  // The query string is ignored, so "/?sent=1" and "/?utm_source=x" are decorated as "/".
   const url = new URL(request.url);
   const page = PAGES[url.pathname];
   if (!page) return originFetch(request);
@@ -205,11 +180,11 @@ export async function handle(request: Request, originFetch: OriginFetch): Promis
       const markdown = await markdownResponse(request, page, originFetch);
       if (markdown) return markdown;
     } catch {
-      // Fall through to the HTML page.
+      // Serve the HTML page instead.
     }
   }
 
-  // Errors here propagate; the router owns the last retry.
+  // The router handles errors from this read.
   const response = await originFetch(assetRequest(request));
   try {
     if (response.status !== 200 && response.status !== 304) return response;

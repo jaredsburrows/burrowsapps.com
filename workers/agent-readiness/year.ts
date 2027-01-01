@@ -1,8 +1,5 @@
-// Writes the current year into the footer of every HTML page the Worker
-// returns, so crawlers and visitors without JavaScript see it too. The year in
-// the HTML files is the fallback for when the Worker fails; as in
-// static/js/year.js, which does the same in the browser, it only moves forward.
-// The year is the one in UTC.
+// Writes the current year (UTC) into the footer, so it also shows without
+// JavaScript. Never moves the year back.
 
 const YEAR = /(<span id="year">)(\d{4})(?=<\/span>)/;
 

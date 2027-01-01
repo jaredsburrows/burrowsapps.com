@@ -1,14 +1,7 @@
-// Contact Worker for burrowsapps.com:
-// Cloudflare Email Service send_email binding (no third party, no API keys),
-// honeypot, optional Turnstile, per-IP + global rate limits, origin
-// allow-list, JSON (fetch) and form-encoded (no-JS) submissions.
+// Contact form Worker. Sends mail through Cloudflare Email Service.
+// Accepts JSON from the page and form posts from browsers without JavaScript.
 //
-// This file is the source of record as of 2026-09. The Worker predates it —
-// it was created by dashboard upload, so every earlier revision exists only in
-// Cloudflare's version list for burrowsapps-contact-form, not in git.
-//
-// One-time setup: `npx wrangler email sending enable burrowsapps.com`
-// (adds DKIM/SPF sending records on the Cloudflare zone — MX untouched).
+// One-time setup: npx wrangler email sending enable burrowsapps.com
 
 const ALLOWED_ORIGINS = [
   "https://burrowsapps.com",
@@ -24,8 +17,7 @@ const MAX_EMAIL = 254;
 const MAX_MESSAGE = 5000;
 const MAX_TURNSTILE_TOKEN = 2048;
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-// The data-action on the form's widget in index.html. A token minted for any
-// other action (another widget, another page) is rejected.
+// Must match data-action on the widget in index.html.
 const TURNSTILE_ACTION = "contact";
 const EMAIL_RE =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
@@ -57,11 +49,7 @@ function cleanMessage(value) {
 
 const REGIONAL_INDICATOR_A = 0x1f1e6;
 
-// Cloudflare's two-letter country code (request.cf.country) shifted into the
-// Unicode regional-indicator range: "US" becomes U+1F1FA U+1F1F8, which renders
-// as the US flag. No lookup table. Anything that is not exactly two letters
-// renders nothing, and so does "XX" (Cloudflare's "unknown"); "T1" (Tor) fails
-// the shape check on its own.
+// Turns a two-letter country code into its flag emoji. "XX" means unknown.
 function countryFlag(code) {
   if (typeof code !== "string" || !/^[A-Za-z]{2}$/.test(code)) return null;
   const upper = code.toUpperCase();
@@ -71,7 +59,6 @@ function countryFlag(code) {
     .join("");
 }
 
-// " 🇺🇸 US" after the IP address, or nothing when there is no usable country.
 function countrySuffix(code) {
   const flag = countryFlag(code);
   return flag ? ` ${flag} ${code.toUpperCase()}` : "";
@@ -137,9 +124,7 @@ async function handle(request, env) {
     contentType.includes("multipart/form-data");
   if (!isJson && !isForm) return status(404);
 
-  // No-JS form posts bounce back to the one-pager's #contact section; fetch
-  // gets status codes. Redirect base comes from the request host so a post from
-  // www lands back on www instead of being thrown across to the apex.
+  // Form posts are redirected back to the page, on the host they came from.
   const ok = () => (isForm ? redirect(`${url.origin}/?sent=1#contact`) : status(204, cors));
   const fail = (code) => (isForm ? redirect(`${url.origin}/?error=1#contact`) : status(code, cors));
 
@@ -176,10 +161,9 @@ async function handle(request, env) {
     if (data[key] !== void 0 && typeof data[key] !== "string") return fail(400);
   }
 
-  // Honeypot: bots that fill "company" get a fake success and learn nothing.
+  // Honeypot: bots that fill in "company" are told it worked.
   if (data.company?.trim()) return ok();
 
-  // Turnstile activates automatically once a TURNSTILE_SECRET is set.
   if (env.TURNSTILE_SECRET) {
     const token = data["cf-turnstile-response"];
     if (!token || token.length > MAX_TURNSTILE_TOKEN) return fail(403);
