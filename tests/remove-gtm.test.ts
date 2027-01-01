@@ -1,5 +1,4 @@
-// Google Tag Manager is gone: its container had no tags, so it only loaded a
-// second copy of Google's code. Google Analytics stays, through gtag.js.
+// Google Tag Manager is gone. Analytics loads through gtag.js.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

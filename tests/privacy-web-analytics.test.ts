@@ -1,6 +1,4 @@
-// The Privacy Policy's disclosure of Cloudflare Web Analytics. Cloudflare adds
-// the beacon at the edge, so no file here loads it; the CSP is what shows that
-// the site means it to run.
+// What the Privacy Policy says about Cloudflare Web Analytics.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

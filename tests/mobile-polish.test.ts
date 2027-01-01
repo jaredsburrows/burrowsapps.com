@@ -1,5 +1,4 @@
-// The footer and the bar on small screens. These tests read the stylesheet; the
-// rendered sizes are checked in a browser.
+// The footer and bar on small screens, read from the stylesheet.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

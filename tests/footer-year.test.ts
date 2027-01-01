@@ -1,5 +1,4 @@
-// The copyright year the Worker writes into every page, for crawlers and
-// visitors without JavaScript (tests/year.test.ts covers the browser script).
+// The year the Worker writes into the footer.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

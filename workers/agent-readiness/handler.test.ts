@@ -62,8 +62,7 @@ const HOME_LINKS = formatLinks(PAGES["/"].links);
 type Route = () => Response;
 type StubOrigin = { fetch: OriginFetch; calls: Request[] };
 
-// Records every request and answers from a URL -> factory map. A missing URL
-// is a test bug, so it throws loudly.
+// Throws for a URL that the test did not set up.
 const stubOrigin = (routes: Record<string, Route>): StubOrigin => {
   const calls: Request[] = [];
   return {
@@ -290,7 +289,7 @@ test("handle: a failing HTML origin fetch rejects", async () => {
   await assert.rejects(handle(get("https://burrowsapps.com/"), origin.fetch), /origin down/);
 });
 
-// ---- QA additions: inputs the planned cases skip ----
+// More inputs
 
 const ODD_ACCEPT_CASES: ReadonlyArray<[string, boolean]> = [
   [" text/markdown ; q = 0.5 , text/html ; q = 0.4 ", true],

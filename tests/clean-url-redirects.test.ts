@@ -81,9 +81,7 @@ test("R5. the site redirects both paths for every Accept header and refuses othe
   }
 });
 
-// Follows redirects from a path to its final answer. The asset router redirects
-// "/privacy.html" to "/privacy", so a page that stops running the Worker first
-// would loop; giving up turns that into a failure instead of a hang.
+// Gives up after a few hops, so a redirect loop fails instead of hanging.
 async function follow(path: string): Promise<{ response: Response; path: string; hops: number }> {
   let url = new URL(path, SITE);
   for (let hops = 0; hops <= MAX_HOPS; hops += 1) {

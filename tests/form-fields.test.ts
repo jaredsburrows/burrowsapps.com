@@ -1,5 +1,4 @@
-// The contact form's fields: room under an error, a focus ring, contrast, and
-// sizes. These tests read the stylesheet; rendered gaps are checked in a browser.
+// The form fields' styles, read from the stylesheet.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

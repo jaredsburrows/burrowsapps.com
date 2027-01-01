@@ -1,5 +1,4 @@
-// The contact Worker's Turnstile gate, driven through its fetch handler with
-// siteverify and the email binding stubbed. No network, no wrangler.
+// The contact Worker's Turnstile check, without the network.
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

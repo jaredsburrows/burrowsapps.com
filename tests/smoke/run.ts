@@ -1,7 +1,5 @@
-// Checks a deployed copy of the site, read-only, and exits with 1 if anything
-// is wrong:
-//   node tests/smoke/run.ts [base-url]
-// The default is production. The contact form is never submitted.
+// node tests/smoke/run.ts [base-url]
+// Checks the live site by default. Read-only.
 
 import { format, runChecks } from "./checks.ts";
 import { makeClient } from "./client.ts";

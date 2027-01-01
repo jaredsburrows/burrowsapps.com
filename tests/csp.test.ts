@@ -1,7 +1,5 @@
-// The Content-Security-Policy in _headers, checked against the pages it has to
-// allow. A hash in the policy is only right while the inline script it names
-// is byte-for-byte unchanged, so these tests recompute every hash from the
-// HTML: edit an inline script without updating _headers and they fail.
+// Recomputes the hash of every inline script, so an edit without a new hash in
+// _headers fails.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +15,6 @@ const PAGES = HTML_PAGES;
 
 const sha256 = (text: string): string => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
-// Exact match against the directive's list of sources, never a substring.
 const allows = (name: string, source: string): boolean => directive(name).some((candidate) => candidate === source);
 
 const directive = (name: string): string[] => {
@@ -30,12 +27,11 @@ type Script = { attributes: string; body: string };
 
 function scripts(file: string): Script[] {
   const html = readFileSync(new URL(file, REPO), "utf8");
-  // Case-insensitive, and the end tag may carry spaces or junk before ">", as
-  // browsers accept, so no script on a page can escape the hash checks.
+  // Browsers accept junk before ">", so match it too.
   return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi)].map((match) => ({ attributes: match[1], body: match[2] }));
 }
 
-// A data block such as JSON-LD is never run, so CSP does not apply to it.
+// CSP does not apply to data such as JSON-LD.
 const runs = (script: Script): boolean => {
   const type = /\btype="([^"]*)"/.exec(script.attributes)?.[1];
   return type === undefined || type === "" || type === "text/javascript" || type === "module";
@@ -115,9 +111,7 @@ test("Google Analytics may send hits", () => {
   assert.ok(directive("connect-src").includes("https://*.analytics.google.com"));
 });
 
-// Cloudflare injects this beacon at the edge for browser user agents, so it
-// is in no HTML file here and only a browser shows it. Without these two
-// sources the CSP blocks it and Web Analytics records nothing.
+// Cloudflare adds this beacon for browsers only, so it is in no file here.
 test("Cloudflare Web Analytics may load its beacon and report", () => {
   assert.ok(allows("script-src", "https://static.cloudflareinsights.com"));
   assert.ok(allows("connect-src", "https://cloudflareinsights.com"));

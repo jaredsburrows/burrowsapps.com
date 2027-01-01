@@ -1,5 +1,4 @@
-// security.txt (RFC 9116): the file at its well-known path, and the older
-// top-level path redirecting to it.
+// security.txt and the redirect to it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONTACT } from "../workers/agent-readiness/facts.ts";

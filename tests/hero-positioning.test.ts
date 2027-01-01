@@ -1,5 +1,4 @@
-// The hero: the heading says what is built and for whom, and the tagline stays
-// above it as the brand line. The social preview repeats both.
+// The hero heading and tagline.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

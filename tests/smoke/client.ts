@@ -1,5 +1,5 @@
-// The only way the smoke test talks to a site: one origin, no redirects
-// followed, a timeout, one retry, and never the contact form's endpoint.
+// HTTP client for the smoke test. It stays on one site and never calls the
+// contact form.
 
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -14,8 +14,7 @@ export type ClientOptions = { transport?: Transport; timeoutMs?: number; retryDe
 export const BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
 const READ_ONLY_POSTS = ["/mcp", "/a2a"];
 
-// Throws for a request this test must never make. Anything under /api/contact
-// is refused for every method, however it is spelled: a POST there sends mail.
+// Refuses /api/contact however it is spelled, because a POST there sends mail.
 export function guard(url: URL, base: URL, method: string): void {
   let path = url.pathname;
   try {
@@ -24,8 +23,7 @@ export function guard(url: URL, base: URL, method: string): void {
   } catch {
     throw new Error(`refused: ${url.pathname} is not a valid path`);
   }
-  // Resolved again after decoding, so "/x/%2e%2e/api/contact" is seen too.
-  // A decoded "?" or "#" is part of the path and must not end it here.
+  // Resolve again, to catch "/x/%2e%2e/api/contact".
   const escaped = path.replace(/[\\/]+/g, "/").replace(/[?#]/g, encodeURIComponent);
   path = new URL(escaped, "http://localhost").pathname.toLowerCase();
   if (path.startsWith("/api/contact")) throw new Error(`refused: the smoke test never requests ${url.pathname}`);
@@ -35,8 +33,7 @@ export function guard(url: URL, base: URL, method: string): void {
   }
 }
 
-// node:http and not fetch(): fetch() always overwrites Sec-Fetch-Mode, and
-// "navigate" is what tells Cloudflare that a request is a browser's.
+// Not fetch(), which overwrites Sec-Fetch-Mode.
 export const nodeTransport: Transport = (url, { method = "GET", headers, body, signal }) =>
   new Promise((resolve, reject) => {
     const send = url.protocol === "https:" ? httpsRequest : httpRequest;

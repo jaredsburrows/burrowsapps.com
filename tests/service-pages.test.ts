@@ -1,6 +1,4 @@
-// The pages about one service each: every one is found from its card on the
-// homepage, describes itself to search engines, says something the others do
-// not, and links only to what exists.
+// The service pages.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -161,7 +159,7 @@ test("SP8: a card links a page only when that service has one, and each page is 
   assert.equal(new Set(Object.values(SERVICE_OF)).size, SERVICE_PAGES.length);
 });
 
-// A run of this many words that two pages share is copied text, not a coincidence.
+// Longer runs shared by two pages count as copied text.
 const RUN = 8;
 const runsOf = (blocks: string[]): Set<string> =>
   new Set(blocks.flatMap((block) => {

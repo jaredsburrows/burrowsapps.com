@@ -1,6 +1,4 @@
-// A post to the contact Worker from a page with JavaScript (JSON) and from one
-// without it (form-encoded). Both must pass the same checks; only the shape of
-// the answer differs. Siteverify and the email binding are stubbed: no network.
+// Posts with and without JavaScript get the same checks. Nothing uses the network.
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -38,8 +36,6 @@ const ENCODINGS = [
   },
 ] as const;
 
-// Posts the fields with TURNSTILE_SECRET set and a Siteverify that passes every
-// token, and returns the answer, the emails sent, and the tokens checked.
 const submit = async (encoding: (typeof ENCODINGS)[number], fields: Fields) => {
   const sent: Sent[] = [];
   const checked: string[] = [];

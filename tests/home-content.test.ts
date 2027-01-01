@@ -9,23 +9,19 @@ import { isPublished, site } from "./support/static-site.ts";
 const REPO = new URL("../", import.meta.url);
 const read = async (path: string): Promise<string> => readFile(new URL(path, REPO), "utf8");
 
-// The inner HTML of every element with this tag, in document order. Only for
-// tags that never nest inside themselves on these pages.
+// Only for tags that never nest.
 const elements = (html: string, tag: string): string[] =>
   [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, "gi"))].map(([, inner]) => inner);
 
-// Every string inside a parsed JSON value.
 const strings = (value: unknown): string[] => {
   if (typeof value === "string") return [value];
   if (value && typeof value === "object") return Object.values(value).flatMap(strings);
   return [];
 };
 
-// Non-blank lines of a markdown file.
 const markdownLines = async (path: string): Promise<string[]> =>
   (await read(path)).split("\n").filter((line) => line.trim() !== "");
 
-// The line that follows `line` exactly once in `lines`, or a failure.
 const lineAfter = (lines: readonly string[], line: string): string => {
   const index = lines.indexOf(line);
   assert.ok(index >= 0, `index.md has no line "${line}"`);
@@ -66,8 +62,7 @@ test("A3: index.md lists each service as a #### heading followed by its descript
   }
 });
 
-// B: technologies. The owner's list (2026-11-27). A change here is a change in
-// four places: the chips in index.html, index.md, knowsAbout, and this list.
+// B: technologies. A change also goes in index.html, index.md, and knowsAbout.
 
 const TECHNOLOGIES: readonly { group: string; chips: readonly string[] }[] = [
   { group: "Mobile", chips: ["Kotlin", "Jetpack Compose", "Swift", "SwiftUI"] },
@@ -81,7 +76,6 @@ const sectionOf = (html: string, id: string): string => {
   return match[1];
 };
 
-// Each technology group as its heading and its chips, in page order.
 const techGroups = (html: string): { group: string; chips: string[]; lists: string[] }[] =>
   sectionOf(html, "technologies")
     .split(/<div class="tech-group">/)
@@ -241,8 +235,6 @@ test("F2: the section links on every other page name ids on the homepage", async
   }
 });
 
-// States the assumption that the asset router serves a file with a query
-// string as the file; the local preview measures it.
 test("F3: the versioned stylesheet URL is served as the stylesheet", async () => {
   const [href] = stylesheets(await read("index.html"));
   const response = await site(new Request(`https://burrowsapps.com${href}`));
@@ -251,8 +243,7 @@ test("F3: the versioned stylesheet URL is served as the stylesheet", async () =>
   assert.equal(response.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
 });
 
-// E: title, descriptions, and structured data. The title and the description
-// are the owner's wording (2026-11-27); the lede is the hero's, unchanged.
+// E: title, descriptions, and structured data.
 
 const TITLE = "Burrows Applications | Android, iOS & Kotlin Multiplatform Apps";
 const DESCRIPTION =
@@ -295,7 +286,6 @@ const nodeOf = (html: string, type: string): Record<string, unknown> => {
   return nodes[0];
 };
 
-// The Organization node, which carries the company facts.
 const structuredData = (html: string): StructuredData => nodeOf(html, "Organization") as unknown as StructuredData;
 
 test("E1: the homepage has one structured-data block, and it parses", async () => {
@@ -426,7 +416,7 @@ test("E7: the privacy, terms, and 404 pages keep their titles", async () => {
   assert.equal(titleOf(await read("404.html")), "404 | Burrows Applications");
 });
 
-// G: guards for the constraints on this page.
+// G: what the page must not say or load.
 
 const GTAG = "https://www.googletagmanager.com/gtag/js?id=G-D66SZ7FMWX";
 const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js";
@@ -501,7 +491,6 @@ const CLAIMS: readonly RegExp[] = [
   /#1\b/,
 ];
 
-// The one sentence that says "clients" (tests/location.test.ts): it names none.
 const withoutLocation = (text: string): string => text.replace(COMPANY.location, "");
 
 test("G4: the homepage and the service pages make no numeric claim, name no client, and boast of nothing", async () => {
@@ -518,7 +507,7 @@ test("G5: the homepage and the service pages are written in American English", a
   }
 });
 
-// The founder's profile, in sameAs: an identity, not a vendor.
+// An identity, not a vendor.
 const FOUNDER_PROFILE = "https://github.com/jaredsburrows";
 
 const VENDORS = ["cloudflare", "fastly", "github", "gradle", "koin"];

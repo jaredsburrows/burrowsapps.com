@@ -1,5 +1,4 @@
-// The smoke test in tests/smoke/, run against the emulated site. Nothing here
-// leaves the machine: requests go to site(), or to a server on 127.0.0.1.
+// Runs the smoke test against the emulated site, without the network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -54,8 +53,7 @@ test("SM2: a script added at the edge with the header's nonce passes and is coun
 const STATIC_NONCE = (response: Response): Response =>
   setHeader(response, "Content-Security-Policy", (response.headers.get("Content-Security-Policy") ?? "").replace(/'nonce-[^']+'/, "'nonce-same'"));
 
-// wrangler dev rewrites the site's origin in response headers to its own, and
-// leaves bodies alone.
+// wrangler dev puts its own origin in headers.
 const PREVIEW = new URL("http://localhost:8787");
 const preview = (origin: string): Promise<Result[]> =>
   runChecks(
@@ -81,7 +79,7 @@ test("SM14: a local preview that puts its own origin in the headers passes, anot
   }
 });
 
-// One thing broken at a time, and the check that has to notice it.
+// Each case breaks one thing and names the check that must fail.
 const BROKEN: [string, Change, RegExp, RegExp][] = [
   ["an injected script without a nonce", (_p, r) => editHtml(r, (html) => html.replace("</body>", "<script>edge()</script></body>")), /allows every script/, /blocks an inline script/],
   ["an injected script with an old nonce", (_p, r) => editHtml(r, (html) => html.replace("</body>", '<script nonce="old">edge()</script></body>')), /allows every script/, /another nonce/],

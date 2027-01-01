@@ -1,5 +1,4 @@
-// The WebMCP tool prepares a message and never sends one: it fills in the form,
-// asks the visitor to review it, and leaves the sending to the visitor's submit.
+// The WebMCP tool fills in the form and never sends it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -14,8 +13,7 @@ const REVIEW = 'Your assistant filled in this form. Nothing has been sent yet. R
 type Result = { status: string; message: string; errors?: Record<string, string> };
 type Tool = { title: string; description: string; execute: (input: unknown) => Promise<Result> };
 
-// A call must answer without waiting for anything: one that waits, as a send does
-// for a token, fails here instead of hanging the test.
+// Fails a call that waits instead of hanging.
 const answered = (call: Promise<Result>): Promise<Result> =>
   Promise.race([
     call,
@@ -53,8 +51,7 @@ test("a valid call fills in the form, asks for a review, and sends nothing even 
   assert.deepEqual(values(dom), VALID);
   assert.equal(dom.status.className, "form-status");
   assert.equal(dom.status.innerHTML, REVIEW);
-  // The status is the form's last line, under the button: with it at the bottom of a
-  // phone's screen, both are in view. The top of the form would hide them.
+  // The status is the last line, so this shows it and the button.
   assert.deepEqual(plain(dom.status.scrolls), [{ block: "end" }]);
   await dom.advance(60000);
   assert.equal(dom.fetchCalls.length, 0);

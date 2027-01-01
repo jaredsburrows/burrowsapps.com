@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 
-// Plain-text helpers shared by the tests that compare page text: the markdown
-// parity test and the homepage content test.
+// Helpers for comparing page text.
 
 const ENTITIES: Readonly<Record<string, string>> = {
   "&amp;": "&",
@@ -14,7 +13,7 @@ const ENTITIES: Readonly<Record<string, string>> = {
 
 export const collapse = (text: string): string => text.replace(/\s+/g, " ").trim();
 
-// Loops until stable so that removing one tag can never leave another behind.
+// Repeats until no tag is left.
 export const stripTags = (html: string): string => {
   let previous: string;
   let current = html;
@@ -34,8 +33,7 @@ export const mainOf = (html: string): string => {
   return match[1];
 };
 
-// Visible text of a fragment. Comments go first: the one above the form's
-// challenge widget names a vendor, and comment text is not shown to anyone.
+// Drops comments first.
 export const textOf = (html: string): string => {
   let previous: string;
   let current = html;

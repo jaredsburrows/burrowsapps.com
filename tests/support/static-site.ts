@@ -1,9 +1,6 @@
-// The deployed site, emulated from the repository. Cloudflare is given this
-// directory, .assetsignore (generated from PUBLISHED_FILES), _headers, and
-// wrangler.jsonc; the functions here read the same inputs and apply the rules
-// Cloudflare documents for them, as measured under wrangler dev, so
-// tests can check what will be served and not only what the Worker returns.
-// Each rule names the Cloudflare Workers documentation page it follows.
+// Emulates the deployed site from .assetsignore, _headers, and wrangler.jsonc,
+// so tests check what visitors get. It follows the Cloudflare static assets docs
+// and what wrangler dev does.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -15,22 +12,16 @@ import { PUBLISHED_FILES } from "./published-files.ts";
 
 const REPO = new URL("../../", import.meta.url);
 
-// True when the file is uploaded: .assetsignore re-includes exactly the files
-// in PUBLISHED_FILES. The match is exact and case-sensitive, as the asset
-// router's is (measured under wrangler dev: "/ROBOTS.TXT" is a 404), even on
-// a case-insensitive filesystem.
+// Case-sensitive, like Cloudflare.
 export function isPublished(relative: string): boolean {
   return PUBLISHED_FILES.includes(relative);
 }
 
-// Every file that is uploaded, as a path relative to the repository root.
 export function publishedPaths(): string[] {
   return [...PUBLISHED_FILES].sort();
 }
 
-// True when the file exists with exactly this spelling, checked against the
-// directory listings so that a case-insensitive filesystem cannot pass a
-// path that would not exist on Linux.
+// Reads directory listings, because macOS ignores case in file names.
 export function existsExactly(relative: string): boolean {
   let folder = REPO;
   const parts = relative.split("/");
@@ -41,9 +32,7 @@ export function existsExactly(relative: string): boolean {
   return statSync(folder).isFile();
 }
 
-// The URL the asset router serves a file at: "a/index.html" at "/a/",
-// "a.html" at "/a", anything else at its own path (Static Assets, "HTML
-// handling").
+// "a.html" is served at "/a", and "a/index.html" at "/a/".
 export function servedPath(relative: string): string {
   if (relative === "index.html" || relative.endsWith("/index.html")) return `/${relative.slice(0, -"index.html".length)}`;
   if (relative.endsWith(".html")) return `/${relative.slice(0, -".html".length)}`;
@@ -52,15 +41,8 @@ export function servedPath(relative: string): string {
 
 type Resolved = { file: string } | { redirect: string } | null;
 
-// How the asset router answers a path under html_handling
-// "auto-trailing-slash" (Static Assets, "HTML handling"), as measured under
-// wrangler dev:
-//   "/" and "/a/" serve "index.html" in that folder; "/a" serves "a" or
-//   "a.html"; "/a.html" and "/a/index.html" are a 307 to "/a" and "/a/",
-//   and "/index" is one to "/" (reported by the site audit of 2026-12-28);
-//   "/a/" is a 307 to "/a" when only "a.html" exists; "//" is a 307 to "/".
-// Redirects keep the query string. A folder with no index.html is no file:
-// "/static" and "/static/" are 404s.
+// The redirects of html_handling "auto-trailing-slash". A folder with no
+// index.html is a 404.
 function resolve(pathname: string): Resolved {
   let path: string;
   try {
@@ -87,8 +69,7 @@ function resolve(pathname: string): Resolved {
   return null;
 }
 
-// The repository file the asset router serves for a path, or null when it
-// serves none (a redirect, or no file).
+// Null for a redirect or a missing file.
 export function publishedFile(pathname: string): URL | null {
   const resolved = resolve(pathname);
   return resolved !== null && "file" in resolved ? new URL(`./${resolved.file}`, REPO) : null;
@@ -96,8 +77,7 @@ export function publishedFile(pathname: string): URL | null {
 
 type SiteConfig = { assets: { run_worker_first: string[] } };
 
-// wrangler.jsonc uses whole-line comments only, so dropping those lines leaves
-// plain JSON.
+// Drops comment lines, which leaves plain JSON.
 const siteConfig = (): SiteConfig =>
   JSON.parse(
     readFileSync(new URL("wrangler.jsonc", REPO), "utf8")
@@ -106,21 +86,16 @@ const siteConfig = (): SiteConfig =>
       .join("\n"),
   );
 
-// The patterns in assets.run_worker_first, as written in wrangler.jsonc.
 export function workerFirstPatterns(): string[] {
   return siteConfig().assets.run_worker_first;
 }
 
-// A run_worker_first pattern: "*" matches any run of characters, including
-// "/" and none at all (Static Assets, "run_worker_first"). Measured under
-// wrangler dev: "/api/v1/*" answers "/api/v1/", and the match uses the path
-// alone, so "/?x=1" matches "/". A leading "!" is not part of the pattern.
+// "*" matches anything, including "/" and nothing. The query string is ignored.
 export function globMatches(pattern: string, pathname: string): boolean {
   const source = pattern.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
   return new RegExp(`^${source}$`).test(pathname);
 }
 
-// A path runs the Worker when an entry matches it and no "!" entry does.
 export function runsWorkerFirst(pathname: string): boolean {
   const patterns = workerFirstPatterns();
   if (patterns.some((pattern) => pattern.startsWith("!") && globMatches(pattern.slice(1), pathname))) return false;
@@ -129,8 +104,7 @@ export function runsWorkerFirst(pathname: string): boolean {
 
 export type HeaderRule = { pattern: string; headers: [string, string][] };
 
-// The rules in _headers, in file order: a line that starts with "/" opens a
-// rule, and the indented "Name: value" lines under it are its headers.
+// A line starting with "/" opens a rule; the indented lines are its headers.
 export function headerRules(): HeaderRule[] {
   const rules: HeaderRule[] = [];
   for (const line of readFileSync(new URL("_headers", REPO), "utf8").split("\n")) {
@@ -147,13 +121,10 @@ export function headerRules(): HeaderRule[] {
   return rules;
 }
 
-// A pattern matches a path exactly, or as a prefix when it ends in "*".
 export const ruleMatches = (pattern: string, pathname: string): boolean =>
   pattern.endsWith("*") ? pathname.startsWith(pattern.slice(0, -1)) : pathname === pattern;
 
-// The headers _headers adds to a file at this path. Every matching rule
-// applies, and a header named by two of them is joined with ", " (Static
-// Assets, "Headers").
+// A header set by two matching rules is joined with ", ".
 export function headersFor(pathname: string): Headers {
   const headers = new Headers();
   for (const rule of headerRules()) {
@@ -163,11 +134,8 @@ export function headersFor(pathname: string): Headers {
   return headers;
 }
 
-// The type Cloudflare infers from each extension, as measured on
-// burrowsapps.com in production (2026-11-27). wrangler dev adds
-// "; charset=utf-8" to the text types; production does not, so a charset the
-// site needs comes from a Content-Type rule in _headers. Extensionless files
-// get no type here, so they are usable only through such a rule too.
+// The types Cloudflare infers in production, which has no charset (wrangler dev
+// adds one).
 const TYPES: Readonly<Record<string, string>> = {
   ".html": "text/html",
   ".md": "text/markdown",
@@ -181,8 +149,7 @@ const TYPES: Readonly<Record<string, string>> = {
   ".ico": "image/vnd.microsoft.icon",
 };
 
-// Cloudflare's Cache-Control on every asset that _headers gives none
-// (Static Assets, "Headers").
+// Cloudflare's default.
 const DEFAULT_CACHE = "public, max-age=0, must-revalidate";
 
 const extension = (path: string): string => {
@@ -193,12 +160,7 @@ const extension = (path: string): string => {
 
 const isRead = (request: Request): boolean => request.method === "GET" || request.method === "HEAD";
 
-// What env.ASSETS.fetch() answers. Only the path is used (Static Assets,
-// "Binding"). A file or a redirect is answered for GET and HEAD; any other
-// method on such a path is a 405 with no body. A path with no file gets
-// 404.html with status 404 (not_found_handling "404-page"), with the _headers
-// rules for its path. A file has an ETag,
-// and a request that names it gets a 304 (Static Assets, "Headers").
+// What env.ASSETS.fetch() answers.
 export async function assetFetch(request: Request): Promise<Response> {
   const { pathname, search } = new URL(request.url);
   const resolved = resolve(pathname);
@@ -224,9 +186,7 @@ export async function assetFetch(request: Request): Promise<Response> {
 
 const COMPRESSIBLE = /^(?:text\/|application\/(?:json|xml|javascript|[\w.+-]+\+json))/;
 
-// With "Accept-Encoding: gzip", a text response comes back gzip-encoded and
-// its Vary is left as it was (measured under wrangler dev: the page had
-// "Content-Encoding: gzip" and "Vary: Accept" only).
+// wrangler dev gzips text and leaves Vary as it was.
 async function encode(request: Request, response: Response): Promise<Response> {
   const accepts = (request.headers.get("Accept-Encoding") ?? "").toLowerCase().includes("gzip");
   const type = response.headers.get("Content-Type") ?? "";
@@ -239,15 +199,7 @@ async function encode(request: Request, response: Response): Promise<Response> {
   return new Response(gzipSync(Buffer.from(await response.arrayBuffer())), { status: response.status, headers });
 }
 
-// The deployed site: the asset router in front of the Worker.
-//   - A path in run_worker_first runs the Worker, which reads files through
-//     env.ASSETS (here, assetFetch).
-//   - The asset router answers everything else without the Worker: a file or a
-//     redirect (a 405 for any method but GET and HEAD), and the 404 page for a
-//     path with no file. While run_worker_first is a list, that holds for a
-//     missing path too, whatever Sec-Fetch-Mode or the compatibility flag
-//     assets_navigation_has_no_effect says (measured under wrangler dev,
-//     2026-12-28).
+// The Worker for paths in run_worker_first, and static files for the rest.
 export async function site(request: Request, env: TestEnv = makeBaseEnv(), now?: number): Promise<Response> {
   const { pathname } = new URL(request.url);
   const deps = makeDeps();

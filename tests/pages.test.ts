@@ -1,7 +1,4 @@
-// Guards that hold for every HTML page of the site at once: the shared list of
-// pages agrees with what is published, indexed, and validated in CI, the
-// legal pages state a revision date that the sitemap repeats, and every page
-// carries the same footer.
+// Checks that apply to every page.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -97,10 +94,8 @@ test("P4: every legal page shows its revision date, and the sitemap repeats it",
 
 // H: the footer.
 
-// The year written in the HTML files. It is a constant on purpose and is never
-// compared with today's date, because the Worker (workers/agent-readiness/year.ts)
-// and static/js/year.js move it forward and a test that failed every January
-// would be the yearly edit the script exists to avoid.
+// Fixed on purpose: the Worker and year.js update it, so a new year must not fail
+// this test.
 const FALLBACK_YEAR = "2026";
 const COPYRIGHT = `<span>Burrows Applications © <span id="year">${FALLBACK_YEAR}</span></span>`;
 const YEAR_SCRIPT = `<script src="${versionedUrl("static/js/year.js")}" defer></script>`;

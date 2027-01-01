@@ -1,5 +1,4 @@
-// The human submit path trims the contact form's fields before checking them,
-// so a field of only spaces is an empty field and nothing is posted.
+// A field of only spaces counts as empty.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createFakeDom } from "./support/fake-dom.ts";

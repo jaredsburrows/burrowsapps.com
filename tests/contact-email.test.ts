@@ -1,5 +1,4 @@
-// The email the contact Worker sends: the country flag after the sender's IP.
-// Turnstile is off (no TURNSTILE_SECRET), so no fetch is stubbed.
+// The country flag in the contact email.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 // @ts-expect-error: plain JavaScript Worker with no type declarations.
@@ -7,8 +6,7 @@ import worker from "../workers/contact/index.js";
 
 type SentMessage = { text: string; subject: string };
 
-// Sends one valid message with request.cf.country set to `country` (or no cf
-// object at all for undefined) and returns the line that names the IP.
+// Returns the line of the email that names the IP address.
 const ipLine = async (country?: unknown, hasCf = true): Promise<string> => {
   const sent: SentMessage[] = [];
   const env = { CONTACT: { send: async (message: SentMessage) => void sent.push(message) } };

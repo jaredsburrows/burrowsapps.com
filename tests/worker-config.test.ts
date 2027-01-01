@@ -13,9 +13,7 @@ const CONTACT_CONFIG = new URL("workers/contact/wrangler.jsonc", REPO);
 const HTTP_SOURCE = new URL("workers/agent-readiness/http.ts", REPO);
 const ALLOWED_RELS = ["alternate", "api-catalog", "service-desc", "service-doc", "describedby", "privacy-policy", "terms-of-service"];
 
-// Everything but the files that are not HTML pages. The two folders hold no
-// page; every other file is named, so that a path with no file next to it still
-// runs the Worker.
+// Everything except the files that are not pages.
 const FILE_FOLDERS = [".well-known/", "static/"];
 const isPage = (file: string): boolean => file.endsWith(".html");
 const RUN_WORKER_FIRST = [
@@ -24,8 +22,7 @@ const RUN_WORKER_FIRST = [
   ...publishedPaths().filter((file) => !isPage(file) && !FILE_FOLDERS.some((folder) => file.startsWith(folder))).map((file) => `!/${file}`),
 ];
 
-// The route that attaches the site Worker to the zone. It is kept in the
-// Cloudflare dashboard, not in wrangler.jsonc, so no deploy can change it.
+// Kept in the Cloudflare dashboard, so no deploy can change it.
 const SITE_ROUTE = "burrowsapps.com/*";
 
 type Config = {
@@ -40,8 +37,7 @@ type Config = {
   ratelimits?: { name: string; namespace_id: string; simple: { limit: number; period: number } }[];
 };
 
-// Both configs use whole-line comments only, so dropping those lines leaves
-// plain JSON. "//" inside URL strings is never at the start of a line.
+// Drops comment lines, which leaves plain JSON.
 const withoutComments = async (config: URL): Promise<string> =>
   (await readFile(config, "utf8")).split("\n").filter((line) => !/^\s*\/\//.test(line)).join("\n");
 
@@ -85,9 +81,7 @@ test("the assets settings are exactly the ones the Worker and the tests depend o
   });
 });
 
-// Wrangler refuses a run_worker_first list in which a glob entry makes another
-// entry redundant ("rule '/api/v1/*' makes it redundant"), and more than 100
-// entries.
+// Wrangler refuses redundant entries and more than 100.
 test("no run_worker_first entry is covered by another of its kind, and the list is short enough", async () => {
   const patterns = workerFirstPatterns();
   assert.ok(patterns.length <= 100, `${patterns.length} entries`);
@@ -129,8 +123,7 @@ test("a published file runs the Worker first exactly when it is an HTML page", a
   for (const file of files) assert.equal(runsWorkerFirst(`/${file}`), isPage(file), `/${file}`);
 });
 
-// The list decides, not Sec-Fetch-Mode: a missing path outside the list would
-// get the asset router's 404 page, with no nonce, from every kind of client.
+// A missing path outside the list would get a 404 page with no nonce.
 test("a missing file in a folder kept from the Worker is the plain 404 page", async () => {
   for (const path of ["/static/no-such.css", "/.well-known/no-such"]) {
     const response = await site(new Request(`https://burrowsapps.com${path}`));

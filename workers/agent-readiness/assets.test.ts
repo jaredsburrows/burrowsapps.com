@@ -1,7 +1,4 @@
-// What the visitor gets when the ASSETS binding misbehaves, through the entry
-// point, for every page and both representations. Today's site answers a
-// failed markdown read with the HTML page, and passes an origin's own
-// non-200 answer through unchanged.
+// What visitors get when reading a file fails.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -26,8 +23,7 @@ const markdown = (): Response =>
 
 type Answer = (request: Request, call: number) => Response | Promise<Response>;
 
-// An ASSETS binding that serves the page and its markdown, except where
-// answer returns something else for a path.
+// Serves the page and its markdown, unless answer returns something else.
 function binding(answer: Answer): { env: Env; paths: string[] } {
   const paths: string[] = [];
   const env: Env = {
@@ -131,10 +127,7 @@ for (const { path, html, markdown: markdownPath } of PAGES) {
   });
 }
 
-// The real asset router answers a request for "/privacy.html" with a 307 to
-// "/privacy" (and "/terms.html" with one to "/terms"). The fail-open retry
-// asks for the path the page is served at, so a transient failure on the
-// first read still serves the page.
+// The retry must ask for "/privacy", because "/privacy.html" is a redirect.
 for (const { path, html } of PAGES.filter(({ path }) => path.endsWith(".html"))) {
   test(`B13: ${path} after one failed read is served, not redirected`, async (t) => {
     t.mock.method(console, "error", () => {});

@@ -1,5 +1,4 @@
-// The OpenAPI document covers every endpoint of the API, the index at /api/v1
-// included.
+// The OpenAPI document covers every endpoint.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openapi } from "../workers/agent-readiness/api.ts";
@@ -12,8 +11,6 @@ type Document = { servers: { url: string }[]; paths: Record<string, { get: Opera
 
 const document = openapi() as Document;
 
-// The URL a client requests: the path appended to the server URL (OpenAPI 3.1,
-// "Paths Object").
 const urlOf = (path: string): string => `${document.servers[0].url}${path}`;
 // "/api/v1/" and "/api/v1" are one endpoint to the Worker.
 const endpoint = (pathname: string): string => pathname.replace(/\/$/, "");

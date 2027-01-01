@@ -1,10 +1,5 @@
-// Replays the pass criteria that the isitagentready.com scanner documents for
-// each agent-readiness check, with the request shapes the scanner's own scans
-// recorded, against the emulated deployed site: the committed files with
-// .assetsignore, _headers, and run_worker_first applied, and the Worker
-// behind them (tests/support/static-site.ts).
-// It catches format mistakes against the documented criteria only; how
-// strictly the live scanner checks beyond them is not known.
+// The isitagentready.com checks, run against the emulated site. The live scanner
+// may be stricter.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

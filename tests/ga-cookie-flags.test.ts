@@ -1,6 +1,5 @@
-// The cookies Google Analytics sets are sent over HTTPS only and never on
-// cross-site subrequests. gtag.js takes both as the text it appends to each
-// cookie, so a typo here is silent: these tests read that text as a browser would.
+// Analytics cookies must be Secure and SameSite. gtag.js ignores typos in these
+// flags silently.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

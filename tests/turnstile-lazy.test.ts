@@ -1,5 +1,4 @@
-// Turnstile's script is loaded when the visitor nears or touches the contact
-// form, not with the page. Runs static/js/home.js against the fake DOM.
+// Turnstile loads when the visitor nears or touches the form.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -22,8 +21,7 @@ const lazyPage = (options: FakeDomOptions = {}): FakeDom => {
   return dom;
 };
 
-// Waits for a send to end. Moving the clock past the send's own limit first means
-// a send that is never woken ends in a refusal and a failed assertion, not a hang.
+// Moves the clock past the send's limit, so a stuck send fails instead of hanging.
 const ended = async <T>(dom: FakeDom, send: Promise<T>): Promise<T> => {
   await dom.advance(15000);
   return send;
@@ -116,7 +114,7 @@ test("Z6: the loaded script renders the widget once, from the element's data att
   assert.equal(dom.scriptsAppended, 1);
 });
 
-// After a failed load: no tag is left, and the next trigger starts a clean attempt.
+// A failed load can be tried again.
 const assertRetryRenders = (dom: FakeDom): void => {
   assert.deepEqual(dom.scripts, []);
   assert.equal(dom.turnstileRenders.length, 0);
@@ -188,8 +186,7 @@ const lazyTool = (): { dom: FakeDom; tool: Tool } => {
   return { dom, tool: tools[0] };
 };
 
-// Filling the fields from script fires none of the form's events, so the call
-// itself has to start the load, or the visitor's click would have to wait for it.
+// Filling in fields from a script fires no events, so the tool starts the load.
 test("a tool call on a page that has just loaded starts the check, so the visitor's click sends at once", async () => {
   const { dom, tool } = lazyTool();
   assert.equal((await ended(dom, tool.execute({ ...VALID }))).status, "awaiting_confirmation");
